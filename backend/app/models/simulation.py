@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import ARRAY, DateTime, Enum, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import ARRAY, DateTime, Enum, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,6 +22,7 @@ class Simulation(Base, UUIDPKMixin, TimestampMixin):
     __tablename__ = "simulations"
 
     student_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    generation_request_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), nullable=True)
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE"), nullable=False
     )
@@ -48,6 +49,9 @@ class Simulation(Base, UUIDPKMixin, TimestampMixin):
     current_task_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), nullable=True)
 
     progress: Mapped[int] = mapped_column(default=0, nullable=False)
+    simulation_metadata: Mapped[Optional[dict]] = mapped_column(
+        JSONB, nullable=True, default=dict, server_default=text("'{}'::jsonb")
+    )
 
     company = relationship("Company", back_populates="simulations")
     project = relationship("Project", back_populates="simulations")
@@ -85,6 +89,7 @@ class Simulation(Base, UUIDPKMixin, TimestampMixin):
     )
 
     __table_args__ = (
+        UniqueConstraint("student_id", "generation_request_id", name="uq_simulations_student_generation_request"),
         Index("ix_simulations_student_id", "student_id"),
         Index("ix_simulations_company_id", "company_id"),
         Index("ix_simulations_project_id", "project_id"),
@@ -199,4 +204,15 @@ class WorkflowEvent(Base, UUIDPKMixin, TimestampMixin):
         Index("ix_workflow_events_type", "event_type"),
         Index("ix_workflow_events_occurred_at", "occurred_at"),
         Index("ix_workflow_events_status", "status"),
+        Index(
+            "uq_workflow_events_one_open_requirement_change",
+            "simulation_id",
+            "task_id",
+            unique=True,
+            postgresql_where=text(
+                "event_type = 'REQUIREMENT_CHANGE' "
+                "AND status IN ('pending', 'acknowledged') "
+                "AND task_id IS NOT NULL"
+            ),
+        ),
     )

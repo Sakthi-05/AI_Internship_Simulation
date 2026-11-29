@@ -1,19 +1,24 @@
 import uuid
-from datetime import datetime, timezone
+import logging
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, status, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user
+from app.agents.dependencies import get_agent_orchestrator
+from app.agents.orchestrator import AgentOrchestrator
 from app.models.company import Company
-from app.models.enums import SimulationStatus, ScenarioStatus, TaskStatus, WorkflowEventStatus, WorkflowEventType
+from app.models.enums import MessageSenderType, SimulationStatus, ScenarioStatus, TaskStatus, SubmissionStatus, WorkflowEventStatus, WorkflowEventType
+from app.models.message import Message
 from app.models.project import Project
 from app.models.sprint import Sprint
 from app.models.simulation import Simulation, Scenario, ScenarioTask, WorkflowEvent
+from app.models.soft_skill import SoftSkillEvidence  # noqa: F401
 from app.models.task import Task
 from app.models.task_path import SimulationTaskPath
 from app.models.submission import Submission, SubmissionVersion
@@ -28,6 +33,9 @@ from app.services.engines.simulation_task_state_machine import (
 from app.services.submission.submission_service import SubmissionService
 from app.services.file_storage import FileValidationError
 from app.services.activity_log_service import log_activity
+from app.services.ai.ai_service import AIService, get_ai_service
+from app.services.criteria_version_service import criteria_identity, criteria_view
+from app.services.onboarding_access import check_legacy_access
 from app.services.simulation.interaction_history_service import (
     list_interactions,
     record_interaction,
@@ -35,6 +43,7 @@ from app.services.simulation.interaction_history_service import (
 )
 
 router = APIRouter(prefix="/api/simulations", tags=["Simulations"])
+logger = logging.getLogger(__name__)
 
 
 class CreateSimulationRequest(BaseModel):
@@ -44,6 +53,45 @@ class CreateSimulationRequest(BaseModel):
 
 class StartSimulationRequest(BaseModel):
     task_ids: Optional[List[uuid.UUID]] = None
+
+
+@router.get("/mine")
+def list_my_simulations(
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+):
+    """List the authenticated student's internship simulations (newest first).
+
+    The frontend uses this after login to decide between
+    "Start Internship Simulation" (no existing progress) and
+    "Resume Internship Simulation" (existing progress to restore),
+    so progress survives logout/login and browser-storage loss.
+    """
+    rows = db.execute(
+        select(Simulation)
+        .where(Simulation.student_id == user.student_id)
+        .order_by(Simulation.created_at.desc())
+    ).scalars().all()
+    return [
+        {
+            "simulation_id": str(sim.id),
+            "company_id": str(sim.company_id),
+            "project_id": str(sim.project_id),
+            "title": sim.title,
+            "description": sim.description,
+            "role": sim.role,
+            "difficulty": sim.difficulty.value,
+            "duration_weeks": sim.duration_weeks,
+            "status": sim.status.value,
+            "progress": sim.progress,
+            "current_task_id": str(sim.current_task_id) if sim.current_task_id else None,
+            "current_scenario_id": str(sim.current_scenario_id) if sim.current_scenario_id else None,
+            "started_at": sim.started_at.isoformat() if sim.started_at else None,
+            "completed_at": sim.completed_at.isoformat() if sim.completed_at else None,
+            "created_at": sim.created_at.isoformat() if sim.created_at else None,
+        }
+        for sim in rows
+    ]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -75,6 +123,7 @@ def create_simulation(
             "status": existing.status.value,
         }
 
+    check_legacy_access(db, user.student_id, lock=True)
     simulation = Simulation(
         student_id=user.student_id,
         company_id=body.company_id,
@@ -174,7 +223,7 @@ def get_simulation(
                 WorkflowEvent.status.in_([WorkflowEventStatus.PENDING, WorkflowEventStatus.ACKNOWLEDGED])
             )
             .order_by(WorkflowEvent.occurred_at.desc())
-        ).scalar_one_or_none()
+        ).scalars().first()
     
     # Calculate time remaining if task is in progress
     remaining_time = None
@@ -206,6 +255,8 @@ def get_simulation(
         "duration_weeks": simulation.duration_weeks,
         "status": simulation.status.value,
         "progress": simulation.progress,
+        "current_task_id": str(simulation.current_task_id) if simulation.current_task_id else None,
+        "current_sprint_number": current_task.sprint.sprint_number if current_task and current_task.sprint else None,
         "started_at": simulation.started_at.isoformat() if simulation.started_at else None,
         "completed_at": simulation.completed_at.isoformat() if simulation.completed_at else None,
         "created_at": simulation.created_at.isoformat(),
@@ -229,7 +280,8 @@ def get_simulation(
             "difficulty": current_task.difficulty.value if current_task.difficulty else simulation.difficulty.value,
             "task_type": current_task.task_type.value if current_task.task_type else "coding",
             "required_skills": simulation.project.technology_stack if simulation.project else [],
-            "expected_output": current_task.acceptance_criteria,
+            "expected_output": criteria_view(db, current_task)["expected_output"],
+            "criteria_version": criteria_view(db, current_task)["criteria_version"],
             "deadline": current_task.deadline.isoformat() if current_task.deadline else None,
             "status": current_task.status.value,
             "started_at": current_task.started_at.isoformat() if current_task.started_at else None,
@@ -260,12 +312,16 @@ async def start_simulation(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(get_current_user),
 ):
-    """Start a simulation: build task path, set first task, open workspace.
+    """Start a simulation: generate first task dynamically, set current task, open workspace.
 
-    Pass ``task_ids`` to give the student a personalised subset of canonical
-    project tasks.  Omit to include every canonical task.
+    Pass ``task_ids`` to use the legacy canonical task path mode.
+    Omit task_ids to enable dynamic task generation based on baseline/competency.
     """
     simulation = _get_owned_simulation(simulation_id, db, user)
+    simulation = db.execute(
+        select(Simulation).where(Simulation.id == simulation_id).with_for_update()
+        .execution_options(populate_existing=True)
+    ).scalar_one()
 
     if simulation.status != SimulationStatus.NOT_STARTED:
         raise HTTPException(
@@ -277,13 +333,9 @@ async def start_simulation(
     simulation.status = SimulationStatus.IN_PROGRESS
     simulation.started_at = datetime.now(timezone.utc)
     simulation.progress = 0
+    db.add(simulation)
+    db.flush()
 
-    # Build the student's personalised task path from canonical project tasks
-    from app.services.simulation.task_path_builder import build_task_path
-    path_entries = build_task_path(
-        db, simulation_id, simulation.project_id, task_ids=body.task_ids
-    )
-    
     # Find the first scenario (by sequence) — lenient if missing
     first_scenario = db.execute(
         select(Scenario)
@@ -296,14 +348,89 @@ async def start_simulation(
         simulation.current_scenario_id = first_scenario.id
         db.add(first_scenario)
 
-    # Select the first valid task under path, sprint, and dependency rules.
-    if path_entries:
+    from app.models.task_path import SimulationTaskPath
+    existing_paths = db.execute(
+        select(SimulationTaskPath)
+        .where(SimulationTaskPath.simulation_id == simulation_id)
+        .order_by(SimulationTaskPath.sequence)
+    ).scalars().all()
+
+    if existing_paths:
+        first_entry = existing_paths[0]
+        first_task = db.get(Task, first_entry.task_id)
+        if first_task:
+            if first_task.status == TaskStatus.BACKLOG:
+                first_task.status = TaskStatus.TODO
+                db.add(first_task)
+            if first_entry.status == TaskStatus.BACKLOG:
+                first_entry.status = TaskStatus.TODO
+                db.add(first_entry)
+            simulation.current_task_id = first_task.id
         from app.services.simulation.task_access_service import repair_current_task
         repair_current_task(db, simulation)
+    elif body.task_ids:
+        # Legacy mode: use explicit task path
+        from app.services.simulation.task_path_builder import build_task_path
+        path_entries = build_task_path(
+            db, simulation_id, simulation.project_id, task_ids=body.task_ids
+        )
+        if path_entries:
+            from app.services.simulation.task_access_service import repair_current_task
+            repair_current_task(db, simulation)
+    else:
+        # Dynamic mode: generate first task based on student's baseline and competency
+        from app.services.generators.dynamic_task_generator import generate_dynamic_task
+        from app.models.sprint import Sprint
+        
+        # Get the first sprint (Foundation & Setup)
+        first_sprint = db.execute(
+            select(Sprint)
+            .where(Sprint.project_id == simulation.project_id)
+            .order_by(Sprint.sprint_number)
+        ).scalars().first()
+        
+        if first_sprint:
+            # Generate first dynamic task (previous_task=None indicates first task)
+            first_task = await generate_dynamic_task(
+                db=db,
+                simulation=simulation,
+                sprint=first_sprint,
+                student_id=user.student_id,
+                previous_task=None  # First task has no predecessor
+            )
+            first_task.status = TaskStatus.TODO
+            db.add(first_task)
+            
+            # Check if path entry already exists before adding
+            path_entry = db.execute(
+                select(SimulationTaskPath).where(
+                    SimulationTaskPath.simulation_id == simulation.id,
+                    SimulationTaskPath.sequence == 1,
+                )
+            ).scalar_one_or_none()
+            if path_entry is None:
+                path_entry = SimulationTaskPath(
+                    simulation_id=simulation.id,
+                    task_id=first_task.id,
+                    sequence=1,
+                    status=TaskStatus.TODO,
+                )
+                db.add(path_entry)
+            else:
+                path_entry.task_id = first_task.id
+                path_entry.status = TaskStatus.TODO
+                db.add(path_entry)
+            
+            # Set as current task
+            simulation.current_task_id = first_task.id
+            simulation.status = SimulationStatus.IN_PROGRESS
+            db.add(simulation)
+            db.flush()
 
     if first_scenario and simulation.current_scenario_id != first_scenario.id:
         simulation.current_scenario_id = first_scenario.id
 
+    simulation.status = SimulationStatus.IN_PROGRESS
     db.add(simulation)
     db.flush()
     # Log activity
@@ -332,7 +459,23 @@ async def start_simulation(
     
     db.commit()
     db.refresh(simulation)
-    
+
+    # The manager greets the intern as the simulation begins. Gated by the
+    # same pacing as everything else: first start gets the greeting, later
+    # restarts fall back to task instructions instead of repeating it.
+    try:
+        from app.services import proactive_chat_service as proactive
+        msg = proactive.maybe_send_proactive_message(
+            db, simulation.company_id, channel="manager", trigger="simulation_started",
+            event_id=f"simulation_started:{simulation.id}",
+            task_id=simulation.current_task_id,
+        )
+        if msg is not None:
+            await proactive.broadcast_message(simulation.company_id, msg, channel="manager")
+    except Exception:
+        import logging as _logging
+        _logging.getLogger("aiwse.simulation").warning("Simulation-start chat greeting failed", exc_info=True)
+
     # Return full simulation state
     return get_simulation(simulation_id, db, user)
 
@@ -405,6 +548,7 @@ def get_simulation_progress(
             })
     
     overall_progress = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+    current_task = db.get(Task, simulation.current_task_id) if simulation.current_task_id else None
     
     return {
         "simulation_id": str(simulation.id),
@@ -415,6 +559,7 @@ def get_simulation_progress(
         "remaining_tasks": total_tasks - completed_tasks,
         "current_scenario_id": str(simulation.current_scenario_id) if simulation.current_scenario_id else None,
         "current_task_id": str(simulation.current_task_id) if simulation.current_task_id else None,
+        "current_sprint_number": current_task.sprint.sprint_number if current_task and current_task.sprint else None,
         "started_at": simulation.started_at.isoformat() if simulation.started_at else None,
         "completed_at": simulation.completed_at.isoformat() if simulation.completed_at else None,
         "scenarios": scenario_progress,
@@ -558,7 +703,8 @@ def get_current_scenario(
             "difficulty": scenario.difficulty.value,
             "task_type": current_task.task_type.value if current_task.task_type else "coding",
             "required_skills": scenario.required_skills,
-            "expected_output": current_task.acceptance_criteria,
+            "expected_output": criteria_view(db, current_task)["expected_output"],
+            "criteria_version": criteria_view(db, current_task)["criteria_version"],
             "deadline": current_task.deadline.isoformat() if current_task.deadline else None,
             "status": current_task.status.value,
             "started_at": current_task.started_at.isoformat() if current_task.started_at else None,
@@ -668,7 +814,8 @@ def get_simulation_tasks(
                 "started_at": task.started_at.isoformat() if task.started_at else None,
                 "completed_at": task.completed_at.isoformat() if task.completed_at else None,
                 "estimated_hours": task.estimated_hours,
-                "acceptance_criteria": task.acceptance_criteria,
+                "acceptance_criteria": criteria_view(db, task)["acceptance_criteria"],
+                "criteria_version": criteria_view(db, task)["criteria_version"],
                 "is_current": is_current,
                 "locked": locked,
             })
@@ -764,7 +911,7 @@ async def get_current_task(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="No active task for this simulation"
                 )
-    
+
     # Get current scenario
     current_scenario = None
     if simulation.current_scenario_id:
@@ -804,8 +951,30 @@ async def get_current_task(
             WorkflowEvent.status.in_([WorkflowEventStatus.PENDING, WorkflowEventStatus.ACKNOWLEDGED])
         )
         .order_by(WorkflowEvent.occurred_at.desc())
-    ).scalar_one_or_none()
-    
+    ).scalars().first()
+
+    # Latest AI review feedback for resubmission guidance (None until a
+    # submitted version has actually been reviewed). Read-only; the
+    # frontend renders it in the Changes Requested section.
+    from app.services.ai.review_service import get_task_review_feedback
+    review_feedback = get_task_review_feedback(db, task)
+    latest_version = db.execute(
+        select(SubmissionVersion)
+        .join(Submission, Submission.id == SubmissionVersion.submission_id)
+        .where(Submission.task_id == task.id)
+        .order_by(SubmissionVersion.version_number.desc())
+        .limit(1)
+    ).scalars().first()
+    from app.models.submission import AIReview
+    latest_review = None
+    if latest_version is not None:
+        latest_review = db.execute(
+            select(AIReview)
+            .where(AIReview.version_id == latest_version.id)
+            .order_by(AIReview.created_at.desc())
+            .limit(1)
+        ).scalars().first()
+
     return {
         "task_id": str(task.id),
         "simulation_id": str(simulation.id),
@@ -817,7 +986,8 @@ async def get_current_task(
         "difficulty": task.difficulty.value if task.difficulty else (current_scenario.difficulty.value if current_scenario else "intermediate"),
         "task_type": task.task_type.value if task.task_type else "coding",
         "required_skills": current_scenario.required_skills if current_scenario else [],
-        "expected_output": task.acceptance_criteria,
+        "expected_output": criteria_view(db, task)["expected_output"],
+        "criteria_version": criteria_view(db, task)["criteria_version"],
         "deadline": task.deadline.isoformat() if task.deadline else None,
         "status": task.status.value,
         "started_at": task.started_at.isoformat() if task.started_at else None,
@@ -825,6 +995,10 @@ async def get_current_task(
         "estimated_hours": task.estimated_hours,
         "remaining_time": remaining_time,
         "deadline_missed": deadline_missed,
+        "review_feedback": review_feedback,
+        "review_version_id": str(latest_version.id) if latest_version else None,
+        "review_status": latest_review.status.value if latest_review else ("not_started" if latest_version else None),
+        "review_error": (latest_review.raw_payload or {}).get("message") if latest_review and latest_review.status.value == "failed" else None,
         "active_workplace_event": {
             "id": str(active_event.id),
             "event_type": active_event.event_type.value,
@@ -840,10 +1014,18 @@ async def get_current_task(
     }
 
 
-def _check_task_unlocked(db: Session, simulation: Simulation, task_id: uuid.UUID) -> None:
+def _check_task_unlocked(
+    db: Session,
+    simulation: Simulation,
+    task_id: uuid.UUID,
+    *,
+    allow_resubmission: bool = False,
+) -> None:
     """Enforce current-task-only access. Raises 403 if task is locked."""
     from app.services.simulation.task_access_service import require_current_task_access
-    require_current_task_access(db, simulation, task_id)
+    require_current_task_access(
+        db, simulation, task_id, allow_resubmission=allow_resubmission
+    )
 
 
 @router.post("/{simulation_id}/tasks/{task_id}/start", status_code=status.HTTP_200_OK)
@@ -856,7 +1038,7 @@ async def start_simulation_task(
     """Start a simulation task: change state to STARTED, record started_at, calculate deadline."""
     simulation = _get_owned_simulation(simulation_id, db, user)
     
-    _check_task_unlocked(db, simulation, task_id)
+    _check_task_unlocked(db, simulation, task_id, allow_resubmission=True)
     
     task = db.get(Task, task_id)
     if not task:
@@ -940,7 +1122,7 @@ async def start_simulation_task(
         metadata={"task_title": task.title},
     )
     
-    # Trigger TASK_STARTED event
+    # Trigger TASK_STARTED event. A requirement change is not part of start.
     from app.services.engines.events_engine import trigger_event
     from app.models.enums import EventType
     project = db.get(Project, simulation.project_id)
@@ -988,7 +1170,22 @@ async def start_simulation_task(
     
     from app.services.engines import check_and_trigger_workflow_events
     await check_and_trigger_workflow_events(db, simulation, task, current_scenario)
-    
+
+    # A teammate reacts to the kickoff so the workplace feels alive. Forced
+    # (a user action deserves one reaction) but never breaks the start flow.
+    try:
+        from app.services import proactive_chat_service as proactive
+        msg = proactive.maybe_send_proactive_message(
+            db, simulation.company_id, channel="team_member", trigger="task_started",
+            event_id=f"task_started:{simulation.id}:{task.id}",
+            task_id=task.id,
+        )
+        if msg is not None:
+            await proactive.broadcast_message(simulation.company_id, msg, channel="team")
+    except Exception:
+        import logging as _logging
+        _logging.getLogger("aiwse.simulation").warning("Task-start chat reaction failed", exc_info=True)
+
     # Return updated task with time tracking info
     remaining_time = None
     if task.started_at and task.deadline:
@@ -1010,7 +1207,8 @@ async def start_simulation_task(
         "difficulty": task.difficulty.value if task.difficulty else (current_scenario.difficulty.value if current_scenario else "intermediate"),
         "task_type": task.task_type.value if task.task_type else "coding",
         "required_skills": current_scenario.required_skills if current_scenario else [],
-        "expected_output": task.acceptance_criteria,
+        "expected_output": criteria_view(db, task)["expected_output"],
+        "criteria_version": criteria_view(db, task)["criteria_version"],
         "deadline": task.deadline.isoformat() if task.deadline else None,
         "status": task.status.value,
         "started_at": task.started_at.isoformat() if task.started_at else None,
@@ -1032,7 +1230,7 @@ async def submit_simulation_task(
     """Submit a simulation task for evaluation - captures evidence for Member 3."""
     simulation = _get_owned_simulation(simulation_id, db, user)
     
-    _check_task_unlocked(db, simulation, task_id)
+    _check_task_unlocked(db, simulation, task_id, allow_resubmission=True)
     
     task = db.get(Task, task_id)
     if not task:
@@ -1040,7 +1238,7 @@ async def submit_simulation_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
         )
-    
+
     if task.status in {
         TaskStatus.SUBMITTED,
         TaskStatus.UNDER_REVIEW,
@@ -1051,6 +1249,23 @@ async def submit_simulation_task(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Task is locked. Only the current unlocked task can be accessed.",
         )
+
+    # Resubmission after review: restart rework through the same legal
+    # CHANGES_REQUESTED -> IN_PROGRESS transition as the start endpoint, so
+    # the current task can be revised and resubmitted with no new task and
+    # no workflow change. Everything below runs the normal submit flow.
+    if task.status == TaskStatus.CHANGES_REQUESTED:
+        from app.services.engines.task_state_machine import InvalidTransitionError, validate_transition
+        try:
+            validate_transition(task.status, TaskStatus.IN_PROGRESS)
+        except InvalidTransitionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+        task.status = TaskStatus.IN_PROGRESS
+        db.add(task)
+        db.flush()
 
     # Validate task state - must be IN_PROGRESS to submit
     if task.status != TaskStatus.IN_PROGRESS:
@@ -1114,15 +1329,47 @@ async def submit_simulation_task(
         )
     except (FileValidationError, ValueError) as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    source = meta_dict.get("code") if isinstance(meta_dict.get("code"), str) else ""
+    stored_metadata = result.get("metadata") or {}
+    stored_source = stored_metadata.get("code") if isinstance(stored_metadata.get("code"), str) else ""
+    logger.info(
+        "Submission source persisted submission_id=%s student_id=%s task_id=%s version_id=%s "
+        "source_chars=%d source_bytes=%d stored_source_chars=%d stored_source_bytes=%d "
+        "expected_end_marker_present=%s",
+        result.get("submission_id"), user.student_id, task.id, result.get("version_id"),
+        len(source), len(source.encode("utf-8")), len(stored_source), len(stored_source.encode("utf-8")),
+        (meta_dict.get("expected_end_marker") in stored_source)
+        if meta_dict.get("expected_end_marker") else None,
+    )
+    if source and stored_source != source:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Submission source failed integrity validation; no review was started.",
+        )
     
     if not task.deliverable_url and result.get("submission_id"):
         task.deliverable_url = f"submission://{result['submission_id']}"
     db.add(task)
 
-    # Submission moves the task to SUBMITTED via the SubmissionService above.
-    # The task stays there for evaluation/review; completion (and progression
-    # to the next unlocked task) happens only through the complete endpoint
-    # after MANAGER_APPROVAL, and rework keeps this task as the current one.
+    # The submission is now under evaluation: IN_PROGRESS -> SUBMITTED (done
+    # by SubmissionService above) -> UNDER_REVIEW here. The task is NOT
+    # completed, current_task_id does NOT move, and the next task stays
+    # locked — completion and progression happen only through the complete
+    # endpoint after an approved review. The version/submission rows stay
+    # SUBMITTED, which is the state the review endpoint expects.
+    from app.services.engines.task_state_machine import InvalidTransitionError as _SubmitTransitionError
+    from app.services.engines.task_state_machine import validate_transition as _validate_submit_transition
+    try:
+        _validate_submit_transition(task.status, TaskStatus.UNDER_REVIEW)
+    except _SubmitTransitionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    task.status = TaskStatus.UNDER_REVIEW
+    db.add(task)
+
     path_entry = db.execute(
         select(SimulationTaskPath).where(
             SimulationTaskPath.simulation_id == simulation_id,
@@ -1130,7 +1377,7 @@ async def submit_simulation_task(
         )
     ).scalar_one_or_none()
     if path_entry:
-        path_entry.status = TaskStatus.SUBMITTED
+        path_entry.status = TaskStatus.UNDER_REVIEW
         db.add(path_entry)
 
     simulation.progress = _calculate_simulation_progress(db, simulation)
@@ -1140,6 +1387,10 @@ async def submit_simulation_task(
     db.flush()
     
     # Collect workflow events encountered during this task
+    from app.services.workplace_scenarios import assess_requirement_changes_for_submission
+    requirement_change_assessments = assess_requirement_changes_for_submission(
+        db, simulation, task, user.student_id
+    )
     from app.services.engines import get_task_workflow_events
     workflow_events = await get_task_workflow_events(db, simulation_id, task_id)
     
@@ -1231,11 +1482,41 @@ async def submit_simulation_task(
             f"Submission version {result.get('version')} created for task '{task.title}'",
             {"task_id": str(task.id), "version_id": result.get("version_id"), "version": result.get("version")},
         )
+        if result.get("version", 1) > 1:
+            # Resubmission after review feedback: announce it as its own event so
+            # the student sees a new attempt (and a notification) instead of a
+            # silent second submission row.
+            await trigger_event(
+                db,
+                project,
+                EventType.SUBMISSION_RESUBMITTED,
+                f"Task '{task.title}' resubmitted as version {result.get('version')}",
+                {
+                    "task_id": str(task.id),
+                    "version_id": result.get("version_id"),
+                    "new_version": result.get("version"),
+                },
+            )
     
     db.commit()
     db.refresh(task)
     db.refresh(simulation)
-    
+
+    # The manager acknowledges the submission in chat — visible progress that
+    # persists for the student's next visit.
+    try:
+        from app.services import proactive_chat_service as proactive
+        msg = proactive.maybe_send_proactive_message(
+            db, simulation.company_id, channel="manager", trigger="task_submitted",
+            event_id=f"task_submitted:{simulation.id}:{result.get('version_id') or result.get('submission_id')}",
+            task_id=task.id,
+        )
+        if msg is not None:
+            await proactive.broadcast_message(simulation.company_id, msg, channel="manager")
+    except Exception:
+        import logging as _logging
+        _logging.getLogger("aiwse.simulation").warning("Task-submit chat reaction failed", exc_info=True)
+
     # Build evaluation-ready evidence for Member 3
     current_scenario = None
     if simulation.current_scenario_id:
@@ -1264,7 +1545,8 @@ async def submit_simulation_task(
         "task_difficulty": task.difficulty.value if task.difficulty else (current_scenario.difficulty.value if current_scenario else "intermediate"),
         "task_type": task.task_type.value if task.task_type else "coding",
         "required_skills": current_scenario.required_skills if current_scenario else [],
-        "acceptance_criteria": task.acceptance_criteria,
+        "acceptance_criteria": criteria_view(db, task)["acceptance_criteria"],
+        "acceptance_criteria_version": criteria_identity(db, task),
         "task_state_history": [
             {"status": "TODO", "timestamp": task.started_at.isoformat() if task.started_at else None},
             {"status": "IN_PROGRESS", "timestamp": task.started_at.isoformat() if task.started_at else None},
@@ -1281,6 +1563,7 @@ async def submit_simulation_task(
         "time_taken_minutes": time_taken_minutes,
         "on_time": on_time,
         "deadline_missed": deadline_missed,
+        "requirement_change_assessments": requirement_change_assessments,
         "progress": simulation.progress,
         "current_scenario": {
             "id": str(current_scenario.id),
@@ -1291,6 +1574,76 @@ async def submit_simulation_task(
     }
 
 
+class WorkplaceActionRequest(BaseModel):
+    action: str = Field(default="adapted_work", min_length=1, max_length=80)
+    detail: str = Field(..., min_length=1, max_length=4000)
+
+
+def _owned_workflow_event(
+    db: Session,
+    simulation: Simulation,
+    task_id: uuid.UUID,
+    event_id: uuid.UUID,
+) -> tuple[Task, WorkflowEvent]:
+    task = db.get(Task, task_id)
+    event = db.get(WorkflowEvent, event_id)
+    if task is None or event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    if event.simulation_id != simulation.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Event does not belong to this simulation")
+    if event.task_id != task_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Event does not belong to this task")
+    return task, event
+
+
+@router.post("/{simulation_id}/tasks/{task_id}/events/{event_id}/acknowledge", status_code=status.HTTP_200_OK)
+async def acknowledge_simulation_event(
+    simulation_id: uuid.UUID,
+    task_id: uuid.UUID,
+    event_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+):
+    """Student confirms they saw a requirement change. The manager then writes."""
+    simulation = _get_owned_simulation(simulation_id, db, user)
+    task, event = _owned_workflow_event(db, simulation, task_id, event_id)
+    from app.services.workplace_scenarios import WorkplaceScenarioError, acknowledge_scenario
+    try:
+        payload = acknowledge_scenario(db, simulation, task, event, user.student_id)
+    except WorkplaceScenarioError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    db.commit()
+    return payload
+
+
+@router.post("/{simulation_id}/tasks/{task_id}/events/{event_id}/actions", status_code=status.HTTP_200_OK)
+async def record_simulation_event_action(
+    simulation_id: uuid.UUID,
+    task_id: uuid.UUID,
+    event_id: uuid.UUID,
+    payload: WorkplaceActionRequest,
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+):
+    """Record work the student did after replying to a requirement change."""
+    simulation = _get_owned_simulation(simulation_id, db, user)
+    task, event = _owned_workflow_event(db, simulation, task_id, event_id)
+    if payload.action != "adapted_work":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Submit an explicit adapted_work action for a requirement change.",
+        )
+    from app.services.workplace_scenarios import WorkplaceScenarioError, record_subsequent_action
+    try:
+        result = record_subsequent_action(
+            db, simulation, task, event, user.student_id, payload.action, payload.detail,
+        )
+    except WorkplaceScenarioError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    db.commit()
+    return result
+
+
 @router.post("/{simulation_id}/tasks/{task_id}/events/{event_id}/respond", status_code=status.HTTP_200_OK)
 async def respond_to_simulation_event(
     simulation_id: uuid.UUID,
@@ -1299,6 +1652,8 @@ async def respond_to_simulation_event(
     response: str = Form(...),
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(get_current_user),
+    ai_service: AIService = Depends(get_ai_service),
+    orchestrator: AgentOrchestrator = Depends(get_agent_orchestrator),
 ):
     """Respond to a workflow event (requirement change, deadline warning, etc.)."""
     simulation = _get_owned_simulation(simulation_id, db, user)
@@ -1312,6 +1667,140 @@ async def respond_to_simulation_event(
     
     if event.task_id != task_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Event does not belong to this task")
+
+    from app.services.workplace_scenarios import SCENARIO_EVENT_TYPES, _CATALOG_BY_KEY, _event_metadata
+    scenario_key = _event_metadata(event).get("scenario_key")
+    if (
+        event.event_type in SCENARIO_EVENT_TYPES.values()
+        or (scenario_key and scenario_key in _CATALOG_BY_KEY)
+    ):
+        task = db.get(Task, task_id)
+        if event.event_type != WorkflowEventType.REQUIREMENT_CHANGE and scenario_key != "requirement_change":
+            from app.services.workplace_scenarios import WorkplaceScenarioError, record_scenario_reply
+            try:
+                result = record_scenario_reply(db, simulation, task, event, user.student_id, response)
+            except WorkplaceScenarioError as exc:
+                raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+            effective_key = scenario_key or event.event_type.value
+            record_interaction(
+                db,
+                simulation,
+                situation=event.message or event.title,
+                student_response=response,
+                decision=f"reply_{effective_key}",
+                interaction_type=f"{effective_key}_reply",
+                scenario_id=event.scenario_id,
+                task_id=task.id,
+                metadata={"event_id": str(event.id), "event_type": event.event_type.value, "scenario_key": effective_key},
+            )
+            db.commit()
+            from app.websockets.manager import manager as ws_manager
+            metadata = dict(event.metadata_json or {})
+            student_message_id = metadata.get("student_message_id")
+            if student_message_id:
+                student_msg = db.get(Message, uuid.UUID(student_message_id))
+                if student_msg is not None:
+                    await ws_manager.broadcast(str(simulation.company_id), "chat_message", {
+                        "channel": "team", "id": str(student_msg.id),
+                        "sender_type": student_msg.sender_type.value, "sender_id": student_msg.sender_id,
+                        "content": student_msg.content, "created_at": student_msg.created_at.isoformat(),
+                    })
+            await ws_manager.broadcast(str(simulation.company_id), "event", {"event_id": str(event.id)})
+            return result
+
+        from app.services.workplace_scenarios import WorkplaceScenarioError, record_requirement_reply
+        try:
+            result = record_requirement_reply(db, simulation, task, event, user.student_id, response)
+        except WorkplaceScenarioError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+        # Requirement-change replies share the persisted manager chat stream.
+        # Keep the response id on the event so retries/reconnects never create
+        # a second manager response for the same event.
+        metadata = dict(event.metadata_json or {})
+        manager_response_id = metadata.get("manager_response_message_id")
+        manager_response = db.get(Message, uuid.UUID(manager_response_id)) if manager_response_id else None
+        if manager_response is None:
+            from app.models.manager import Manager
+            from app.models.project import Project
+            from app.models.project_state import ProjectState
+            from app.services.manager_communication_service import create_manager_response, persist_manager_response
+
+            manager = db.execute(select(Manager).where(Manager.company_id == simulation.company_id)).scalar_one()
+            project = db.get(Project, simulation.project_id)
+            state = db.execute(select(ProjectState).where(ProjectState.project_id == project.id)).scalar_one_or_none()
+            history = db.execute(
+                select(Message).where(
+                    Message.company_id == simulation.company_id,
+                    Message.sender_type.in_([MessageSenderType.STUDENT, MessageSenderType.MANAGER]),
+                ).order_by(Message.created_at, Message.id)
+            ).scalars().all()
+            version_number = metadata.get("criteria_version_number", "unknown")
+            context = (
+                f"Task: {task.title}. Requirement change event: {event.id}. "
+                f"Criteria version: {version_number}. Original requirement: {event.original_requirement}. "
+                f"Updated requirement: {event.updated_requirement}. Student response: {response}"
+            )
+            generated_text = None
+            student_message_id = metadata.get("student_message_id")
+            if student_message_id:
+                try:
+                    from app.agents.specialists.manager_agent import invoke_manager_agent
+                    manager_output = await invoke_manager_agent(
+                        db, ai_service, simulation_id=simulation.id,
+                        orchestrator=orchestrator,
+                        student_id=user.student_id, task_id=task.id,
+                        student_message_id=uuid.UUID(student_message_id),
+                        workplace_event_id=event.id,
+                    )
+                    generated_text = manager_output.manager_message if manager_output else None
+                except Exception:
+                    generated_text = None
+            if generated_text:
+                manager_response = persist_manager_response(db, manager, history, generated_text)
+            else:
+                manager_response = await create_manager_response(
+                    db, ai_service, manager, project, state, history, response, context
+                )
+            metadata["manager_response_message_id"] = str(manager_response.id)
+            metadata["manager_response_criteria_version_number"] = version_number
+            event.metadata_json = metadata
+            db.add(event)
+            db.flush()
+            result["manager_response"] = {
+                "id": str(manager_response.id), "sender_type": "manager",
+                "sender_id": str(manager.id), "content": manager_response.content,
+                "created_at": manager_response.created_at.isoformat() if manager_response.created_at else None,
+            }
+        else:
+            result["manager_response"] = {
+                "id": str(manager_response.id), "sender_type": "manager",
+                "sender_id": manager_response.sender_id, "content": manager_response.content,
+                "created_at": manager_response.created_at.isoformat() if manager_response.created_at else None,
+            }
+        record_interaction(
+            db,
+            simulation,
+            situation=event.message or event.title,
+            student_response=response,
+            decision="reply_requirement_change",
+            interaction_type="requirement_change_reply",
+            scenario_id=event.scenario_id,
+            task_id=task.id,
+            metadata={"event_id": str(event.id), "event_type": "requirement_change"},
+        )
+        db.commit()
+        from app.websockets.manager import manager as ws_manager
+        student_message_id = metadata.get("student_message_id")
+        for message in (db.get(Message, uuid.UUID(student_message_id)) if student_message_id else None, manager_response):
+            if message is not None:
+                await ws_manager.broadcast(str(simulation.company_id), "chat_message", {
+                    "channel": "manager", "id": str(message.id),
+                    "sender_type": message.sender_type.value, "sender_id": message.sender_id,
+                    "content": message.content, "created_at": message.created_at.isoformat(),
+                })
+        await ws_manager.broadcast(str(simulation.company_id), "event", {"event_id": str(event.id)})
+        return result
     
     # Record response
     from app.services.engines import respond_to_workflow_event
@@ -1331,6 +1820,23 @@ async def respond_to_simulation_event(
         },
     )
     
+    if (
+        updated_event.event_type == WorkflowEventType.STAKEHOLDER_MESSAGE
+        and updated_event.trigger_condition == "task_started"
+        and updated_event.task_id is not None
+    ):
+        work_task = db.get(Task, updated_event.task_id)
+        if work_task is not None and work_task.status == TaskStatus.IN_PROGRESS:
+            from app.services.workplace_scenarios import announce_requirement_change, issue_requirement_change
+            created = issue_requirement_change(
+                db,
+                simulation,
+                work_task,
+                trigger_activity="approach_note",
+                scenario=db.get(Scenario, updated_event.scenario_id) if updated_event.scenario_id else None,
+            )
+            await announce_requirement_change(db, simulation, created)
+
     db.commit()
     db.refresh(updated_event)
     
@@ -1361,28 +1867,13 @@ def get_task_events(
         )
         .order_by(WorkflowEvent.occurred_at)
     ).scalars().all()
-    
+    task = db.get(Task, task_id)
+    from app.services.workplace_scenarios import serialize_workflow_event
+
     return {
         "task_id": str(task_id),
         "simulation_id": str(simulation_id),
-        "events": [
-            {
-                "id": str(event.id),
-                "event_type": event.event_type.value,
-                "title": event.title,
-                "message": event.message,
-                "description": event.description,
-                "occurred_at": event.occurred_at.isoformat(),
-                "status": event.status,
-                "action_required": event.action_required,
-                "original_requirement": event.original_requirement,
-                "updated_requirement": event.updated_requirement,
-                "responded": event.response is not None,
-                "response": event.response,
-                "responded_at": event.responded_at.isoformat() if event.responded_at else None,
-            }
-            for event in events
-        ],
+        "events": [serialize_workflow_event(db, event, task) for event in events],
     }
 
 
@@ -1426,57 +1917,51 @@ async def complete_simulation_task(
     """
     simulation = _get_owned_simulation(simulation_id, db, user)
     
-    _check_task_unlocked(db, simulation, task_id)
-    
     task = db.get(Task, task_id)
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     
     if task.status == TaskStatus.COMPLETED:
+        from app.services.simulation.progression_service import progress_to_next_task
+        next_task = None
+        if simulation.current_task_id == task.id:
+            next_task = await progress_to_next_task(db, simulation, task, user.student_id)
+        elif simulation.current_task_id:
+            next_task = db.get(Task, simulation.current_task_id)
+        
         return {
             "status": "already_completed",
             "task_id": str(task.id),
             "message": "Task was already completed",
+            "next_task": {
+                "task_id": str(next_task.id),
+                "title": next_task.title,
+                "status": next_task.status.value,
+            } if next_task else None,
         }
+
+    _check_task_unlocked(db, simulation, task_id)
     
-    if task.status not in [TaskStatus.SUBMITTED, TaskStatus.UNDER_REVIEW, TaskStatus.MANAGER_APPROVAL]:
+    if task.status != TaskStatus.MANAGER_APPROVAL:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot evaluate task from '{task.status.value}'. Task must be SUBMITTED."
+            detail=f"Cannot complete task from '{task.status.value}'. Manager approval is required."
+        )
+
+    if not approved:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A task cannot be completed without manager approval.",
         )
 
     from app.services.engines.task_state_machine import validate_transition
-    
-    # Fast-forward through review states to respect state machine rules
+
     previous_status = task.status
-    if task.status == TaskStatus.SUBMITTED:
-        task.status = TaskStatus.UNDER_REVIEW
-        
-    if approved:
-        if task.status == TaskStatus.UNDER_REVIEW:
-            task.status = TaskStatus.MANAGER_APPROVAL
-        validate_transition(task.status, TaskStatus.COMPLETED)
-        task.status = TaskStatus.COMPLETED
-        task.completed_at = datetime.now(timezone.utc)
-        
-        # Mark task path entry as completed
-        path_entry = db.execute(
-            select(SimulationTaskPath).where(
-                SimulationTaskPath.simulation_id == simulation_id,
-                SimulationTaskPath.task_id == task_id,
-            )
-        ).scalar_one_or_none()
-        if path_entry:
-            path_entry.status = TaskStatus.COMPLETED
-            db.add(path_entry)
-            
-    else:
-        # Rework required
-        validate_transition(task.status, TaskStatus.CHANGES_REQUESTED)
-        task.status = TaskStatus.CHANGES_REQUESTED
-        # Note: Do not complete the path entry on rework
-        
-    db.add(task)
+    validate_transition(task.status, TaskStatus.COMPLETED)
+    task.status = TaskStatus.COMPLETED
+    task.completed_at = datetime.now(timezone.utc)
+
+    # Mark task path entry as completed only after manager approval.
     path_entry = db.execute(
         select(SimulationTaskPath).where(
             SimulationTaskPath.simulation_id == simulation_id,
@@ -1487,7 +1972,8 @@ async def complete_simulation_task(
         path_entry.status = TaskStatus.COMPLETED
         path_entry.completed_at = task.completed_at
         db.add(path_entry)
-    
+    db.add(task)
+
     # Update simulation progress
     simulation.progress = _calculate_simulation_progress(db, simulation)
     db.add(simulation)
@@ -1503,9 +1989,9 @@ async def complete_simulation_task(
         simulation_id=str(simulation.id),
         task_id=str(task.id),
         previous_status=previous_status.value,
-        new_status=TaskStatus.COMPLETED.value,
+        new_status=task.status.value,
     )
-    evaluation_decision = "completed" if approved else "rework"
+    evaluation_decision = "completed"
     record_interaction(
         db,
         simulation,
@@ -1521,7 +2007,8 @@ async def complete_simulation_task(
         },
     )
     
-    # Trigger task completion event
+    next_task = None
+    # Completion events and progression belong only to manager-approved work.
     from app.services.engines.events_engine import trigger_event
     from app.models.enums import EventType
     project = db.get(Project, simulation.project_id)
@@ -1533,8 +2020,7 @@ async def complete_simulation_task(
             f"Task '{task.title}' completed",
             {"task_id": str(task.id), "task_title": task.title},
         )
-    
-    # Progress to next task/scenario
+
     from app.services.simulation.progression_service import progress_to_next_task
     next_task = await progress_to_next_task(db, simulation, task, user.student_id)
     if simulation.status == SimulationStatus.COMPLETED:
@@ -1550,7 +2036,24 @@ async def complete_simulation_task(
     
     db.commit()
     db.refresh(simulation)
-    
+
+    # The manager reacts to the verdict in chat (praise or rework steer).
+    try:
+        from app.services import proactive_chat_service as proactive
+        msg = proactive.maybe_send_proactive_message(
+            db,
+            simulation.company_id,
+            channel="manager",
+            trigger="task_completed" if approved else "task_rework",
+            event_id=f"task_verdict:{simulation.id}:{task.id}:{task.updated_at.isoformat() if task.updated_at else task.status.value}",
+            task_id=task.id,
+        )
+        if msg is not None:
+            await proactive.broadcast_message(simulation.company_id, msg, channel="manager")
+    except Exception:
+        import logging as _logging
+        _logging.getLogger("aiwse.simulation").warning("Task-complete chat reaction failed", exc_info=True)
+
     # Check if simulation is complete
     if simulation.status == SimulationStatus.COMPLETED:
         return {
@@ -1584,7 +2087,8 @@ async def complete_simulation_task(
             "difficulty": next_task.difficulty.value if next_task.difficulty else simulation.difficulty.value,
             "task_type": next_task.task_type.value if next_task.task_type else "coding",
             "required_skills": simulation.project.technology_stack if simulation.project else [],
-            "expected_output": next_task.acceptance_criteria,
+            "expected_output": criteria_view(db, next_task)["expected_output"],
+            "criteria_version": criteria_view(db, next_task)["criteria_version"],
             "deadline": next_task.deadline.isoformat() if next_task.deadline else None,
             "status": next_task.status.value,
             "estimated_hours": next_task.estimated_hours,

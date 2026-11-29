@@ -1,0 +1,26 @@
+{
+  "observations": [
+    {
+      "case_id": "HG-FE-03",
+      "reference": {
+        "status": "provisional",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "outcome": "CHANGES_REQUESTED"
+      },
+      "failure": "closure_retry_budget_exhausted",
+      "diagnostic": "provider_overload"
+    }
+  ],
+  "requests": [
+    {
+      "case_id": "HG-FE-03",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 2370.0,
+      "retry_blocked_by_budget": true
+    }
+  ]
+}

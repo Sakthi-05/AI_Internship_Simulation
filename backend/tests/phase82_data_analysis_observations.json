@@ -1,0 +1,63 @@
+{
+  "observations": [
+    {
+      "case_id": "HG-DA-03",
+      "reference": {
+        "status": "provisional",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "outcome": "CHANGES_REQUESTED"
+      },
+      "result": {
+        "score": 60,
+        "outcome": "CHANGES_REQUESTED",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "The document mentions the general steps but lacks the explicit worked calculation for the specific values 2, blank, 4, and 8.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Remove blanks, sort the data, then report the middle observation."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "The document does not report how many values were excluded.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Remove blanks, sort the data, then report the middle observation."
+              }
+            ]
+          }
+        ],
+        "feedback": [
+          "Please include the explicit step-by-step worked calculation for the values 2, blank, 4, and 8.",
+          "State clearly how many blank values were excluded from the dataset."
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "case_id": "HG-DA-03",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1982,
+        "candidatesTokenCount": 479
+      },
+      "latency_ms": 6123.7
+    }
+  ]
+}

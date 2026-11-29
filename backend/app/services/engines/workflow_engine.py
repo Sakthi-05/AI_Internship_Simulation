@@ -6,6 +6,10 @@ changes derived from the live ProjectState. Called from the task-status
 route (on completion, on missed deadline) and from the bug-report route.
 Every rule here reads real state and writes real state + a real Event —
 nothing here is decorative.
+
+Requirement changes are not created here. Task start and in-progress
+transitions do not issue them. The workplace scenario writer does that after
+the student records work on the task.
 """
 from datetime import datetime, timezone
 

@@ -12,22 +12,17 @@ CREATE INTERNSHIP
 """
 import io
 import json
-from jose import jwt
+from app.core.security import create_access_token
 
 from fastapi.testclient import TestClient
 from app.main import app
-from app.core.config import settings
 
 
 client = TestClient(app)
 
 
 def make_token(student_id: str = "student_001") -> str:
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    return create_access_token(student_id=student_id, role="student")
 
 
 def test_complete_submission_workflow():
@@ -117,6 +112,21 @@ def test_complete_submission_workflow():
         if manager_review["manager_result"] == "approved":
             # 7. Task should be COMPLETED
             assert manager_review["final_task_status"] == "completed"
+            # Approval returns the task selected by the progression service so
+            # the workspace can immediately synchronize its active task.
+            next_task = manager_review.get("next_task")
+            if next_task:
+                assert next_task["task_id"]
+                assert next_task["status"] in {"todo", "in_progress"}
+
+            # Retrying the same manager decision is idempotent and remains
+            # available after approval without requiring another submission.
+            retry = client.post(
+                f"/api/projects/{project_id}/reviews/versions/{version_id}/manager-review",
+                headers=headers,
+            )
+            assert retry.status_code == 201, f"Manager review retry failed: {retry.text}"
+            assert retry.json()["manager_result"] == "approved"
         else:
             # Changes required - would need to resubmit
             pytest.skip("Manager requested changes, but AI approved")

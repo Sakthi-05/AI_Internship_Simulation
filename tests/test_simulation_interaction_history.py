@@ -10,7 +10,6 @@ from sqlalchemy import text
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://aiwse:aiwse_password@localhost:5432/aiwse_test_db")
 os.environ.setdefault("JWT_SECRET_KEY", "change-me-to-the-shared-signing-secret")
 
-from app.core.config import settings  # noqa: E402
 from app.core.database import Base, SessionLocal, engine as app_engine  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -27,12 +26,8 @@ def client():
 
 
 def make_token(student_id: str = "test_student") -> str:
-    from jose import jwt
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    from app.core.security import create_access_token
+    return create_access_token(student_id=student_id, role="student")
 
 
 def _headers(student_id):
@@ -89,7 +84,7 @@ class TestSimulationInteractionHistory:
             db.close()
 
         headers = _headers(student_id)
-        start = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        start = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": [str(task_id)]})
         assert start.status_code == 200, start.text
 
         begin = client.post(
@@ -130,7 +125,7 @@ class TestSimulationInteractionHistory:
             db.close()
 
         headers = _headers(student_id)
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": [str(task_id)]})
         client.post(f"/api/simulations/{sim_id}/tasks/{task_id}/start", headers=headers)
 
         submit = client.post(
@@ -156,7 +151,7 @@ class TestSimulationInteractionHistory:
         finally:
             db.close()
 
-        client.post(f"/api/simulations/{sim_id}/start", headers=_headers(student_id), json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=_headers(student_id), json={"task_ids": [str(_task_id)]})
         denied = client.get(
             f"/api/simulations/{sim_id}/interactions",
             headers=_headers("other_student"),

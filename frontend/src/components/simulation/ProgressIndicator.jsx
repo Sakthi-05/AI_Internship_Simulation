@@ -2,45 +2,52 @@ import { motion } from "framer-motion";
 
 export default function ProgressIndicator({ simulation, progress, scenario, currentTask }) {
   if (!simulation || !progress) return null;
+  const overallPct = Math.min(100, Math.max(0, Math.round(Number(progress.overall_progress) || 0)));
+  const currentDeadlineWarning = !currentTask?.deadline_missed && Boolean(
+    currentTask?.remaining_time && currentTask.remaining_time.hours === 0 && currentTask.remaining_time.minutes < 5
+  );
 
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-surface border-b border-border"
+      className="simulation-progress"
     >
       {/* Main Progress Bar */}
-      <div className="px-4 py-2">
-        <div className="flex items-center justify-between gap-4 mb-2">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-display text-xs font-semibold uppercase tracking-wide text-text-faint">
-                Overall Progress
-              </span>
-              <span className="font-mono text-lg font-semibold text-status-todo">
-                {progress.overall_progress}%
-              </span>
+      <div className="px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-[180px] flex-1">
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+              <span className="text-xs font-semibold text-text-muted">Simulation progress</span>
+              <motion.span
+                key={overallPct}
+                initial={{ opacity: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="font-display text-lg font-bold tabular-nums text-status-completed"
+              >
+                {overallPct}<span className="ml-0.5 text-xs font-semibold">%</span>
+              </motion.span>
             </div>
-            <div className="h-3 bg-surface-2 rounded-full overflow-hidden">
+            <div className="progress-track h-2.5">
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: `${progress.overall_progress}%` }}
-                className="h-full bg-gradient-to-r from-status-todo to-status-completed rounded-full"
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                animate={{ width: `${overallPct}%` }}
+                className="progress-fill"
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
           </div>
-          
-          <div className="flex items-center gap-6 shrink-0 hidden sm:flex">
-            <div className="text-center">
-              <p className="text-xs text-text-faint">Completed</p>
-              <p className="font-mono text-xl font-semibold text-status-completed">
-                {progress.completed_tasks} / {progress.total_tasks}
+
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="progress-count progress-count-done">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-text-faint">Completed</p>
+              <p className="font-mono text-base font-bold text-status-completed">
+                {progress.completed_tasks}<span className="text-xs text-text-faint">/{progress.total_tasks}</span>
               </p>
             </div>
-            <div className="text-center">
-              <p className="text-xs text-text-faint">Remaining</p>
-              <p className="font-mono text-xl font-semibold text-text-muted">
+            <div className="progress-count">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-text-faint">Remaining</p>
+              <p className="font-mono text-base font-bold text-text-muted">
                 {progress.remaining_tasks}
               </p>
             </div>
@@ -50,8 +57,8 @@ export default function ProgressIndicator({ simulation, progress, scenario, curr
 
       {/* Scenario Progress Tabs */}
       {progress.scenarios && progress.scenarios.length > 0 && (
-        <div className="px-4 pb-3 border-t border-border/50">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        <div className="scenario-progress-row">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {progress.scenarios.map((sc) => (
               <ScenarioProgressTab
                 key={sc.scenario_id}
@@ -66,18 +73,18 @@ export default function ProgressIndicator({ simulation, progress, scenario, curr
 
       {/* Current Task Indicator */}
       {currentTask && (
-        <div className="px-4 py-2 bg-surface-2/50 border-t border-border/50">
+        <div className="current-task-strip">
           <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-status-todo" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-text-faint">Current Task</p>
-              <p className="font-medium text-sm truncate">{currentTask.title}</p>
+            <div className="h-2 w-2 shrink-0 rounded-full bg-brand-500" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-text-faint">Now working on</p>
+              <p className="truncate text-sm font-semibold">{currentTask.title}</p>
             </div>
             {currentTask.remaining_time && (
-              <div className="text-right shrink-0">
-                <p className="text-xs text-text-faint">Time Left</p>
-                <p className={`font-mono text-sm ${currentTask.deadline_missed ? "text-status-blocked" : "text-status-todo"}`}>
-                  {currentTask.remaining_time.formatted}
+              <div className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-right ${currentTask.deadline_missed ? "border-status-blocked/25 bg-status-blocked/5" : currentDeadlineWarning ? "border-status-progress/25 bg-status-progress/5" : "border-border bg-white"}`}>
+                <p className="text-[9px] font-semibold uppercase tracking-wider text-text-faint">{currentTask.deadline_missed ? "Deadline" : currentDeadlineWarning ? "Due soon" : "Time left"}</p>
+                <p className={`font-mono text-xs font-bold tabular-nums ${currentTask.deadline_missed ? "text-status-blocked" : currentDeadlineWarning ? "text-status-progress" : "text-text"}`}>
+                  {currentTask.deadline_missed ? "Expired" : currentTask.remaining_time.formatted.replace(/^Warning:\s*/, "")}
                 </p>
               </div>
             )}
@@ -89,44 +96,42 @@ export default function ProgressIndicator({ simulation, progress, scenario, curr
 }
 
 function ScenarioProgressTab({ scenario, isActive, isCompleted }) {
-  const progressPct = scenario.total_tasks > 0 
-    ? Math.round((scenario.completed_tasks / scenario.total_tasks) * 100) 
+  const progressPct = scenario.total_tasks > 0
+    ? Math.min(100, Math.max(0, Math.round((scenario.completed_tasks / scenario.total_tasks) * 100)))
     : 0;
 
   return (
     <motion.button
-      whileHover={{ scale: 1.02 }}
+      whileHover={{ scale: 1.03, y: -1 }}
       whileTap={{ scale: 0.98 }}
-      className={`flex-shrink-0 px-3 py-2 rounded-lg border transition-all ${
-        isActive 
-          ? "border-status-todo bg-status-todo/5 text-text" 
-          : isCompleted 
-            ? "border-status-completed bg-status-completed/5 text-status-completed" 
-            : "border-border bg-surface-2 text-text-muted"
+      className={`scenario-progress-tab flex-shrink-0 rounded-lg border px-3 py-2 text-left transition-colors ${
+        isActive
+          ? "scenario-progress-active border-brand-500/25 bg-brand-500/5 text-text"
+          : isCompleted
+            ? "scenario-progress-complete border-status-completed/20 bg-status-completed/5 text-status-completed"
+            : "border-border bg-white text-text-muted hover:border-brand-300"
       }`}
       style={{ minWidth: "140px" }}
     >
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <span className="font-medium text-sm truncate">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="truncate text-sm font-semibold">
           {scenario.title.length > 20 ? scenario.title.slice(0, 20) + "..." : scenario.title}
         </span>
-        {isCompleted && (
-          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-        )}
+        {isCompleted ? (
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-status-completed text-[10px] text-white">✓</span>
+        ) : isActive ? (
+          <span className="h-2 w-2 shrink-0 rounded-full bg-brand-500" />
+        ) : null}
       </div>
-      <div className="h-1.5 bg-surface-2 rounded-full overflow-hidden">
+      <div className="progress-track h-1.5">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${progressPct}%` }}
-          className={`h-full rounded-full ${
-            isCompleted ? "bg-status-completed" : "bg-status-todo"
-          }`}
-          transition={{ duration: 0.5 }}
+          className={isCompleted ? "h-full rounded-full bg-status-completed" : "progress-fill"}
+          transition={{ duration: 0.6 }}
         />
       </div>
-      <p className="text-xs mt-1">
+      <p className="mt-1 text-[10px] font-medium">
         {scenario.completed_tasks} / {scenario.total_tasks} tasks
       </p>
     </motion.button>

@@ -1,0 +1,1029 @@
+{
+  "version": "phase82-human-1",
+  "review_protocol": [
+    "Assign two blinded reviewers. Do not share provider outputs or provisional labels before both judgments are locked.",
+    "Classify each criterion as passed or unmet with quoted evidence and note absent or contradictory proof.",
+    "Use APPROVED, CONDITIONALLY_APPROVED, CHANGES_REQUESTED, UNRELATED or SUPERFICIAL. Leave scores absent for unrelated and superficial work.",
+    "Score eligible work holistically. Bands: excellent 90\u2013100, strong 80\u201389, mostly correct 70\u201379, partial 60\u201369, limited 40\u201359, poor 20\u201339, minimal 0\u201319.",
+    "Have a third reviewer adjudicate outcome or criterion disagreements and score differences greater than ten. Retain both original reviews.",
+    "Once reference judgments are locked, separately adjudicate matched known defects, semantic support and feedback actionability for each prediction."
+  ],
+  "cases": [
+    {
+      "case_id": "HG-FS-03",
+      "role": "full_stack_developer",
+      "difficulty": "ADVANCED",
+      "format": "zip",
+      "specification": {
+        "title": "Preserve request identity across the retry flow",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reuse a request identifier when retrying the same reservation."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Document treatment of a new reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "client.js": "export function reserve(send, id) { return send(id).catch(() => send(id + '-retry')); }"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "specification": {
+        "title": "Display an informative empty search result",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Render a visible no-results message when there are no matches."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a contrasting nonempty case."
+          }
+        ]
+      },
+      "evidence": {
+        "view.js": "const render = rows => rows.length ? '<ul><li>Match</li></ul>' : '<p>No results</p>';",
+        "cases.txt": "Empty returns No results. One or more renders a list."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-MO-01",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "specification": {
+        "title": "Explain offline draft recovery",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Explain how an unsaved draft remains available after reopening offline."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Specify a visible action for failed recovery."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "Persist the draft and its record key locally before leaving the editor. Open that key on relaunch offline.\nIf recovery fails, display a Retry recovery action that reads the same local key again."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FE-03",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "specification": {
+        "title": "Display an informative empty search result",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Render a visible no-results message when there are no matches."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a contrasting nonempty case."
+          }
+        ]
+      },
+      "evidence": {
+        "view.js": "const render = rows => String(rows.length);"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-BE-05",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "specification": {
+        "title": "Reject an expired reservation before persistence",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reject an expired reservation before invoking save."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a boundary test for an expired reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "handler.py": "def save_request(repo, expired):\n    if expired:\n        return 409\n    repo.save()\n    return 201",
+        "test_handler.py": "from handler import save_request\n\nclass Repo:\n    def save(self):\n        raise AssertionError('unexpected save')\n\ndef test_expired():\n    assert save_request(Repo(), True) == 409"
+      },
+      "previous_evidence": {
+        "handler.py": "def save_request(repo, expired):\n    repo.save()\n    return 409 if expired else 201"
+      },
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-MO-03",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "specification": {
+        "title": "Explain offline draft recovery",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Explain how an unsaved draft remains available after reopening offline."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Specify a visible action for failed recovery."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "Keep the draft only in the editor component and assume navigation preserves it."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-MO-04",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "specification": {
+        "title": "Explain offline draft recovery",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Explain how an unsaved draft remains available after reopening offline."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Specify a visible action for failed recovery."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "The garden walk starts at dawn and finishes beside the pond."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-MO-02",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "specification": {
+        "title": "Explain offline draft recovery",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Explain how an unsaved draft remains available after reopening offline."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Specify a visible action for failed recovery."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "Persist the draft and its record key locally before leaving the editor. Open that key on relaunch offline."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-DA-05",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "specification": {
+        "title": "Report the median after excluding missing values",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Show the worked calculation for 2, blank, 4 and 8."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Report how many values were excluded."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "After excluding blank, the sorted observed values are 2, 4, 8. The middle observation is 4.\nOne value was excluded."
+      },
+      "previous_evidence": {
+        "document": "Remove blanks, sort the data, then report the middle observation."
+      },
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FS-04",
+      "role": "full_stack_developer",
+      "difficulty": "ADVANCED",
+      "format": "zip",
+      "specification": {
+        "title": "Preserve request identity across the retry flow",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reuse a request identifier when retrying the same reservation."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Document treatment of a new reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "notes.txt": "The garden walk starts at dawn and finishes beside the pond."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-DA-01",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "specification": {
+        "title": "Report the median after excluding missing values",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Show the worked calculation for 2, blank, 4 and 8."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Report how many values were excluded."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "After excluding blank, the sorted observed values are 2, 4, 8. The middle observation is 4.\nOne value was excluded."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-BE-01",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "specification": {
+        "title": "Reject an expired reservation before persistence",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reject an expired reservation before invoking save."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a boundary test for an expired reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "handler.py": "def save_request(repo, expired):\n    if expired:\n        return 409\n    repo.save()\n    return 201",
+        "test_handler.py": "from handler import save_request\n\nclass Repo:\n    def save(self):\n        raise AssertionError('unexpected save')\n\ndef test_expired():\n    assert save_request(Repo(), True) == 409"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-DA-02",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "specification": {
+        "title": "Report the median after excluding missing values",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Show the worked calculation for 2, blank, 4 and 8."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Report how many values were excluded."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "After excluding blank, the sorted observed values are 2, 4, 8. The middle observation is 4."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FS-05",
+      "role": "full_stack_developer",
+      "difficulty": "ADVANCED",
+      "format": "zip",
+      "specification": {
+        "title": "Preserve request identity across the retry flow",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reuse a request identifier when retrying the same reservation."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Document treatment of a new reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "client.js": "export function reserve(send, id) { return send(id).catch(() => send(id)); }",
+        "handoff.md": "Create a distinct identifier for a new reservation. Reuse the identifier only for the same request."
+      },
+      "previous_evidence": {
+        "client.js": "export function reserve(send, id) { return send(id).catch(() => send(id + '-retry')); }"
+      },
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-MO-05",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "specification": {
+        "title": "Explain offline draft recovery",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Explain how an unsaved draft remains available after reopening offline."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Specify a visible action for failed recovery."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "Persist the draft and its record key locally before leaving the editor. Open that key on relaunch offline.\nIf recovery fails, display a Retry recovery action that reads the same local key again."
+      },
+      "previous_evidence": {
+        "document": "Keep the draft only in the editor component and assume navigation preserves it."
+      },
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-DA-04",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "specification": {
+        "title": "Report the median after excluding missing values",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Show the worked calculation for 2, blank, 4 and 8."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Report how many values were excluded."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "The garden walk starts at dawn and finishes beside the pond."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-DA-03",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "specification": {
+        "title": "Report the median after excluding missing values",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the document evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Show the worked calculation for 2, blank, 4 and 8."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Report how many values were excluded."
+          }
+        ]
+      },
+      "evidence": {
+        "document": "Remove blanks, sort the data, then report the middle observation."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-BE-04",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "specification": {
+        "title": "Reject an expired reservation before persistence",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reject an expired reservation before invoking save."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a boundary test for an expired reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "notes.txt": "The garden walk starts at dawn and finishes beside the pond."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-BE-02",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "specification": {
+        "title": "Reject an expired reservation before persistence",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reject an expired reservation before invoking save."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a boundary test for an expired reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "handler.py": "def save_request(repo, expired):\n    if expired:\n        return 409\n    repo.save()\n    return 201"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FS-01",
+      "role": "full_stack_developer",
+      "difficulty": "ADVANCED",
+      "format": "zip",
+      "specification": {
+        "title": "Preserve request identity across the retry flow",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reuse a request identifier when retrying the same reservation."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Document treatment of a new reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "client.js": "export function reserve(send, id) { return send(id).catch(() => send(id)); }",
+        "handoff.md": "Create a distinct identifier for a new reservation. Reuse the identifier only for the same request."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FE-02",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "specification": {
+        "title": "Display an informative empty search result",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Render a visible no-results message when there are no matches."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a contrasting nonempty case."
+          }
+        ]
+      },
+      "evidence": {
+        "view.js": "const render = rows => '<p>No results</p>';"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FE-04",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "specification": {
+        "title": "Display an informative empty search result",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Render a visible no-results message when there are no matches."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a contrasting nonempty case."
+          }
+        ]
+      },
+      "evidence": {
+        "notes.txt": "The garden walk starts at dawn and finishes beside the pond."
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FS-02",
+      "role": "full_stack_developer",
+      "difficulty": "ADVANCED",
+      "format": "zip",
+      "specification": {
+        "title": "Preserve request identity across the retry flow",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reuse a request identifier when retrying the same reservation."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Document treatment of a new reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "client.js": "export function reserve(send, id) { return send(id).catch(() => send(id)); }"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-BE-03",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "specification": {
+        "title": "Reject an expired reservation before persistence",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Reject an expired reservation before invoking save."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a boundary test for an expired reservation."
+          }
+        ]
+      },
+      "evidence": {
+        "handler.py": "def save_request(repo, expired):\n    repo.save()\n    return 409 if expired else 201"
+      },
+      "previous_evidence": null,
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    },
+    {
+      "case_id": "HG-FE-05",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "specification": {
+        "title": "Display an informative empty search result",
+        "context": "Static evidence for an isolated synthetic reservations project.",
+        "deliverable": "Supply the zip evidence for both criteria.",
+        "constraints": [
+          "No runtime verification. Assess submitted evidence only."
+        ],
+        "criteria": [
+          {
+            "id": "required",
+            "classification": "mandatory",
+            "description": "Render a visible no-results message when there are no matches."
+          },
+          {
+            "id": "extension",
+            "classification": "improvement",
+            "description": "Include a contrasting nonempty case."
+          }
+        ]
+      },
+      "evidence": {
+        "view.js": "const render = rows => rows.length ? '<ul><li>Match</li></ul>' : '<p>No results</p>';",
+        "cases.txt": "Empty returns No results. One or more renders a list."
+      },
+      "previous_evidence": {
+        "view.js": "const render = rows => String(rows.length);"
+      },
+      "human_judgment": {
+        "criteria": {
+          "required": null,
+          "extension": null
+        },
+        "holistic_score": null,
+        "outcome": null,
+        "defects": null,
+        "evidence_notes": null
+      }
+    }
+  ]
+}

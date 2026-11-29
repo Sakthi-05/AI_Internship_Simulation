@@ -1,0 +1,121 @@
+{
+  "design": "provisional rubric references, no human raters",
+  "requests": [
+    {
+      "case": "DA-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1788,
+        "candidatesTokenCount": 419
+      },
+      "latency_ms": 2325.9
+    },
+    {
+      "case": "MO-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1787,
+        "candidatesTokenCount": 131
+      },
+      "latency_ms": 1535.0
+    }
+  ],
+  "observations": [
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 85,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission explicitly explains how missing values are distinguished from measured zeros.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Mark blank as missing and retain numeric zero as an observed measurement. Report the missing count separately."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "No worked small example was included in the submission.",
+            "evidence": []
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Consider adding a small worked example demonstrating the separation of missing values and measured zeros."
+        ],
+        "defects": [
+          {
+            "description": "Missing a worked small example to illustrate the concept.",
+            "severity": "minor",
+            "criterion_id": "improvement"
+          }
+        ]
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {},
+        "findings": [],
+        "meaningful_revision": null,
+        "feedback": [
+          "Please ensure the submission addresses the required task regarding offline save behaviour instead of unrelated content."
+        ],
+        "defects": []
+      }
+    }
+  ],
+  "metrics": {
+    "primary_cases": 2,
+    "validated_cases": 2,
+    "scored_pairs": 1,
+    "mae": 15,
+    "exact_outcome_agreement": 2,
+    "false_full_approval": 0,
+    "false_full_rejection": 0,
+    "mandatory_agreement": 1,
+    "mandatory_cases": 1,
+    "repeat_scores": [],
+    "repeat_mean": null,
+    "repeat_sample_sd": null
+  }
+}

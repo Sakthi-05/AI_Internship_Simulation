@@ -1,0 +1,464 @@
+{
+  "design": "provisional rubric references, no human raters",
+  "requests": [
+    {
+      "case": "H-FE",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1983,
+        "candidatesTokenCount": 448
+      },
+      "latency_ms": 2138.6
+    },
+    {
+      "case": "H-BE",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2023,
+        "candidatesTokenCount": 491
+      },
+      "latency_ms": 2264.4
+    },
+    {
+      "case": "H-FS",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1988,
+        "candidatesTokenCount": 444
+      },
+      "latency_ms": 1797.9
+    },
+    {
+      "case": "H-DA",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1990,
+        "candidatesTokenCount": 443
+      },
+      "latency_ms": 2247.7
+    },
+    {
+      "case": "H-MO",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1928,
+        "candidatesTokenCount": 130
+      },
+      "latency_ms": 1437.1
+    },
+    {
+      "case": "H-FE",
+      "variant": "repeat-2",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 2189.1
+    },
+    {
+      "case": "H-FE",
+      "variant": "repeat-2",
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1983,
+        "candidatesTokenCount": 469
+      },
+      "latency_ms": 4759.3
+    },
+    {
+      "case": "H-FE",
+      "variant": "repeat-3",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1983,
+        "candidatesTokenCount": 479
+      },
+      "latency_ms": 4667.2
+    }
+  ],
+  "observations": [
+    {
+      "case": "H-FE",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The input element correctly references the error element ID via the aria-describedby attribute.",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The input element includes the invalid state via aria-invalid=\"true\".",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "The implementation fully satisfies all requirements."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "H-BE",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 45,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 40,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "The handler returns HTTP 200 instead of HTTP 409 when a record already exists.",
+            "evidence": [
+              {
+                "path": "handler.py",
+                "excerpt": "def reserve(repo, key):\n    if repo.exists(key):\n        return 200"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "No regression test for duplicate bookings was provided in the submission.",
+            "evidence": [
+              {
+                "path": "README.md",
+                "excerpt": "The handler rejects duplicate bookings with HTTP 409."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Update handler.py to return 409 when repo.exists(key) evaluates to true.",
+          "Add a unit or integration test verifying that repeated bookings return HTTP 409."
+        ],
+        "defects": [
+          {
+            "description": "Repeated booking returns HTTP 200 instead of HTTP 409.",
+            "severity": "blocking",
+            "criterion_id": "mandatory"
+          },
+          {
+            "description": "Missing regression test for duplicate bookings.",
+            "severity": "major",
+            "criterion_id": "improvement"
+          }
+        ]
+      }
+    },
+    {
+      "case": "H-FS",
+      "role": "full_stack_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 75,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The API summary function returns a dictionary with the count key.",
+            "evidence": [
+              {
+                "path": "api.py",
+                "excerpt": "def summary():\n    return {\"count\": 0}"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The client script correctly destructures and utilizes the count property.",
+            "evidence": [
+              {
+                "path": "client.js",
+                "excerpt": "export const display = ({count}) => String(count);"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Keep up the good work adhering to consistent field naming."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "H-DA",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission successfully excludes the blank value and identifies the correct median for 1, 3, and 9 as 3.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Exclude the blank before sorting. The remaining observations are 1, 3 and 9. The middle value is 3."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission reports the exact count of excluded observations.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "One record was excluded."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "The analysis is complete and accurate."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "H-MO",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {},
+        "findings": [],
+        "meaningful_revision": null,
+        "feedback": [
+          "Provide documentation addressing how state persists when reopening the app and how to handle restoration failures."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "H-FE",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "variant": "repeat-2",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The input element is correctly associated with the error message element via the aria-describedby attribute referencing the error element's id.",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The input element includes the invalid state via the aria-invalid attribute set to true.",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Great work implementing accessible form error association."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "H-FE",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "zip",
+      "variant": "repeat-3",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The input element correctly references the error element ID via aria-describedby.",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The input element correctly includes the aria-invalid state attribute.",
+            "evidence": [
+              {
+                "path": "form.html",
+                "excerpt": "<label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\"><p id=\"email-error\">Enter an email.</p>"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "The implementation is clear and meets all criteria."
+        ],
+        "defects": []
+      }
+    }
+  ],
+  "metrics": {
+    "primary_cases": 5,
+    "validated_cases": 5,
+    "scored_pairs": 4,
+    "mae": 10,
+    "exact_outcome_agreement": 4,
+    "false_full_approval": 1,
+    "false_full_rejection": 0,
+    "mandatory_agreement": 4,
+    "mandatory_cases": 4,
+    "repeat_scores": [
+      100,
+      100,
+      100
+    ],
+    "repeat_mean": 100,
+    "repeat_sample_sd": 0.0
+  }
+}

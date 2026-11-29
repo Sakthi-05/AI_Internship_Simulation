@@ -1,0 +1,1139 @@
+{
+  "requests": [
+    {
+      "role": "frontend_developer",
+      "operation": "final_synthesis",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 10827,
+        "candidatesTokenCount": 1168
+      },
+      "candidate": {
+        "implementation": {
+          "text": "The student set up the frontend project and reproduced setup with troubleshooting across multiple sprints as supported by technical:1:1 and technical:4:1.",
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:4:1"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ]
+        },
+        "understanding": {
+          "text": "The student explained component boundaries and compared fixture rows against availability flags as evidenced in defence:1:3 and defence:4:1.",
+          "evidence_refs": [
+            "defence:1:3",
+            "defence:4:1"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ]
+        },
+        "technical_competencies": {
+          "text": "The student built semantic page structures and integrated frontend features, demonstrated in technical:1:2 and technical:4:1.",
+          "evidence_refs": [
+            "technical:1:2",
+            "technical:4:1"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ]
+        },
+        "workplace_competencies": {
+          "text": "Virtual workplace agents observed the student practicing time management and professional judgment in sprint 1 and sprint 4 as noted in workplace:1:1 and workplace:4:5.",
+          "evidence_refs": [
+            "workplace:1:1",
+            "workplace:4:5"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ]
+        },
+        "learning": {
+          "text": "The student progressed from lacking a verification procedure in initial setup to recording expected availability and maintaining handoff procedures, as tracked in learning:1:1 and learning:4:1.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:4:1"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ]
+        },
+        "feedback_incorporation": {
+          "text": "Feedback incorporation evolved from an initial identification state to a resolved state by integrating positive and negative checks and mismatch procedures across sprints as shown in learning:1:1 and learning:3:1.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:3:1"
+          ],
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            3
+          ]
+        },
+        "critical_thinking": {
+          "text": "The student critically compared availability flags for occupied and empty rooms to check boundary conditions as seen in defence:1:1.",
+          "evidence_refs": [
+            "defence:1:1"
+          ],
+          "scope": "single_sprint",
+          "sprints": [
+            1
+          ]
+        },
+        "observable_independence": {
+          "text": "The student explained their validation steps and setup reproducibility choices in technical:1:1 and defence:1:1.",
+          "evidence_refs": [
+            "technical:1:1",
+            "defence:1:1"
+          ],
+          "scope": "single_sprint",
+          "sprints": [
+            1
+          ]
+        },
+        "strengths": [
+          {
+            "text": "Consistently provides reproducible frontend setups and troubleshooting instructions across sprints as demonstrated in technical:1:1 and technical:4:1.",
+            "evidence_refs": [
+              "technical:1:1",
+              "technical:4:1"
+            ],
+            "scope": "cross_sprint",
+            "sprints": [
+              1,
+              4
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "text": "Initial setup lacked a verification procedure during sprint 1 as recorded in learning:1:1, though this was subsequently resolved in later sprints.",
+            "evidence_refs": [
+              "learning:1:1",
+              "learning:3:1"
+            ],
+            "scope": "cross_sprint",
+            "sprints": [
+              1,
+              3
+            ],
+            "state": "resolved"
+          }
+        ],
+        "recommendations": [
+          {
+            "text": "The student should continue maintaining explicit verification procedures and positive/negative checks in all future technical handoffs.",
+            "evidence_refs": [
+              "learning:2:1",
+              "learning:4:1"
+            ],
+            "scope": "cross_sprint",
+            "sprints": [
+              2,
+              4
+            ],
+            "priority": "medium",
+            "success_check": "A peer developer can successfully reproduce setup and execute the documented verification procedure without additional prompting."
+          }
+        ]
+      },
+      "correction_reason": null,
+      "evidence": {
+        "evidence_index": {
+          "defence:1:1": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "defence:1:2": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "defence:1:3": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "defence:1:4": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "defence:1:5": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "technical:1:1": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "technical:1:2": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "technical:1:3": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "technical:1:4": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "technical:1:5": {
+            "sprint": 1,
+            "category": "technical"
+          },
+          "workplace:1:1": {
+            "sprint": 1,
+            "category": "workplace"
+          },
+          "workplace:1:2": {
+            "sprint": 1,
+            "category": "workplace"
+          },
+          "workplace:1:3": {
+            "sprint": 1,
+            "category": "workplace"
+          },
+          "workplace:1:4": {
+            "sprint": 1,
+            "category": "workplace"
+          },
+          "workplace:1:5": {
+            "sprint": 1,
+            "category": "workplace"
+          },
+          "learning:1:1": {
+            "sprint": 1,
+            "category": "learning"
+          },
+          "defence:2:1": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "defence:2:2": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "defence:2:3": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "defence:2:4": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "defence:2:5": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "technical:2:1": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "technical:2:2": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "technical:2:3": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "technical:2:4": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "technical:2:5": {
+            "sprint": 2,
+            "category": "technical"
+          },
+          "workplace:2:1": {
+            "sprint": 2,
+            "category": "workplace"
+          },
+          "workplace:2:2": {
+            "sprint": 2,
+            "category": "workplace"
+          },
+          "workplace:2:3": {
+            "sprint": 2,
+            "category": "workplace"
+          },
+          "workplace:2:4": {
+            "sprint": 2,
+            "category": "workplace"
+          },
+          "workplace:2:5": {
+            "sprint": 2,
+            "category": "workplace"
+          },
+          "learning:2:1": {
+            "sprint": 2,
+            "category": "learning"
+          },
+          "defence:3:1": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "defence:3:2": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "defence:3:3": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "defence:3:4": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "defence:3:5": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "technical:3:1": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "technical:3:2": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "technical:3:3": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "technical:3:4": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "technical:3:5": {
+            "sprint": 3,
+            "category": "technical"
+          },
+          "workplace:3:1": {
+            "sprint": 3,
+            "category": "workplace"
+          },
+          "workplace:3:2": {
+            "sprint": 3,
+            "category": "workplace"
+          },
+          "workplace:3:3": {
+            "sprint": 3,
+            "category": "workplace"
+          },
+          "workplace:3:4": {
+            "sprint": 3,
+            "category": "workplace"
+          },
+          "workplace:3:5": {
+            "sprint": 3,
+            "category": "workplace"
+          },
+          "learning:3:1": {
+            "sprint": 3,
+            "category": "learning"
+          },
+          "defence:4:1": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "defence:4:2": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "defence:4:3": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "defence:4:4": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "defence:4:5": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "technical:4:1": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "technical:4:2": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "technical:4:3": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "technical:4:4": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "technical:4:5": {
+            "sprint": 4,
+            "category": "technical"
+          },
+          "workplace:4:1": {
+            "sprint": 4,
+            "category": "workplace"
+          },
+          "workplace:4:2": {
+            "sprint": 4,
+            "category": "workplace"
+          },
+          "workplace:4:3": {
+            "sprint": 4,
+            "category": "workplace"
+          },
+          "workplace:4:4": {
+            "sprint": 4,
+            "category": "workplace"
+          },
+          "workplace:4:5": {
+            "sprint": 4,
+            "category": "workplace"
+          },
+          "learning:4:1": {
+            "sprint": 4,
+            "category": "learning"
+          }
+        },
+        "source_summaries": {
+          "defence:1:1": "Describe a validation step.",
+          "defence:1:2": "Explain how you would verify keyboard access.",
+          "defence:1:3": "Explain the component boundaries and give a concrete example.",
+          "defence:1:4": "Describe a validation step.",
+          "defence:1:5": "Describe a validation step.",
+          "technical:1:1": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:1:2": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:1:3": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:1:4": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:1:5": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "workplace:1:1": "A virtual workplace agent observed time_management in sprint 1.",
+          "workplace:1:2": "A virtual workplace agent observed communication in sprint 1.",
+          "workplace:1:3": "A virtual workplace agent observed collaboration in sprint 1.",
+          "workplace:1:4": "A virtual workplace agent observed professional_judgment in sprint 1.",
+          "workplace:1:5": "A virtual workplace agent observed adaptability in sprint 1.",
+          "learning:1:1": "The initial setup evidence lacked a verification procedure.",
+          "defence:2:1": "Describe a validation step.",
+          "defence:2:2": "Describe a validation step.",
+          "defence:2:3": "Describe a validation step.",
+          "defence:2:4": "Describe a validation step.",
+          "defence:2:5": "Describe a validation step.",
+          "technical:2:1": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:2:2": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:2:3": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:2:4": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:2:5": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "workplace:2:1": "A virtual workplace agent observed professional_judgment in sprint 2.",
+          "workplace:2:2": "A virtual workplace agent observed collaboration in sprint 2.",
+          "workplace:2:3": "A virtual workplace agent observed time_management in sprint 2.",
+          "workplace:2:4": "A virtual workplace agent observed adaptability in sprint 2.",
+          "workplace:2:5": "A virtual workplace agent observed communication in sprint 2.",
+          "learning:2:1": "The revision includes a positive and negative check.",
+          "defence:3:1": "Describe a validation step.",
+          "defence:3:2": "Describe a validation step.",
+          "defence:3:3": "Describe a validation step.",
+          "defence:3:4": "Describe a validation step.",
+          "defence:3:5": "Describe a validation step.",
+          "technical:3:1": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:3:2": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:3:3": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:3:4": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:3:5": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "workplace:3:1": "A virtual workplace agent observed professional_judgment in sprint 3.",
+          "workplace:3:2": "A virtual workplace agent observed time_management in sprint 3.",
+          "workplace:3:3": "A virtual workplace agent observed adaptability in sprint 3.",
+          "workplace:3:4": "A virtual workplace agent observed collaboration in sprint 3.",
+          "workplace:3:5": "A virtual workplace agent observed communication in sprint 3.",
+          "learning:3:1": "The latest evidence records expected availability and a mismatch procedure.",
+          "defence:4:1": "Describe a validation step.",
+          "defence:4:2": "Describe a validation step.",
+          "defence:4:3": "Describe a validation step.",
+          "defence:4:4": "Describe a validation step.",
+          "defence:4:5": "Describe a validation step.",
+          "technical:4:1": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:4:2": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:4:3": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:4:4": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "technical:4:5": [
+            "Add evidence that another developer can reproduce the setup."
+          ],
+          "workplace:4:1": "A virtual workplace agent observed adaptability in sprint 4.",
+          "workplace:4:2": "A virtual workplace agent observed time_management in sprint 4.",
+          "workplace:4:3": "A virtual workplace agent observed communication in sprint 4.",
+          "workplace:4:4": "A virtual workplace agent observed collaboration in sprint 4.",
+          "workplace:4:5": "A virtual workplace agent observed professional_judgment in sprint 4.",
+          "learning:4:1": "The handoff keeps the verification procedure available."
+        },
+        "task_context": {
+          "technical:1:1": {
+            "objective": "Set up the frontend project",
+            "difficulty": "BEGINNER",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:1:2": {
+            "objective": "Build semantic page structure",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:1:3": {
+            "objective": "Implement reusable UI components",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:1:4": {
+            "objective": "Implement responsive layouts",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:1:5": {
+            "objective": "Integrate navigation and initial views",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:2:1": {
+            "objective": "Implement application state management",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:2:2": {
+            "objective": "Handle forms and user input",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:2:3": {
+            "objective": "Integrate an API",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:2:4": {
+            "objective": "Render dynamic data",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:2:5": {
+            "objective": "Build an integrated frontend feature",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:3:1": {
+            "objective": "Handle failures and loading",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:3:2": {
+            "objective": "Improve accessibility",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:3:3": {
+            "objective": "Resolve a frontend defect",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:3:4": {
+            "objective": "Test frontend behavior",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:3:5": {
+            "objective": "Refine maintainability and performance",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:4:1": {
+            "objective": "Integrate frontend features",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:4:2": {
+            "objective": "Verify state and navigation consistency",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:4:3": {
+            "objective": "Handle interface edge cases",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:4:4": {
+            "objective": "Refine the final interface",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "README.md",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          },
+          "technical:4:5": {
+            "objective": "Document the frontend handoff",
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add evidence that another developer can reproduce the setup."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Instructions are supported.",
+                "path": "document",
+                "excerpt": "Setup reproduced with troubleshooting."
+              },
+              {
+                "criterion": "c2",
+                "finding": "Instructions are supported.",
+                "path": "document",
+                "excerpt": "Setup reproduced with troubleshooting."
+              }
+            ]
+          }
+        },
+        "defence_samples": {
+          "defence:1:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:1:2": "I used semantic elements but did not check keyboard access.",
+          "defence:1:3": "I think all the components use the same HTML, but I cannot give an example.",
+          "defence:1:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:1:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:2:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:3:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:4:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row."
+        },
+        "learning_states": {
+          "learning:1:1": {
+            "dimension": "feedback_incorporation",
+            "state": "identified"
+          },
+          "learning:2:1": {
+            "dimension": "feedback_incorporation",
+            "state": "improving"
+          },
+          "learning:3:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          },
+          "learning:4:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          }
+        }
+      },
+      "latency_ms": 5339.3
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "frontend_developer",
+      "status": "completed",
+      "failure": null,
+      "workspace_status": "completed",
+      "clauses": {
+        "concerns": [
+          {
+            "text": "Initial setup lacked a verification procedure during sprint 1 as recorded in learning:1:1, though this was subsequently resolved in later sprints.",
+            "scope": "cross_sprint",
+            "state": "resolved",
+            "sprints": [
+              1,
+              3
+            ],
+            "evidence_refs": [
+              "learning:1:1",
+              "learning:3:1"
+            ]
+          }
+        ],
+        "learning": {
+          "text": "The student progressed from lacking a verification procedure in initial setup to recording expected availability and maintaining handoff procedures, as tracked in learning:1:1 and learning:4:1.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ],
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:4:1"
+          ]
+        },
+        "strengths": [
+          {
+            "text": "Consistently provides reproducible frontend setups and troubleshooting instructions across sprints as demonstrated in technical:1:1 and technical:4:1.",
+            "scope": "cross_sprint",
+            "sprints": [
+              1,
+              4
+            ],
+            "evidence_refs": [
+              "technical:1:1",
+              "technical:4:1"
+            ]
+          }
+        ],
+        "understanding": {
+          "text": "The student explained component boundaries and compared fixture rows against availability flags as evidenced in defence:1:3 and defence:4:1.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ],
+          "evidence_refs": [
+            "defence:1:3",
+            "defence:4:1"
+          ]
+        },
+        "implementation": {
+          "text": "The student set up the frontend project and reproduced setup with troubleshooting across multiple sprints as supported by technical:1:1 and technical:4:1.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ],
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:4:1"
+          ]
+        },
+        "recommendations": [
+          {
+            "text": "The student should continue maintaining explicit verification procedures and positive/negative checks in all future technical handoffs.",
+            "scope": "cross_sprint",
+            "sprints": [
+              2,
+              4
+            ],
+            "priority": "medium",
+            "evidence_refs": [
+              "learning:2:1",
+              "learning:4:1"
+            ],
+            "success_check": "A peer developer can successfully reproduce setup and execute the documented verification procedure without additional prompting."
+          }
+        ],
+        "critical_thinking": {
+          "text": "The student critically compared availability flags for occupied and empty rooms to check boundary conditions as seen in defence:1:1.",
+          "scope": "single_sprint",
+          "sprints": [
+            1
+          ],
+          "evidence_refs": [
+            "defence:1:1"
+          ]
+        },
+        "feedback_incorporation": {
+          "text": "Feedback incorporation evolved from an initial identification state to a resolved state by integrating positive and negative checks and mismatch procedures across sprints as shown in learning:1:1 and learning:3:1.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            3
+          ],
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:3:1"
+          ]
+        },
+        "technical_competencies": {
+          "text": "The student built semantic page structures and integrated frontend features, demonstrated in technical:1:2 and technical:4:1.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ],
+          "evidence_refs": [
+            "technical:1:2",
+            "technical:4:1"
+          ]
+        },
+        "workplace_competencies": {
+          "text": "Virtual workplace agents observed the student practicing time management and professional judgment in sprint 1 and sprint 4 as noted in workplace:1:1 and workplace:4:5.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            4
+          ],
+          "evidence_refs": [
+            "workplace:1:1",
+            "workplace:4:5"
+          ]
+        },
+        "observable_independence": {
+          "text": "The student explained their validation steps and setup reproducibility choices in technical:1:1 and defence:1:1.",
+          "scope": "single_sprint",
+          "sprints": [
+            1
+          ],
+          "evidence_refs": [
+            "technical:1:1",
+            "defence:1:1"
+          ]
+        }
+      },
+      "canonical_scores_equal": true
+    },
+    {
+      "role": "backend_developer",
+      "status": "blocked",
+      "failure": null,
+      "workspace_status": "sprint_review"
+    }
+  ]
+}

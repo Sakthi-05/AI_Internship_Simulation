@@ -10,13 +10,14 @@ When a task becomes COMPLETED:
 6. If all scenarios/tasks are complete, mark simulation COMPLETED
 """
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Dict, Optional
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.enums import ScenarioStatus, SimulationStatus, SprintStatus, TaskStatus
+from app.models.enums import DifficultyLevel, EventType, ScenarioStatus, SimulationStatus, SprintStatus, TaskStatus
+from app.models.project import Project
 from app.models.project_state import ProjectState
 from app.models.sprint import Sprint
 from app.models.simulation import Simulation, Scenario, ScenarioTask
@@ -35,6 +36,19 @@ async def progress_to_next_task(
     Progress to the next task after current task is completed.
     Returns the next task if found, None if simulation is complete.
     """
+    # Serialize progression for this simulation. Review callbacks and task
+    # completion requests can arrive close together; both must observe the
+    # same persisted current task before deciding whether to generate work.
+    locked_simulation = db.execute(
+        select(Simulation)
+        .where(Simulation.id == simulation.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).scalar_one_or_none()
+    if locked_simulation is None:
+        return None
+    simulation = locked_simulation
+
     # Check if task paths are in use for this simulation
     completed_path_entry = db.execute(
         select(SimulationTaskPath)
@@ -56,7 +70,7 @@ async def progress_to_next_task(
             completed_path_entry.completed_at = completed_task.completed_at or datetime.now(timezone.utc)
             db.add(completed_path_entry)
 
-        _sync_sprint_completion(db, simulation, completed_task.sprint_id)
+        await _sync_sprint_completion(db, simulation, completed_task.sprint_id)
 
         # Use the shared path eligibility rule so progression cannot skip an
         # ordered task, dependency, or unfinished sprint.
@@ -66,6 +80,7 @@ async def progress_to_next_task(
         if next_path_entry:
             next_task = db.get(Task, next_path_entry.task_id)
             if next_task:
+                next_task = _materialize_difficulty_task(db, simulation, next_path_entry, next_task)
                 if next_task.status == TaskStatus.BACKLOG:
                     next_task.status = TaskStatus.TODO
                 if next_path_entry.status == TaskStatus.BACKLOG:
@@ -97,6 +112,51 @@ async def progress_to_next_task(
 
                 return next_task
 
+        # If no static path entry exists, check if current sprint requires a dynamic next task
+        # REMOVED: Fixed task-count logic (sprint_completed_count < 2)
+        # NOW: Sprint completion is determined by sprint objective, not arbitrary task count
+        # Dynamic tasks are now generated in the review pipeline after each approved task
+        # This section is kept for backward compatibility with legacy simulations
+        current_sprint = db.get(Sprint, completed_task.sprint_id)
+        if current_sprint and current_sprint.status not in (SprintStatus.COMPLETED, SprintStatus.BLOCKED):
+            # For dynamic mode, tasks are generated in review_service.py after approval
+            # This path is only reached for legacy simulations or if review generation failed
+            # We still provide a fallback task if the sprint is not complete
+            from app.services.generators.dynamic_task_generator import generate_dynamic_task
+            dyn_task = await generate_dynamic_task(db, simulation, current_sprint, user_id, completed_task)
+            dyn_task.status = TaskStatus.TODO
+
+            max_seq = db.execute(
+                select(SimulationTaskPath.sequence)
+                .where(SimulationTaskPath.simulation_id == simulation.id)
+                .order_by(SimulationTaskPath.sequence.desc())
+            ).scalars().first() or 0
+
+            new_entry = SimulationTaskPath(
+                simulation_id=simulation.id,
+                task_id=dyn_task.id,
+                sequence=max_seq + 1,
+                status=TaskStatus.TODO,
+            )
+            db.add(dyn_task)
+            db.add(new_entry)
+            simulation.current_task_id = dyn_task.id
+            simulation.progress = _calculate_simulation_progress(db, simulation)
+            db.add(simulation)
+            db.flush()
+
+            log_activity(
+                db,
+                company_id=simulation.company_id,
+                actor=user_id,
+                action="simulation_task_progressed",
+                detail=f"Fallback dynamic task '{dyn_task.title}' generated in sprint",
+                simulation_id=str(simulation.id),
+                task_id=str(dyn_task.id),
+                previous_task_id=str(completed_task.id),
+            )
+            return dyn_task
+
         remaining_path_task = db.execute(
             select(SimulationTaskPath.id)
             .join(Task, Task.id == SimulationTaskPath.task_id)
@@ -117,6 +177,11 @@ async def progress_to_next_task(
         return await _complete_simulation(db, simulation, user_id)
 
     # Fallback to original ScenarioTask-based progression
+    # The legacy path follows the same one-current-task invariant as the
+    # personalized path. A delayed retry for an older completed task must not
+    # move the simulation past its current task.
+    if simulation.current_task_id and simulation.current_task_id != completed_task.id:
+        return None
     if not simulation.current_scenario_id:
         return None
     
@@ -157,8 +222,10 @@ async def progress_to_next_task(
             # Assign next task (set to TODO)
             if next_task.status == TaskStatus.BACKLOG:
                 next_task.status = TaskStatus.TODO
+            _activate_sprint(db, next_task.sprint_id)
             
             simulation.current_task_id = next_task.id
+            _sync_current_scenario(db, simulation, next_task)
             simulation.progress = _calculate_simulation_progress(db, simulation)
             
             db.add(next_task)
@@ -182,6 +249,59 @@ async def progress_to_next_task(
     
     # No more uncompleted tasks in current scenario - check if scenario is truly complete
     return await _progress_to_next_scenario(db, simulation, current_scenario, user_id)
+
+
+def _materialize_difficulty_task(db: Session, simulation: Simulation, path_entry: SimulationTaskPath, source: Task) -> Task:
+    """Give this simulation a task whose work scope matches its new level.
+
+    Canonical tasks are shared across simulations, so adapting one in place
+    would leak a student's difficulty to other students. Replace only this
+    simulation's next path link with a scoped copy when the level changes.
+    """
+    level = simulation.difficulty
+    if not level or source.difficulty == level:
+        return source
+    requirements = {
+        DifficultyLevel.BEGINNER: [
+            "Break the work into small, verifiable steps and document assumptions.",
+            "Add a focused test for the main success case and one invalid-input case.",
+        ],
+        DifficultyLevel.INTERMEDIATE: [
+            "Implement the complete behavior and cover boundary cases with automated tests.",
+            "Document the design trade-offs and validate failure handling.",
+        ],
+        DifficultyLevel.ADVANCED: [
+            "Design for edge cases, operational failure, and maintainability.",
+            "Add tests for correctness and failure modes, and justify performance/security trade-offs.",
+        ],
+        DifficultyLevel.EXPERT: [
+            "Design for scale, resilience, and measurable operational constraints.",
+            "Provide comprehensive correctness, security, and performance validation with trade-off analysis.",
+        ],
+    }
+    tier_criteria = requirements.get(level, requirements[DifficultyLevel.INTERMEDIATE])
+    clone = Task(
+        sprint_id=source.sprint_id,
+        sequence=source.sequence,
+        title=f"{source.title} — {level.value.title()}",
+        description=(
+            f"{source.description}\n\nDifficulty: {level.value.title()}. "
+            "Complete the original objective at this level of independence and validation."
+        ),
+        acceptance_criteria=list(source.acceptance_criteria or []) + tier_criteria,
+        priority=source.priority,
+        status=TaskStatus.BACKLOG,
+        task_type=source.task_type,
+        difficulty=level,
+        estimated_hours=source.estimated_hours,
+        deadline=source.deadline,
+    )
+    db.add(clone)
+    db.flush()
+    path_entry.task_id = clone.id
+    db.add(path_entry)
+    db.flush()
+    return clone
 
 
 async def _progress_to_next_scenario(
@@ -248,6 +368,7 @@ async def _progress_to_next_scenario(
                 # Assign first task of next scenario
                 if first_task.status == TaskStatus.BACKLOG:
                     first_task.status = TaskStatus.TODO
+                _activate_sprint(db, first_task.sprint_id)
                 
                 simulation.current_task_id = first_task.id
                 simulation.progress = _calculate_simulation_progress(db, simulation)
@@ -333,8 +454,18 @@ def _calculate_simulation_progress(db: Session, simulation: Simulation) -> int:
     return int((completed_tasks / total_tasks * 100)) if total_tasks > 0 else 0
 
 
-def _sync_sprint_completion(db: Session, simulation: Simulation, sprint_id: UUID) -> None:
-    """Complete a sprint only when every assigned path task is completed."""
+async def _sync_sprint_completion(db: Session, simulation: Simulation, sprint_id: UUID) -> None:
+    """Complete a sprint only when every assigned path task is completed.
+    
+    Sprint completion is now objective-based rather than count-based.
+    A sprint is complete when all its tasks are COMPLETED, not when an arbitrary
+    number of tasks are done. This allows variable task counts per sprint.
+    
+    When a sprint completes:
+    1. Trigger SPRINT_COMPLETED event
+    2. Activate the next sprint if one exists
+    3. Generate the first dynamic task for the next sprint so work continues
+    """
     sprint = db.get(Sprint, sprint_id)
     if not sprint:
         return
@@ -348,7 +479,22 @@ def _sync_sprint_completion(db: Session, simulation: Simulation, sprint_id: UUID
             Task.status != TaskStatus.COMPLETED,
         )
     ).first()
-    if unfinished is None:
+    blocked_task = db.execute(
+        select(Task.id)
+        .join(SimulationTaskPath, SimulationTaskPath.task_id == Task.id)
+        .where(
+            SimulationTaskPath.simulation_id == simulation.id,
+            Task.sprint_id == sprint_id,
+            Task.status == TaskStatus.BLOCKED,
+        )
+    ).first()
+    if blocked_task and sprint.status != SprintStatus.COMPLETED:
+        sprint.status = SprintStatus.BLOCKED
+        db.add(sprint)
+    elif unfinished and sprint.status == SprintStatus.BLOCKED:
+        sprint.status = SprintStatus.ACTIVE
+        db.add(sprint)
+    if unfinished is None and sprint.status != SprintStatus.COMPLETED:
         sprint.status = SprintStatus.COMPLETED
         db.add(sprint)
 
@@ -360,16 +506,94 @@ def _sync_sprint_completion(db: Session, simulation: Simulation, sprint_id: UUID
                 select(Sprint)
                 .where(Sprint.project_id == sprint.project_id, Sprint.sprint_number > sprint.sprint_number)
                 .order_by(Sprint.sprint_number)
-            ).scalar_one_or_none()
+            ).scalars().first()
             if next_sprint:
                 state.current_sprint_number = next_sprint.sprint_number
                 db.add(state)
+
+        project = db.execute(
+            select(Project).where(Project.id == sprint.project_id)
+        ).scalar_one_or_none()
+
+        if project:
+            from app.services.engines.events_engine import trigger_event
+            sprint_progress = calculate_sprint_progress(db, simulation, sprint_id)
+            await trigger_event(
+                db, project, EventType.SPRINT_COMPLETED,
+                f"{sprint.name} objective achieved — all tasks completed. "
+                f"Sprint progress: {sprint_progress['progress_percentage']}%.",
+                {
+                    "sprint_id": str(sprint_id),
+                    "sprint_number": sprint.sprint_number,
+                    "sprint_goal": sprint.goal,
+                    "completed_tasks": sprint_progress.get("completed_tasks", 0),
+                    "total_tasks": sprint_progress.get("total_tasks", 0),
+                }
+            )
+
+            from app.services.notification_service import notify
+            notify(
+                db,
+                company_id=project.company_id,
+                notification_type="sprint_completed",
+                message=f"{sprint.name} complete! Objective achieved: {sprint.goal}",
+            )
+
+
+def calculate_sprint_progress(db: Session, simulation: Simulation, sprint_id: UUID) -> Dict[str, Any]:
+    """Calculate sprint objective progress based on completed tasks.
+    
+    Returns progress percentage and objective completion status.
+    This is used for UI display and to determine if more tasks are needed.
+    """
+    sprint = db.get(Sprint, sprint_id)
+    if not sprint:
+        return {"sprint_id": str(sprint_id), "progress_percentage": 0, "objective_complete": False}
+    
+    # Count total and completed tasks in this sprint for this simulation
+    path_tasks = db.execute(
+        select(SimulationTaskPath)
+        .join(Task, Task.id == SimulationTaskPath.task_id)
+        .where(
+            SimulationTaskPath.simulation_id == simulation.id,
+            Task.sprint_id == sprint_id,
+        )
+    ).scalars().all()
+    
+    if not path_tasks:
+        return {
+            "sprint_id": str(sprint_id),
+            "sprint_number": sprint.sprint_number,
+            "sprint_goal": sprint.goal,
+            "progress_percentage": 0,
+            "objective_complete": False,
+            "total_tasks": 0,
+            "completed_tasks": 0,
+        }
+    
+    total_tasks = len(path_tasks)
+    completed_tasks = sum(1 for entry in path_tasks if entry.task.status == TaskStatus.COMPLETED)
+    progress_percentage = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+    
+    # Sprint objective is complete when all tasks are done OR sprint is marked COMPLETED
+    objective_complete = (completed_tasks == total_tasks) or sprint.status == SprintStatus.COMPLETED
+    
+    return {
+        "sprint_id": str(sprint_id),
+        "sprint_number": sprint.sprint_number,
+        "sprint_goal": sprint.goal,
+        "progress_percentage": round(progress_percentage, 2),
+        "objective_complete": objective_complete,
+        "total_tasks": total_tasks,
+        "completed_tasks": completed_tasks,
+        "status": sprint.status.value,
+    }
 
 
 def _activate_sprint(db: Session, sprint_id: UUID) -> None:
     """Expose only the sprint containing the newly unlocked current task."""
     sprint = db.get(Sprint, sprint_id)
-    if sprint and sprint.status != SprintStatus.COMPLETED:
+    if sprint and sprint.status not in (SprintStatus.COMPLETED, SprintStatus.BLOCKED):
         sprint.status = SprintStatus.ACTIVE
         db.add(sprint)
 
@@ -405,19 +629,21 @@ async def trigger_requirement_change_for_task(
     original_requirement: str,
     updated_requirement: str,
 ) -> None:
+    """Issue one requirement change through the workplace scenario writer.
+
+    The supplied requirement strings are not stored separately. Callers must
+    pass a task that is already in progress; this does not run on a timer.
     """
-    Trigger a requirement change event for a task.
-    This can be called by the simulation orchestrator or external triggers.
-    """
+    del original_requirement, updated_requirement
     from app.services.engines import trigger_requirement_change_event
     await trigger_requirement_change_event(
         db,
         simulation,
         task,
         scenario,
-        original_requirement,
-        updated_requirement,
-        trigger_condition="mid_task_progress",
+        "",
+        "",
+        trigger_condition="recorded_work",
     )
 
 

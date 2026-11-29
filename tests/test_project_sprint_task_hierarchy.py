@@ -20,7 +20,6 @@ from sqlalchemy import text
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://aiwse:aiwse_password@localhost:5432/aiwse_test_db")
 os.environ.setdefault("JWT_SECRET_KEY", "change-me-to-the-shared-signing-secret")
 
-from app.core.config import settings
 from app.core.database import Base, engine as app_engine, SessionLocal
 from app.main import app
 from app.models.task import Task, TaskDependency
@@ -44,12 +43,8 @@ def client():
 
 
 def make_token(student_id: str = "test_student") -> str:
-    from jose import jwt
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    from app.core.security import create_access_token
+    return create_access_token(student_id=student_id, role="student")
 
 
 @pytest.fixture

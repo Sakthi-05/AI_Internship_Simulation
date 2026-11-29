@@ -4,8 +4,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import CurrentUser, get_current_user
-from app.services.auth_service import get_user_by_student_id, login, register_student
+from app.core.security import require_account
+from app.models.user import User
+from app.services.auth_service import login, register_student
 
 router = APIRouter(prefix="/api/auth", tags=["Module 1 — Authentication"])
 
@@ -38,11 +39,10 @@ def login_route(payload: LoginRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/me")
-def me(db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
-    account = get_user_by_student_id(db, user.student_id)
+def me(account: User = Depends(require_account)):
     return {
-        "student_id": user.student_id,
-        "role": user.role,
-        "email": account.email if account else user.raw_claims.get("email"),
-        "full_name": account.full_name if account else user.raw_claims.get("full_name"),
+        "student_id": account.student_id,
+        "role": account.role,
+        "email": account.email,
+        "full_name": account.full_name,
     }

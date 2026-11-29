@@ -1,0 +1,87 @@
+{
+  "design": "provisional rubric references, no human raters",
+  "requests": [
+    {
+      "case": "H-BE-R",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2188,
+        "candidatesTokenCount": 493
+      },
+      "latency_ms": 2281.6
+    }
+  ],
+  "observations": [
+    {
+      "case": "H-BE-R",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "A repeated booking checks if the key exists and returns HTTP 409.",
+            "evidence": [
+              {
+                "path": "handler.py",
+                "excerpt": "def reserve(repo, key):\n    if repo.exists(key):\n        return 409"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "A regression test is provided that asserts HTTP 409 is returned for existing bookings.",
+            "evidence": [
+              {
+                "path": "test_handler.py",
+                "excerpt": "def test_duplicate():\n    assert reserve(ExistingBooking(), 'A') == 409"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": true,
+        "feedback": [
+          "Great work resolving the previous feedback."
+        ],
+        "defects": []
+      }
+    }
+  ],
+  "metrics": {
+    "primary_cases": 1,
+    "validated_cases": 1,
+    "scored_pairs": 1,
+    "mae": 5,
+    "exact_outcome_agreement": 1,
+    "false_full_approval": 0,
+    "false_full_rejection": 0,
+    "mandatory_agreement": 1,
+    "mandatory_cases": 1,
+    "repeat_scores": [
+      100
+    ],
+    "repeat_mean": 100,
+    "repeat_sample_sd": null
+  }
+}

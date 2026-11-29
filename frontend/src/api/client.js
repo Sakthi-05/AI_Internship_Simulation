@@ -2,7 +2,9 @@ import axios from "axios";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
-export const apiClient = axios.create({ baseURL });
+// Bound requests so REST-backed views can leave their loading state and show
+// an error/retry action when the API is unreachable.
+export const apiClient = axios.create({ baseURL, timeout: 15000 });
 
 let currentToken = null;
 let authFailureHandler = null;
@@ -35,6 +37,11 @@ apiClient.interceptors.response.use(
       error?.response?.data?.detail ||
       error?.message ||
       "Unexpected error talking to the simulation engine.";
-    return Promise.reject(new Error(typeof detail === "string" ? detail : JSON.stringify(detail)));
+    const message = typeof detail === "string" ? detail : detail?.message || detail?.code || JSON.stringify(detail);
+    const failure = new Error(message);
+    failure.code = detail?.code;
+    failure.status = error?.response?.status;
+    failure.detail = detail;
+    return Promise.reject(failure);
   }
 );

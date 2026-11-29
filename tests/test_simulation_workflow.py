@@ -31,7 +31,6 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://aiwse:aiwse_password@localhost:5432/aiwse_test_db")
 os.environ.setdefault("JWT_SECRET_KEY", "change-me-to-the-shared-signing-secret")
 
-from app.core.config import settings
 from app.core.database import Base, engine as app_engine
 from app.main import app
 from app.models.enums import (
@@ -40,7 +39,7 @@ from app.models.enums import (
 )
 
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 @pytest.fixture(scope="session", autouse=True)
 def _setup_database():
@@ -58,12 +57,8 @@ def client():
 
 
 def make_token(student_id: str = "test_student") -> str:
-    from jose import jwt
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    from app.core.security import create_access_token
+    return create_access_token(student_id=student_id, role="student")
 
 
 @pytest.fixture
@@ -294,6 +289,10 @@ class TestSubmitWithoutStarting:
             data={"metadata": '{"response": "Here is my code"}'},
         )
         assert resp.status_code == 400
+        task_after = client.get(f"/api/tasks/{task_id}", headers=auth_headers)
+        assert task_after.status_code == 200
+        assert task_after.json()["status"] == "todo"
+        assert task_after.json()["started_at"] is None
 
 
 # ============================================================
@@ -361,7 +360,11 @@ class TestRequirementChangeEvent:
             scenario = db.get(Scenario, uuid.UUID(scenario_id))
             
             import asyncio
-            event = asyncio.get_event_loop().run_until_complete(
+            from app.models.enums import TaskStatus
+            task.status = TaskStatus.IN_PROGRESS
+            db.add(task)
+            db.flush()
+            event = asyncio.run(
                 trigger_requirement_change_event(
                     db, simulation, task, scenario,
                     original_requirement="Build a simple API",
@@ -369,12 +372,29 @@ class TestRequirementChangeEvent:
                     trigger_condition="mid_task_progress",
                 )
             )
-            
+            duplicate = asyncio.run(
+                trigger_requirement_change_event(
+                    db, simulation, task, scenario,
+                    original_requirement="Another original",
+                    updated_requirement="Another update",
+                    trigger_condition="recorded_work",
+                )
+            )
+
             assert event is not None
+            assert duplicate.id == event.id
             assert event.event_type == WorkflowEventType.REQUIREMENT_CHANGE
-            assert event.original_requirement == "Build a simple API"
-            assert event.updated_requirement == "Build a paginated API with filtering"
+            assert event.updated_requirement in (task.acceptance_criteria or [])
+            assert event.original_requirement != "Build a simple API"
             assert event.status == "pending"
+            stored = db.execute(
+                select(WorkflowEvent).where(
+                    WorkflowEvent.simulation_id == simulation.id,
+                    WorkflowEvent.task_id == task.id,
+                    WorkflowEvent.event_type == WorkflowEventType.REQUIREMENT_CHANGE,
+                )
+            ).scalars().all()
+            assert len(stored) == 1
             
             db.commit()
         finally:
@@ -406,7 +426,7 @@ class TestDeadlineWarningEvent:
             scenario = db.get(Scenario, uuid.UUID(scenario_id))
             
             import asyncio
-            event = asyncio.get_event_loop().run_until_complete(
+            event = asyncio.run(
                 trigger_deadline_warning_event(
                     db, simulation, task, scenario,
                     remaining_minutes=5,
@@ -430,7 +450,7 @@ class TestEventResponse:
     def test_respond_to_event(self, client, auth_headers):
         """Test: Can respond to a workflow event."""
         from app.services.engines.workflow_events_engine import (
-            trigger_requirement_change_event,
+            trigger_deadline_warning_event,
             respond_to_workflow_event,
         )
         from app.core.database import SessionLocal
@@ -450,17 +470,16 @@ class TestEventResponse:
             scenario = db.get(Scenario, uuid.UUID(scenario_id))
             
             import asyncio
-            event = asyncio.get_event_loop().run_until_complete(
-                trigger_requirement_change_event(
+            event = asyncio.run(
+                trigger_deadline_warning_event(
                     db, simulation, task, scenario,
-                    original_requirement="Build API",
-                    updated_requirement="Build paginated API",
+                    remaining_minutes=5,
                 )
             )
             db.commit()
             
             # Respond to event
-            updated_event = asyncio.get_event_loop().run_until_complete(
+            updated_event = asyncio.run(
                 respond_to_workflow_event(
                     db, event.id,
                     response="I acknowledge the change and will adapt my implementation.",

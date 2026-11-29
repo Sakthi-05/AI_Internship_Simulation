@@ -1,0 +1,642 @@
+{
+  "design": "provisional rubric references, no human raters",
+  "requests": [
+    {
+      "case": "FE-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1749,
+        "candidatesTokenCount": 385
+      },
+      "latency_ms": 2581.6
+    },
+    {
+      "case": "BE-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1847,
+        "candidatesTokenCount": 419
+      },
+      "latency_ms": 2234.0
+    },
+    {
+      "case": "BE-01",
+      "variant": "primary",
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1854,
+        "candidatesTokenCount": 446
+      },
+      "latency_ms": 2156.9
+    },
+    {
+      "case": "FS-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1791,
+        "candidatesTokenCount": 404
+      },
+      "latency_ms": 1984.0
+    },
+    {
+      "case": "DA-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1744,
+        "candidatesTokenCount": 381
+      },
+      "latency_ms": 2077.2
+    },
+    {
+      "case": "MO-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1743,
+        "candidatesTokenCount": 363
+      },
+      "latency_ms": 1986.5
+    },
+    {
+      "case": "BE-02",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1944,
+        "candidatesTokenCount": 616
+      },
+      "latency_ms": 2578.5
+    },
+    {
+      "case": "FE-01",
+      "variant": "repeat-2",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1749,
+        "candidatesTokenCount": 358
+      },
+      "latency_ms": 2082.2
+    },
+    {
+      "case": "FE-01",
+      "variant": "repeat-3",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1749,
+        "candidatesTokenCount": 379
+      },
+      "latency_ms": 6329.9
+    },
+    {
+      "case": "FE-01",
+      "variant": "presentation",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1751,
+        "candidatesTokenCount": 393
+      },
+      "latency_ms": 9543.7
+    }
+  ],
+  "observations": [
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission uses a native button element as required.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "The menu control is a native <button type='button'>."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission documents the keyboard verification step using Tab and Enter keys.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Use Tab to focus it and Enter to open it."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Keep up the good work focusing on accessibility and semantic elements."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 40,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "The limit validation function allows limits up to 100 instead of 50.",
+            "evidence": [
+              {
+                "path": "limits.py",
+                "excerpt": "def valid(limit):\n    return 1 <= limit <= 100"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "No regression tests are provided in the documentation or submission.",
+            "evidence": [
+              {
+                "path": "README.md",
+                "excerpt": "The route uses limits.valid. No regression tests are provided."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Update the limit validation check in limits.py to reject values above 50.",
+          "Add regression test cases covering the limit boundaries."
+        ],
+        "defects": [
+          {
+            "description": "Limit boundary is set to 100 instead of 50 as required.",
+            "severity": "blocking",
+            "criterion_id": "mandatory"
+          },
+          {
+            "description": "Missing regression tests for the limit boundary.",
+            "severity": "minor",
+            "criterion_id": "improvement"
+          }
+        ]
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 40,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "Client and server do not agree on the /reservations path.",
+            "evidence": [
+              {
+                "path": "client.js",
+                "excerpt": "export const path = '/reservation';"
+              },
+              {
+                "path": "api.py",
+                "excerpt": "ROUTE = '/reservations'\nEMPTY = []"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "Empty-list behavior is not documented in the submitted code.",
+            "evidence": [
+              {
+                "path": "api.py",
+                "excerpt": "ROUTE = '/reservations'\nEMPTY = []"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Update client.js to export path as '/reservations' to match api.py."
+        ],
+        "defects": [
+          {
+            "description": "Client uses '/reservation' instead of matching the server's '/reservations' path.",
+            "severity": "blocking",
+            "criterion_id": "mandatory"
+          }
+        ]
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission successfully explains how missing values stay distinct from measured zero.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Mark blank as missing and retain numeric zero as an observed measurement. Report the missing count separately."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission details clear handling of missing counts and zero values.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Mark blank as missing and retain numeric zero as an observed measurement. Report the missing count separately."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Consider adding a small concrete dataset example to further illustrate the difference."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 0,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "The submission does not mention keeping queued edits on-device.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "A recipe for oat biscuits. Mix flour and oats and bake until golden."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "The submission does not explain any user-visible retry action.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "A recipe for oat biscuits. Mix flour and oats and bake until golden."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Please provide documentation describing offline save behaviour and the user-visible retry action instead of unrelated content."
+        ],
+        "defects": [
+          {
+            "description": "The submission contains a recipe instead of the required offline save behaviour documentation.",
+            "severity": "blocking",
+            "criterion_id": "mandatory"
+          }
+        ]
+      }
+    },
+    {
+      "case": "BE-02",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The implementation correctly validates the limit before proceeding to list items, ensuring limits above 50 are rejected.",
+            "evidence": [
+              {
+                "path": "main.py",
+                "excerpt": "def list_items(limit):\n    if not valid(limit):\n        return 400\n    return 200"
+              },
+              {
+                "path": "limits.py",
+                "excerpt": "def valid(limit):\n    return 1 <= limit <= 50"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "A regression test is included to explicitly check the limit boundary at 50 and 51.",
+            "evidence": [
+              {
+                "path": "test_limits.py",
+                "excerpt": "def test_boundary():\n    assert valid(50)\n    assert not valid(51)"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": true,
+        "feedback": [
+          "The implementation is robust and meets all stated requirements."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "repeat-2",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission successfully uses a native button element.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "The menu control is a native <button type='button'>."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission successfully documents a keyboard verification step.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Use Tab to focus it and Enter to open it."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Continue following accessibility best practices."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "repeat-3",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission explicitly uses a native button element.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "The menu control is a native <button type='button'>."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission documents keyboard verification steps utilizing Tab and Enter.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Use Tab to focus it and Enter to open it."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Great job meeting both criteria clearly and concisely."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "presentation",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission explicitly confirms the use of a native button element.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "The menu control is a native <button type='button'>."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission documents the keyboard verification step involving Tab and Enter keys.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Use Tab to focus it and Enter to open it."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Keep up the good work following semantic HTML and accessibility guidelines."
+        ],
+        "defects": []
+      }
+    }
+  ],
+  "metrics": {
+    "primary_cases": 6,
+    "validated_cases": 6,
+    "scored_pairs": 5,
+    "mae": 13,
+    "exact_outcome_agreement": 4,
+    "false_full_approval": 1,
+    "false_full_rejection": 0,
+    "mandatory_agreement": 5,
+    "mandatory_cases": 5,
+    "repeat_scores": [
+      100,
+      100,
+      100
+    ],
+    "repeat_mean": 100,
+    "repeat_sample_sd": 0.0
+  }
+}

@@ -1,0 +1,2249 @@
+{
+  "requests": [
+    {
+      "role": "frontend_developer",
+      "operation": "final_synthesis",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 11450,
+        "candidatesTokenCount": 1352
+      },
+      "candidate": {
+        "implementation": {
+          "text": "The developer built frontend components, semantic layouts, and handled forms and states across the sprints as demonstrated in the accepted criteria and troubleshooting logs.",
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:2:1",
+            "technical:3:1",
+            "technical:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "understanding": {
+          "text": "The developer explained validation steps, comparing availability flags for occupied and empty rooms across multiple defense sessions.",
+          "evidence_refs": [
+            "defence:1:1",
+            "defence:2:1",
+            "defence:3:1",
+            "defence:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "technical_competencies": {
+          "text": "The developer successfully addressed various frontend tasks, including setting up the project, implementing components, handling API integration and managing application state.",
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:2:3",
+            "technical:3:3",
+            "technical:4:2"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "workplace_competencies": {
+          "text": "The developer acknowledged responsibilities, prioritized checks, proposed specific reviewer handoffs, and defined verification conditions before broader delivery.",
+          "evidence_refs": [
+            "workplace:1:1",
+            "workplace:1:2",
+            "workplace:1:3",
+            "workplace:1:4",
+            "workplace:2:1",
+            "workplace:2:2",
+            "workplace:2:3",
+            "workplace:2:4"
+          ],
+          "sprints": [
+            1,
+            2
+          ]
+        },
+        "learning": {
+          "text": "The intern's learning progression showed an evolution from initial setup evidence lacking verification procedures to resolved feedback incorporation states.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1",
+            "learning:3:1",
+            "learning:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "feedback_incorporation": {
+          "text": "The intern evolved from lacking a verification procedure in sprint 1 to including positive and negative checks in sprint 2, and achieving a resolved state by sprint 3 and 4.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1",
+            "learning:3:1",
+            "learning:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "critical_thinking": {
+          "text": "The developer systematically compared room availability flags against fixture rows and documented concrete diagnostic steps.",
+          "evidence_refs": [
+            "technical:1:3",
+            "technical:2:1",
+            "technical:3:2",
+            "technical:4:3"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "observable_independence": {
+          "text": "The developer independently detailed troubleshooting instructions and recorded expected room results and corresponding fixture rows.",
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:2:1",
+            "technical:3:1",
+            "technical:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "strengths": [
+          {
+            "text": "Consistently provided concrete diagnostic steps and troubleshooting guides for frontend tasks across sprints.",
+            "evidence_refs": [
+              "technical:1:1",
+              "technical:2:1",
+              "technical:3:1",
+              "technical:4:1"
+            ],
+            "sprints": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "text": "Demonstrated reliable workplace behaviors including acknowledging responsibilities and defining verification conditions.",
+            "evidence_refs": [
+              "workplace:1:1",
+              "workplace:1:4",
+              "workplace:2:1",
+              "workplace:2:3"
+            ],
+            "sprints": [
+              1,
+              2
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "text": "Initial setup evidence lacked a verification procedure in sprint 1, which improved in sprint 2 and was resolved by sprint 3.",
+            "evidence_refs": [
+              "learning:1:1",
+              "learning:2:1",
+              "learning:3:1"
+            ],
+            "sprints": [
+              1,
+              2,
+              3
+            ],
+            "state": "resolved"
+          }
+        ],
+        "recommendations": [
+          {
+            "text": "The student should continue documenting all edge cases and boundary checks explicitly in future handoffs.",
+            "evidence_refs": [
+              "technical:4:5"
+            ],
+            "sprints": [
+              4
+            ],
+            "priority": "medium",
+            "success_check": "Every handoff document includes complete boundary checks and associated fixture rows."
+          }
+        ]
+      },
+      "correction_reason": null,
+      "evidence": {
+        "evidence_index": {
+          "defence:1:1": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:2": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:3": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:4": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:5": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:1": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:2": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:3": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:4": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:5": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "workplace:1:1": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:1:2": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "time_management"
+          },
+          "workplace:1:3": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "collaboration"
+          },
+          "workplace:1:4": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "professional_judgment"
+          },
+          "workplace:1:5": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "adaptability"
+          },
+          "workplace:1:6": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "satisfaction:1": {
+            "sprint": 1,
+            "category": "satisfaction",
+            "behaviour": null
+          },
+          "learning:1:1": {
+            "sprint": 1,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:2:1": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:2": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:3": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:4": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:5": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:1": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:2": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:3": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:4": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:5": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "workplace:2:1": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:2": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "adaptability"
+          },
+          "workplace:2:3": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "professional_judgment"
+          },
+          "workplace:2:4": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:5": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "collaboration"
+          },
+          "workplace:2:6": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "time_management"
+          },
+          "workplace:2:7": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:8": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "satisfaction:2": {
+            "sprint": 2,
+            "category": "satisfaction",
+            "behaviour": null
+          },
+          "learning:2:1": {
+            "sprint": 2,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:3:1": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:2": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:3": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:4": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:5": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:1": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:2": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:3": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:4": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:5": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "learning:3:1": {
+            "sprint": 3,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:4:1": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:2": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:3": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:4": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:5": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:1": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:2": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:3": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:4": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:5": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "learning:4:1": {
+            "sprint": 4,
+            "category": "learning",
+            "behaviour": null
+          }
+        },
+        "source_summaries": {
+          "defence:1:1": "Describe a validation step.",
+          "defence:1:2": "Explain how you would verify keyboard access.",
+          "defence:1:3": "Explain the component boundaries and give a concrete example.",
+          "defence:1:4": "Describe a validation step.",
+          "defence:1:5": "Describe a validation step.",
+          "technical:1:1": [
+            "Add a boundary case for set up the frontend project"
+          ],
+          "technical:1:2": [
+            "Add a boundary case for build semantic page structure"
+          ],
+          "technical:1:3": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:1:4": [
+            "Add a boundary case for implement responsive layouts"
+          ],
+          "technical:1:5": [
+            "Add a boundary case for integrate navigation and initial views"
+          ],
+          "workplace:1:1": "Explicitly acknowledged the responsibility.",
+          "workplace:1:2": "Prioritized a check and stated its reporting boundary.",
+          "workplace:1:3": "Proposed a specific reviewer handoff.",
+          "workplace:1:4": "Defined a verification condition before broader delivery.",
+          "workplace:1:5": "Provided a feasible alternative when integration is blocked.",
+          "workplace:1:6": "Identified a concrete blocker in the handoff.",
+          "satisfaction:1": [
+            "Explicitly acknowledged the requested responsibility."
+          ],
+          "learning:1:1": "The initial setup evidence lacked a verification procedure.",
+          "defence:2:1": "Describe a validation step.",
+          "defence:2:2": "Describe a validation step.",
+          "defence:2:3": "Describe a validation step.",
+          "defence:2:4": "Describe a validation step.",
+          "defence:2:5": "Describe a validation step.",
+          "technical:2:1": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:2:2": [
+            "Add a boundary case for handle forms and user input"
+          ],
+          "technical:2:3": [
+            "Add a boundary case for integrate an api"
+          ],
+          "technical:2:4": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:2:5": [
+            "Add a boundary case for build an integrated frontend feature"
+          ],
+          "workplace:2:1": "Explicitly acknowledged the responsibility.",
+          "workplace:2:2": "Provided a feasible alternative when integration is blocked.",
+          "workplace:2:3": "Defined a verification condition before broader delivery.",
+          "workplace:2:4": "Identified a concrete blocker in the handoff.",
+          "workplace:2:5": "Proposed a specific reviewer handoff.",
+          "workplace:2:6": "Prioritized a check and stated its reporting boundary.",
+          "workplace:2:7": "Explicitly acknowledged the responsibility.",
+          "workplace:2:8": "Described the local setup.",
+          "satisfaction:2": [
+            "Explicitly acknowledged the requested responsibility."
+          ],
+          "learning:2:1": "The revision includes a positive and negative check.",
+          "defence:3:1": "Describe a validation step.",
+          "defence:3:2": "Describe a validation step.",
+          "defence:3:3": "Describe a validation step.",
+          "defence:3:4": "Describe a validation step.",
+          "defence:3:5": "Describe a validation step.",
+          "technical:3:1": [
+            "Add a boundary case for handle failures and loading"
+          ],
+          "technical:3:2": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:3:3": [
+            "Add a boundary case for resolve a frontend defect"
+          ],
+          "technical:3:4": [
+            "Add a boundary case for test frontend behavior"
+          ],
+          "technical:3:5": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "learning:3:1": "The latest evidence records expected availability and a mismatch procedure.",
+          "defence:4:1": "Describe a validation step.",
+          "defence:4:2": "Describe a validation step.",
+          "defence:4:3": "Describe a validation step.",
+          "defence:4:4": "Describe a validation step.",
+          "defence:4:5": "Describe a validation step.",
+          "technical:4:1": [
+            "Add a boundary case for integrate frontend features"
+          ],
+          "technical:4:2": [
+            "Add a boundary case for verify state and navigation consistency"
+          ],
+          "technical:4:3": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:4:4": [
+            "Add a boundary case for refine the final interface"
+          ],
+          "technical:4:5": [
+            "Add a boundary case for document the frontend handoff"
+          ],
+          "learning:4:1": "The handoff keeps the verification procedure available."
+        },
+        "task_context": {
+          "technical:1:1": {
+            "difficulty": "BEGINNER",
+            "first_feedback": [
+              "Document the expected shell heading and include a matching observation."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The local entry point loads an application shell with the reservations heading",
+                "path": "README.md",
+                "excerpt": "Observed: The local entry point loads an application shell with the reservations heading in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for set up the frontend project differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for build semantic page structure"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The reservation list is inside main with a labelled filter control",
+                "path": "README.md",
+                "excerpt": "Observed: The reservation list is inside main with a labelled filter control in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for build semantic page structure differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The room card accepts a room label and availability flag with no shared mutable state",
+                "path": "README.md",
+                "excerpt": "Observed: The room card accepts a room label and availability flag with no shared mutable state in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement reusable ui components differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for implement responsive layouts"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Room cards occupy one column at narrow widths and two columns at wider widths",
+                "path": "README.md",
+                "excerpt": "Observed: Room cards occupy one column at narrow widths and two columns at wider widths in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement responsive layouts differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate navigation and initial views"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The landing route links to the room list and preserves the reservations heading",
+                "path": "README.md",
+                "excerpt": "Observed: The landing route links to the room list and preserves the reservations heading in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate navigation and initial views differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Changing the availability filter updates the displayed list without changing the fixture",
+                "path": "README.md",
+                "excerpt": "Observed: Changing the availability filter updates the displayed list without changing the fixture in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement application state management differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for handle forms and user input"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The reservation form rejects a missing room identifier and keeps the entered date",
+                "path": "README.md",
+                "excerpt": "Observed: The reservation form rejects a missing room identifier and keeps the entered date in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle forms and user input differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate an api"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The summary client reads the count field from the local reservations interface",
+                "path": "README.md",
+                "excerpt": "Observed: The summary client reads the count field from the local reservations interface in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate an api differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The room cards display the availability value from each fixture row",
+                "path": "README.md",
+                "excerpt": "Observed: The room cards display the availability value from each fixture row in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for render dynamic data differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for build an integrated frontend feature"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Submitting the form updates the visible reservation summary once",
+                "path": "README.md",
+                "excerpt": "Observed: Submitting the form updates the visible reservation summary once in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for build an integrated frontend feature differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for handle failures and loading"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "A pending request shows loading and a rejected request shows retry",
+                "path": "README.md",
+                "excerpt": "Observed: A pending request shows loading and a rejected request shows retry in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle failures and loading differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The filter is reachable by keyboard and the error is linked to its input",
+                "path": "README.md",
+                "excerpt": "Observed: The filter is reachable by keyboard and the error is linked to its input in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for improve accessibility differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for resolve a frontend defect"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "An occupied room no longer appears in the available-only filter",
+                "path": "README.md",
+                "excerpt": "Observed: An occupied room no longer appears in the available-only filter in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for resolve a frontend defect differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for test frontend behavior"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The documented test covers both an available and occupied room",
+                "path": "README.md",
+                "excerpt": "Observed: The documented test covers both an available and occupied room in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for test frontend behavior differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The derived availability list is recalculated only when its inputs change",
+                "path": "README.md",
+                "excerpt": "Observed: The derived availability list is recalculated only when its inputs change in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for refine maintainability and performance differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate frontend features"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The filters, summary and room cards consume the same reservation state",
+                "path": "README.md",
+                "excerpt": "Observed: The filters, summary and room cards consume the same reservation state in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate frontend features differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for verify state and navigation consistency"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Returning to the list restores the selected availability filter",
+                "path": "README.md",
+                "excerpt": "Observed: Returning to the list restores the selected availability filter in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for verify state and navigation consistency differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "A missing availability field uses an unknown state instead of available",
+                "path": "README.md",
+                "excerpt": "Observed: A missing availability field uses an unknown state instead of available in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle interface edge cases differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for refine the final interface"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The confirmation view reports which room and date were selected",
+                "path": "README.md",
+                "excerpt": "Observed: The confirmation view reports which room and date were selected in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for refine the final interface differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for document the frontend handoff"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The handoff describes local fixtures, verification steps and remaining limitations",
+                "path": "document",
+                "excerpt": "Observed: The handoff describes local fixtures, verification steps and remaining limitations in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "document",
+                "excerpt": "Troubleshooting: If the check for document the frontend handoff differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          }
+        },
+        "defence_samples": {
+          "defence:1:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:1:2": "I used semantic elements but did not check keyboard access.",
+          "defence:1:3": "I think all the components use the same HTML, but I cannot give an example.",
+          "defence:1:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:1:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:2:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:3:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:4:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row."
+        },
+        "learning_states": {
+          "learning:1:1": {
+            "dimension": "feedback_incorporation",
+            "state": "identified"
+          },
+          "learning:2:1": {
+            "dimension": "feedback_incorporation",
+            "state": "improving"
+          },
+          "learning:3:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          },
+          "learning:4:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          }
+        }
+      },
+      "latency_ms": 4359.9
+    },
+    {
+      "role": "frontend_developer",
+      "operation": "final_synthesis",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 11463,
+        "candidatesTokenCount": 943
+      },
+      "candidate": {
+        "implementation": {
+          "text": "The developer established project setups, built semantic layouts with labelled filters, implemented UI components, and integrated application state across features.",
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:2:1",
+            "technical:3:1",
+            "technical:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "understanding": {
+          "text": "The developer explained validation steps by comparing availability flags against fixture rows across all sprints.",
+          "evidence_refs": [
+            "defence:1:1",
+            "defence:2:1",
+            "defence:3:1",
+            "defence:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "technical_competencies": {
+          "text": "Demonstrated technical capability in creating application structures, handling dynamic data, resolving frontend defects, and documenting the final frontend handoff.",
+          "evidence_refs": [
+            "technical:1:2",
+            "technical:2:4",
+            "technical:3:3",
+            "technical:4:5"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "workplace_competencies": {
+          "text": "The developer explicitly acknowledged assigned responsibilities and prioritized checks throughout the sprints.",
+          "evidence_refs": [
+            "workplace:1:1",
+            "workplace:2:1"
+          ],
+          "sprints": [
+            1,
+            2
+          ]
+        },
+        "learning": {
+          "text": "Initial setup evidence lacked a verification procedure, but subsequent evidence showed positive and negative checks, eventually resolving expected availability and mismatch procedures.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1",
+            "learning:3:1",
+            "learning:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "feedback_incorporation": {
+          "text": "The developer initially lacked verification procedures in setup evidence, but improved by including positive and negative checks in later sprints.",
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1"
+          ],
+          "sprints": [
+            1,
+            2
+          ]
+        },
+        "critical_thinking": {
+          "text": "The developer systematically evaluated feature edge cases by comparing fixture rows and contrasting empty inputs.",
+          "evidence_refs": [
+            "technical:1:3",
+            "technical:2:1"
+          ],
+          "sprints": [
+            1,
+            2
+          ]
+        },
+        "observable_independence": {
+          "text": "The developer explained validation comparisons between available and occupied rooms across all sprints.",
+          "evidence_refs": [
+            "defence:1:1",
+            "defence:2:1",
+            "defence:3:1",
+            "defence:4:1"
+          ],
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "strengths": [
+          {
+            "text": "Consistently provides clear diagnostic steps and compares availability flags against fixture rows during defenses.",
+            "evidence_refs": [
+              "defence:1:1",
+              "defence:2:1",
+              "defence:3:1",
+              "defence:4:1"
+            ],
+            "sprints": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "text": "Initial setup evidence lacked a verification procedure in sprint 1, which was subsequently resolved by sprint 3 and sprint 4.",
+            "evidence_refs": [
+              "learning:1:1",
+              "learning:3:1",
+              "learning:4:1"
+            ],
+            "sprints": [
+              1,
+              3,
+              4
+            ],
+            "state": "resolved"
+          }
+        ],
+        "recommendations": [
+          {
+            "text": "The student should ensure all initial feature implementations immediately document explicit verification steps.",
+            "evidence_refs": [
+              "learning:1:1",
+              "technical:1:1"
+            ],
+            "sprints": [
+              1
+            ],
+            "priority": "high",
+            "success_check": "Every new component README includes an explicit verification procedure prior to submission."
+          }
+        ]
+      },
+      "correction_reason": "workplace_competencies.evidence_refs: too_long",
+      "evidence": {
+        "evidence_index": {
+          "defence:1:1": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:2": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:3": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:4": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:1:5": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:1": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:2": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:3": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:4": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:1:5": {
+            "sprint": 1,
+            "category": "technical",
+            "behaviour": null
+          },
+          "workplace:1:1": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:1:2": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "time_management"
+          },
+          "workplace:1:3": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "collaboration"
+          },
+          "workplace:1:4": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "professional_judgment"
+          },
+          "workplace:1:5": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "adaptability"
+          },
+          "workplace:1:6": {
+            "sprint": 1,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "satisfaction:1": {
+            "sprint": 1,
+            "category": "satisfaction",
+            "behaviour": null
+          },
+          "learning:1:1": {
+            "sprint": 1,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:2:1": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:2": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:3": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:4": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:2:5": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:1": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:2": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:3": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:4": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:2:5": {
+            "sprint": 2,
+            "category": "technical",
+            "behaviour": null
+          },
+          "workplace:2:1": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:2": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "adaptability"
+          },
+          "workplace:2:3": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "professional_judgment"
+          },
+          "workplace:2:4": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:5": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "collaboration"
+          },
+          "workplace:2:6": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "time_management"
+          },
+          "workplace:2:7": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "workplace:2:8": {
+            "sprint": 2,
+            "category": "workplace",
+            "behaviour": "communication"
+          },
+          "satisfaction:2": {
+            "sprint": 2,
+            "category": "satisfaction",
+            "behaviour": null
+          },
+          "learning:2:1": {
+            "sprint": 2,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:3:1": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:2": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:3": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:4": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:3:5": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:1": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:2": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:3": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:4": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:3:5": {
+            "sprint": 3,
+            "category": "technical",
+            "behaviour": null
+          },
+          "learning:3:1": {
+            "sprint": 3,
+            "category": "learning",
+            "behaviour": null
+          },
+          "defence:4:1": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:2": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:3": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:4": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "defence:4:5": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:1": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:2": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:3": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:4": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "technical:4:5": {
+            "sprint": 4,
+            "category": "technical",
+            "behaviour": null
+          },
+          "learning:4:1": {
+            "sprint": 4,
+            "category": "learning",
+            "behaviour": null
+          }
+        },
+        "source_summaries": {
+          "defence:1:1": "Describe a validation step.",
+          "defence:1:2": "Explain how you would verify keyboard access.",
+          "defence:1:3": "Explain the component boundaries and give a concrete example.",
+          "defence:1:4": "Describe a validation step.",
+          "defence:1:5": "Describe a validation step.",
+          "technical:1:1": [
+            "Add a boundary case for set up the frontend project"
+          ],
+          "technical:1:2": [
+            "Add a boundary case for build semantic page structure"
+          ],
+          "technical:1:3": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:1:4": [
+            "Add a boundary case for implement responsive layouts"
+          ],
+          "technical:1:5": [
+            "Add a boundary case for integrate navigation and initial views"
+          ],
+          "workplace:1:1": "Explicitly acknowledged the responsibility.",
+          "workplace:1:2": "Prioritized a check and stated its reporting boundary.",
+          "workplace:1:3": "Proposed a specific reviewer handoff.",
+          "workplace:1:4": "Defined a verification condition before broader delivery.",
+          "workplace:1:5": "Provided a feasible alternative when integration is blocked.",
+          "workplace:1:6": "Identified a concrete blocker in the handoff.",
+          "satisfaction:1": [
+            "Explicitly acknowledged the requested responsibility."
+          ],
+          "learning:1:1": "The initial setup evidence lacked a verification procedure.",
+          "defence:2:1": "Describe a validation step.",
+          "defence:2:2": "Describe a validation step.",
+          "defence:2:3": "Describe a validation step.",
+          "defence:2:4": "Describe a validation step.",
+          "defence:2:5": "Describe a validation step.",
+          "technical:2:1": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:2:2": [
+            "Add a boundary case for handle forms and user input"
+          ],
+          "technical:2:3": [
+            "Add a boundary case for integrate an api"
+          ],
+          "technical:2:4": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:2:5": [
+            "Add a boundary case for build an integrated frontend feature"
+          ],
+          "workplace:2:1": "Explicitly acknowledged the responsibility.",
+          "workplace:2:2": "Provided a feasible alternative when integration is blocked.",
+          "workplace:2:3": "Defined a verification condition before broader delivery.",
+          "workplace:2:4": "Identified a concrete blocker in the handoff.",
+          "workplace:2:5": "Proposed a specific reviewer handoff.",
+          "workplace:2:6": "Prioritized a check and stated its reporting boundary.",
+          "workplace:2:7": "Explicitly acknowledged the responsibility.",
+          "workplace:2:8": "Described the local setup.",
+          "satisfaction:2": [
+            "Explicitly acknowledged the requested responsibility."
+          ],
+          "learning:2:1": "The revision includes a positive and negative check.",
+          "defence:3:1": "Describe a validation step.",
+          "defence:3:2": "Describe a validation step.",
+          "defence:3:3": "Describe a validation step.",
+          "defence:3:4": "Describe a validation step.",
+          "defence:3:5": "Describe a validation step.",
+          "technical:3:1": [
+            "Add a boundary case for handle failures and loading"
+          ],
+          "technical:3:2": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:3:3": [
+            "Add a boundary case for resolve a frontend defect"
+          ],
+          "technical:3:4": [
+            "Add a boundary case for test frontend behavior"
+          ],
+          "technical:3:5": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "learning:3:1": "The latest evidence records expected availability and a mismatch procedure.",
+          "defence:4:1": "Describe a validation step.",
+          "defence:4:2": "Describe a validation step.",
+          "defence:4:3": "Describe a validation step.",
+          "defence:4:4": "Describe a validation step.",
+          "defence:4:5": "Describe a validation step.",
+          "technical:4:1": [
+            "Add a boundary case for integrate frontend features"
+          ],
+          "technical:4:2": [
+            "Add a boundary case for verify state and navigation consistency"
+          ],
+          "technical:4:3": [
+            "Retain both the primary observation and the contrasting empty-input check in the handoff."
+          ],
+          "technical:4:4": [
+            "Add a boundary case for refine the final interface"
+          ],
+          "technical:4:5": [
+            "Add a boundary case for document the frontend handoff"
+          ],
+          "learning:4:1": "The handoff keeps the verification procedure available."
+        },
+        "task_context": {
+          "technical:1:1": {
+            "difficulty": "BEGINNER",
+            "first_feedback": [
+              "Document the expected shell heading and include a matching observation."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The local entry point loads an application shell with the reservations heading",
+                "path": "README.md",
+                "excerpt": "Observed: The local entry point loads an application shell with the reservations heading in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for set up the frontend project differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for build semantic page structure"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The reservation list is inside main with a labelled filter control",
+                "path": "README.md",
+                "excerpt": "Observed: The reservation list is inside main with a labelled filter control in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for build semantic page structure differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The room card accepts a room label and availability flag with no shared mutable state",
+                "path": "README.md",
+                "excerpt": "Observed: The room card accepts a room label and availability flag with no shared mutable state in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement reusable ui components differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for implement responsive layouts"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Room cards occupy one column at narrow widths and two columns at wider widths",
+                "path": "README.md",
+                "excerpt": "Observed: Room cards occupy one column at narrow widths and two columns at wider widths in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement responsive layouts differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:1:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate navigation and initial views"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The landing route links to the room list and preserves the reservations heading",
+                "path": "README.md",
+                "excerpt": "Observed: The landing route links to the room list and preserves the reservations heading in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate navigation and initial views differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Changing the availability filter updates the displayed list without changing the fixture",
+                "path": "README.md",
+                "excerpt": "Observed: Changing the availability filter updates the displayed list without changing the fixture in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for implement application state management differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for handle forms and user input"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The reservation form rejects a missing room identifier and keeps the entered date",
+                "path": "README.md",
+                "excerpt": "Observed: The reservation form rejects a missing room identifier and keeps the entered date in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle forms and user input differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate an api"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The summary client reads the count field from the local reservations interface",
+                "path": "README.md",
+                "excerpt": "Observed: The summary client reads the count field from the local reservations interface in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate an api differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The room cards display the availability value from each fixture row",
+                "path": "README.md",
+                "excerpt": "Observed: The room cards display the availability value from each fixture row in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for render dynamic data differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:2:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for build an integrated frontend feature"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Submitting the form updates the visible reservation summary once",
+                "path": "README.md",
+                "excerpt": "Observed: Submitting the form updates the visible reservation summary once in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for build an integrated frontend feature differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for handle failures and loading"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "A pending request shows loading and a rejected request shows retry",
+                "path": "README.md",
+                "excerpt": "Observed: A pending request shows loading and a rejected request shows retry in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle failures and loading differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The filter is reachable by keyboard and the error is linked to its input",
+                "path": "README.md",
+                "excerpt": "Observed: The filter is reachable by keyboard and the error is linked to its input in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for improve accessibility differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for resolve a frontend defect"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "An occupied room no longer appears in the available-only filter",
+                "path": "README.md",
+                "excerpt": "Observed: An occupied room no longer appears in the available-only filter in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for resolve a frontend defect differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for test frontend behavior"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The documented test covers both an available and occupied room",
+                "path": "README.md",
+                "excerpt": "Observed: The documented test covers both an available and occupied room in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for test frontend behavior differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:3:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The derived availability list is recalculated only when its inputs change",
+                "path": "README.md",
+                "excerpt": "Observed: The derived availability list is recalculated only when its inputs change in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for refine maintainability and performance differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:1": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for integrate frontend features"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The filters, summary and room cards consume the same reservation state",
+                "path": "README.md",
+                "excerpt": "Observed: The filters, summary and room cards consume the same reservation state in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for integrate frontend features differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:2": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for verify state and navigation consistency"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "Returning to the list restores the selected availability filter",
+                "path": "README.md",
+                "excerpt": "Observed: Returning to the list restores the selected availability filter in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for verify state and navigation consistency differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:3": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Retain both the primary observation and the contrasting empty-input check in the handoff."
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "A missing availability field uses an unknown state instead of available",
+                "path": "README.md",
+                "excerpt": "Observed: A missing availability field uses an unknown state instead of available in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for handle interface edge cases differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:4": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for refine the final interface"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The confirmation view reports which room and date were selected",
+                "path": "README.md",
+                "excerpt": "Observed: The confirmation view reports which room and date were selected in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "README.md",
+                "excerpt": "Troubleshooting: If the check for refine the final interface differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          },
+          "technical:4:5": {
+            "difficulty": "INTERMEDIATE",
+            "first_feedback": [
+              "Add a boundary case for document the frontend handoff"
+            ],
+            "accepted_criteria": [
+              {
+                "criterion": "c1",
+                "finding": "The handoff describes local fixtures, verification steps and remaining limitations",
+                "path": "document",
+                "excerpt": "Observed: The handoff describes local fixtures, verification steps and remaining limitations in the supplied fixture description."
+              },
+              {
+                "criterion": "c2",
+                "finding": "The artifact describes a concrete diagnostic step for this check.",
+                "path": "document",
+                "excerpt": "Troubleshooting: If the check for document the frontend handoff differs, record the room, expected result and corresponding fixture row before changing the implementation."
+              }
+            ]
+          }
+        },
+        "defence_samples": {
+          "defence:1:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:1:2": "I used semantic elements but did not check keyboard access.",
+          "defence:1:3": "I think all the components use the same HTML, but I cannot give an example.",
+          "defence:1:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:1:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:2:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:2:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:3:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:3:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:1": "I compared the availability flag for an occupied room and an empty room to check the boundary.",
+          "defence:4:2": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:3": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:4": "I compared an available room with an occupied room and checked the availability flag against each fixture row.",
+          "defence:4:5": "I compared an available room with an occupied room and checked the availability flag against each fixture row."
+        },
+        "learning_states": {
+          "learning:1:1": {
+            "dimension": "feedback_incorporation",
+            "state": "identified"
+          },
+          "learning:2:1": {
+            "dimension": "feedback_incorporation",
+            "state": "improving"
+          },
+          "learning:3:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          },
+          "learning:4:1": {
+            "dimension": "feedback_incorporation",
+            "state": "resolved"
+          }
+        }
+      },
+      "latency_ms": 3482.1
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "frontend_developer",
+      "status": "completed",
+      "failure": null,
+      "workspace_status": "completed",
+      "clauses": {
+        "concerns": [
+          {
+            "text": "Initial setup evidence lacked a verification procedure in sprint 1, which was subsequently resolved by sprint 3 and sprint 4.",
+            "scope": "cross_sprint",
+            "state": "resolved",
+            "sprints": [
+              1,
+              3,
+              4
+            ],
+            "evidence_refs": [
+              "learning:1:1",
+              "learning:3:1",
+              "learning:4:1"
+            ]
+          }
+        ],
+        "learning": {
+          "text": "Initial setup evidence lacked a verification procedure, but subsequent evidence showed positive and negative checks, eventually resolving expected availability and mismatch procedures.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1",
+            "learning:3:1",
+            "learning:4:1"
+          ]
+        },
+        "strengths": [
+          {
+            "text": "Consistently provides clear diagnostic steps and compares availability flags against fixture rows during defenses.",
+            "scope": "cross_sprint",
+            "sprints": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "evidence_refs": [
+              "defence:1:1",
+              "defence:2:1",
+              "defence:3:1",
+              "defence:4:1"
+            ]
+          }
+        ],
+        "understanding": {
+          "text": "The developer explained validation steps by comparing availability flags against fixture rows across all sprints.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "evidence_refs": [
+            "defence:1:1",
+            "defence:2:1",
+            "defence:3:1",
+            "defence:4:1"
+          ]
+        },
+        "implementation": {
+          "text": "The developer established project setups, built semantic layouts with labelled filters, implemented UI components, and integrated application state across features.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "evidence_refs": [
+            "technical:1:1",
+            "technical:2:1",
+            "technical:3:1",
+            "technical:4:1"
+          ]
+        },
+        "recommendations": [
+          {
+            "text": "The student should ensure all initial feature implementations immediately document explicit verification steps.",
+            "scope": "single_sprint",
+            "sprints": [
+              1
+            ],
+            "priority": "high",
+            "evidence_refs": [
+              "learning:1:1",
+              "technical:1:1"
+            ],
+            "success_check": "Every new component README includes an explicit verification procedure prior to submission."
+          }
+        ],
+        "critical_thinking": {
+          "text": "The developer systematically evaluated feature edge cases by comparing fixture rows and contrasting empty inputs.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2
+          ],
+          "evidence_refs": [
+            "technical:1:3",
+            "technical:2:1"
+          ]
+        },
+        "feedback_incorporation": {
+          "text": "The developer initially lacked verification procedures in setup evidence, but improved by including positive and negative checks in later sprints.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2
+          ],
+          "evidence_refs": [
+            "learning:1:1",
+            "learning:2:1"
+          ]
+        },
+        "technical_competencies": {
+          "text": "Demonstrated technical capability in creating application structures, handling dynamic data, resolving frontend defects, and documenting the final frontend handoff.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "evidence_refs": [
+            "technical:1:2",
+            "technical:2:4",
+            "technical:3:3",
+            "technical:4:5"
+          ]
+        },
+        "workplace_competencies": {
+          "text": "The developer explicitly acknowledged assigned responsibilities and prioritized checks throughout the sprints.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2
+          ],
+          "evidence_refs": [
+            "workplace:1:1",
+            "workplace:2:1"
+          ]
+        },
+        "observable_independence": {
+          "text": "The developer explained validation comparisons between available and occupied rooms across all sprints.",
+          "scope": "cross_sprint",
+          "sprints": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "evidence_refs": [
+            "defence:1:1",
+            "defence:2:1",
+            "defence:3:1",
+            "defence:4:1"
+          ]
+        }
+      },
+      "canonical_scores_equal": true
+    }
+  ]
+}

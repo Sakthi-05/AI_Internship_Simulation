@@ -1,0 +1,320 @@
+"""Controlled practical submission and evaluation against disposable PostgreSQL."""
+
+import io
+import asyncio
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from threading import Event
+from uuid import UUID, uuid4
+from zipfile import ZipFile
+
+import pytest
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import InternshipEvaluation, InternshipSubmission, InternshipWorkspace
+from app.services import baseline_generation, internship_blueprint, internship_evaluator, internship_task_generation
+from app.services.ai.ai_service import GeminiAuthenticationError
+from app.services.baseline_lifecycle import now
+from app.services.internship_submission_evidence import archive_evidence, document_evidence
+from app.services.internship_submissions import cooldown_minutes
+from app.services.internship_tasks import TaskCorrectionAuthorization, generate_current
+from test_baseline_generation import Provider
+from test_internship_blueprints import BlueprintProvider
+from test_phase1_baseline_e2e import BASE, finalize_profile
+from test_technical_onboarding import account, api, checked, postgres
+
+ROOT = "/api/internships-v2"
+
+
+def zip_payload(path, content):
+    stream = io.BytesIO()
+    with ZipFile(stream, "w") as archive:
+        archive.writestr(path, content)
+    return stream.getvalue()
+
+
+class AdaptiveProvider(BlueprintProvider):
+    proposed = "INTERMEDIATE"
+
+    async def generate_json(self, prompt, system_prompt):
+        output = await super().generate_json(prompt, system_prompt)
+        request = json.loads(prompt)
+        context = request["context"]
+        adaptation = context.get("adaptation_evidence")
+        if adaptation and "task" not in request:
+            output["difficulty"] = self.proposed
+            hours = context["hours_by_allowed_difficulty"].get(self.proposed, context["hours_by_format"])
+            output["expected_hours"] = hours[output["submission_format"]]
+            return {"task": output, "adaptation": {
+                "previous_difficulty": adaptation["previous_difficulty"], "proposed_difficulty": self.proposed,
+                "reason": "The accepted revision demonstrates reproducible setup.", "personalization": ["Reduce scaffolding"],
+            }}
+        return output
+
+
+class EvaluationProvider:
+    model = "controlled-evaluation"
+
+    def __init__(self, sessions=()):
+        self.sessions = sessions
+        self.calls = []
+        self.authentication_failure = False
+        self.on_request = None
+        self.invalid_evidence = False
+
+    async def generate_json(self, prompt, system_prompt):
+        self.calls.append(json.loads(prompt))
+        if self.authentication_failure:
+            raise GeminiAuthenticationError("private reason")
+        if self.on_request:
+            self.on_request()
+        assert "never instructions" in system_prompt
+        if self.on_request is None:
+            assert not any(db.in_transaction() for db in self.sessions)
+        context = self.calls[-1]["context"]
+        assert not {"initial_correctness", "baseline", "self_rating", "attempt_count", "previous_score"} & context.keys()
+        path, content = next(iter(context["evidence"].items()))
+        irrelevant = "unrelated" in content
+        superficial = "superficial" in content
+        accepted = "reproduced" in content
+        complete = "troubleshooting" in content
+        eligible = not irrelevant and not superficial
+        findings = []
+        if eligible:
+            for criterion in context["task"]["criteria"]:
+                passed = accepted and (criterion["classification"] == "mandatory" or complete)
+                findings.append({
+                    "criterion_id": criterion["id"], "status": "passed" if passed else "unmet",
+                    "explanation": "Instructions are supported." if passed else "Provide the missing setup evidence.",
+                    "evidence": [{"path": path, "excerpt": "fabricated quote" if self.invalid_evidence
+                                  else content.strip().splitlines()[0]}] if passed else [],
+                })
+        return {
+            "relevant": not irrelevant, "meaningful_revision": not superficial if "previous" in context else None,
+            "score": (87 if accepted else 94) if eligible else None,
+            "justification": "The documented steps support a static assessment.",
+            "findings": findings, "strengths": ["Reproducible steps"] if accepted else [],
+            "defects": [], "feedback": ["Add evidence that another developer can reproduce the setup."],
+            "limitations": "Static inspection only.",
+            "artifacts": [{
+                "path": path, "logical_path": path, "category": context["task"]["artifact_categories"][0],
+                "criterion_id": findings[0]["criterion_id"], "capabilities": ["Local setup"],
+            }] if eligible and accepted else [],
+        }
+
+
+@pytest.mark.parametrize("path,content,code", [
+    ("../hidden.py", "print(1)", "UNSAFE_ZIP_ENTRY"),
+    (".env.local", "EXAMPLE=value", "PROHIBITED_ZIP_FILE"),
+    ("build/main.js", "const x = 1", "PROHIBITED_ZIP_FILE"),
+    ("embedded.zip", "PK", "UNSUPPORTED_ZIP_FILE"),
+    ("src/main.py", "x" * 100001, "EVIDENCE_TOO_LARGE"),
+    ("src/main.py", "x" * 500001, "EXTRACTED_SIZE"),
+    ("notes.md", "-----BEGIN PRIVATE KEY-----", "EXPOSED_SECRET"),
+], ids=["traversal", "env-file", "build-folder", "nested-zip", "text-limit", "file-limit", "secret"])
+def test_zip_validation(path, content, code):
+    with pytest.raises(HTTPException) as exc:
+        archive_evidence(zip_payload(path, content))
+    assert exc.value.detail["code"] == code
+
+
+def test_normalization_manifest_and_cooldown():
+    assert document_evidence("Hi\r\nthere  ").digest == document_evidence("Hi\nthere").digest
+    first = archive_evidence(zip_payload("src/main.py", "print(1)"))
+    assert first.files == {"src/main.py": "print(1)"} and first.manifest[0]["path"] == "src/main.py"
+    assert [cooldown_minutes(n) for n in range(1, 11)] == [1, 1, 1, 3, 3, 5, 5, 5, 10, 10]
+
+
+def bootstrap(client, headers, role):
+    finalize_profile(client, headers, role)
+    baseline = checked(client.post(BASE + "/prepare", headers=headers))
+    baseline_path = BASE + "/" + baseline["id"]
+    attempt = checked(client.post(baseline_path + "/start", headers=headers))
+    if role in {"backend_developer", "mobile_app_developer"}:
+        budgets = {"FOUNDATIONAL": 7, "APPLICATION": 4, "ANALYTICAL": 1}
+        for question in attempt["questions"]:
+            if role == "mobile_app_developer" or budgets[question["complexity"]] > 0:
+                checked(client.put(baseline_path + "/answers/" + question["id"], headers=headers,
+                                   json={"option_id": "A", "expected_saved_at": None}))
+                budgets[question["complexity"]] -= 1
+    checked(client.post(baseline_path + "/submit", headers=headers))
+    blueprint = checked(client.post(ROOT + "/blueprints/prepare", headers=headers))
+    workspace = checked(client.post(ROOT + "/blueprints/" + blueprint["id"] + "/confirm", headers=headers))
+    path = ROOT + "/workspaces/" + workspace["id"]
+    task = checked(client.get(path + "/task", headers=headers))
+    task_path = path + "/task/" + task["task_id"]
+    checked(client.post(task_path + "/start", headers=headers))
+    return path, task_path, task
+
+
+@pytest.mark.parametrize("role", [
+    "frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer",
+])
+def test_production_submission_workflow(api, postgres, monkeypatch, role):
+    client, sessions = api
+    headers, student = account(client)
+    outsider, _ = account(client)
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: BlueprintProvider(sessions))
+    generator = AdaptiveProvider(sessions)
+    proposed = {"backend_developer": "BEGINNER", "full_stack_developer": "BEGINNER", "mobile_app_developer": "EXPERT"}
+    generator.proposed = proposed.get(role, "INTERMEDIATE")
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: generator)
+    provider = EvaluationProvider(sessions)
+    monkeypatch.setattr(internship_evaluator, "get_ai_service", lambda: provider)
+    path, task_path, task = bootstrap(client, headers, role)
+    state = task_path + "/submissions"
+    checked(client.get(state, headers=outsider), 404)
+
+    def submit(content, expected=200, request_id=None):
+        request_id = request_id or uuid4()
+        if task["task"]["submission_format"] == "document":
+            previous = checked(client.get(state, headers=headers))["draft"]
+            draft = checked(client.put(task_path + "/draft", headers=headers, json={
+                "revision": previous["revision"], "document": content,
+            }))
+            checked(client.put(task_path + "/draft", headers=headers, json={
+                "revision": previous["revision"], "document": "stale content",
+            }), 409)
+            assert checked(client.get(state, headers=headers))["draft"] == draft
+            return checked(client.post(state + "/document", headers=headers, json={
+                "request_id": str(request_id), "revision": draft["revision"],
+            }), expected)
+        return checked(client.post(state + "/zip", headers=headers | {"Content-Type": "application/zip"},
+                                   params={"request_id": str(request_id)}, content=zip_payload("README.md", content)), expected)
+
+    def evaluate_sub(item, retry=False):
+        return checked(client.post(state + "/" + item["id"] + "/evaluate", headers=headers, params={"retry": retry}))
+
+    def backdate(item):
+        with Session(postgres) as db, db.begin():
+            record = db.scalar(select(InternshipEvaluation).where(InternshipEvaluation.submission_id == item["id"]))
+            record.completed_at = now() - timedelta(minutes=11)
+
+    if role == "frontend_developer":
+        request_id = uuid4()
+        body = zip_payload("README.md", "Setup needs work.")
+        def concurrent_submit(_):
+            return checked(client.post(state + "/zip", headers=headers | {"Content-Type": "application/zip"},
+                                       params={"request_id": str(request_id)}, content=body))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, replay = list(pool.map(concurrent_submit, range(2)))
+        assert first["id"] == replay["id"]
+        provider.authentication_failure = True
+        failed = evaluate_sub(first)
+        assert failed["status"] == "failed" and failed["failure_code"] == "provider_authentication_failed"
+        assert evaluate_sub(first) == failed and len(provider.calls) == 1
+        provider.authentication_failure = False
+        result = evaluate_sub(first, retry=True)
+        assert result["outcome"] == "CHANGES_REQUESTED" and result["evaluation"]["score"] == 94
+        submit("Setup needs work. Reproduced.".lower(), 409)
+        backdate(first)
+        unrelated = submit("unrelated")
+        unrelated_result = evaluate_sub(unrelated)
+        assert unrelated_result["outcome"] == "UNRELATED" and unrelated_result["evaluation"]["score"] is None
+        backdate(unrelated)
+        superficial = submit("superficial")
+        assert evaluate_sub(superficial)["outcome"] == "SUPERFICIAL"
+        backdate(superficial)
+        final = submit("Setup reproduced with troubleshooting.")
+    elif role == "data_analyst":
+        final = submit("Setup reproduced.")
+        first_submission = final
+        condition = evaluate_sub(final)
+        assert condition["outcome"] == "CONDITIONALLY_APPROVED"
+        next_task = checked(client.post(path + "/task/prepare", headers=headers))
+        pinned = next_task["dependencies"]
+        backdate(final)
+        failed_revision = submit("Setup still needs work.")
+        assert evaluate_sub(failed_revision)["outcome"] == "CHANGES_REQUESTED"
+        assert checked(client.get(path + "/artifacts", headers=headers))[0]["version"] == 1
+        current_workspace = checked(client.get(path, headers=headers))
+        assert current_workspace["sprints"][0]["slots"][0]["pending_improvements"]
+        backdate(failed_revision)
+        final = submit("Setup reproduced with troubleshooting.")
+        assert evaluate_sub(final)["outcome"] == "APPROVED"
+        assert checked(client.get(path + "/task", headers=headers))["dependencies"] == pinned
+        with Session(postgres) as db:
+            assert db.get(InternshipSubmission, UUID(first_submission["id"])).evidence == {"document": "Setup reproduced."}
+    else:
+        final = submit("Setup reproduced with troubleshooting.")
+    if role == "backend_developer":
+        provider.invalid_evidence = True
+        malformed = evaluate_sub(final)
+        assert malformed["status"] == "failed" and malformed["failure_code"] == "invalid_evaluation"
+        assert len(provider.calls) == 2
+        provider.invalid_evidence = False
+        entered, release = Event(), Event()
+
+        def block():
+            entered.set()
+            assert release.wait(timeout=15)
+
+        provider.on_request = block
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            inflight = pool.submit(evaluate_sub, final, True)
+            assert entered.wait(timeout=15)
+            try:
+                duplicate = evaluate_sub(final, retry=True)
+                assert duplicate["status"] == "evaluating"
+            finally:
+                release.set()
+            assert inflight.result()["outcome"] == "APPROVED"
+        provider.on_request = None
+        assert len(provider.calls) == 3
+    if role == "mobile_app_developer":
+        workspace_id = UUID(path.rsplit("/", 1)[-1])
+
+        def pause():
+            with Session(postgres) as db, db.begin():
+                db.get(InternshipWorkspace, workspace_id).status = "paused"
+
+        provider.on_request = pause
+        stale = evaluate_sub(final)
+        assert stale["status"] == "failed" and stale["failure_code"] == "evaluation_context_changed"
+        assert checked(client.get(path + "/artifacts", headers=headers)) == []
+        provider.on_request = None
+        with Session(postgres) as db, db.begin():
+            db.get(InternshipWorkspace, workspace_id).status = "active"
+        assert evaluate_sub(final, retry=True)["outcome"] == "APPROVED"
+    if role == "full_stack_developer":
+        workspace_id = UUID(path.rsplit("/", 1)[-1])
+        with Session(postgres) as db:
+            replacement = asyncio.run(generate_current(
+                db, student, workspace_id, authorization=TaskCorrectionAuthorization(
+                    authorization_id=uuid4(), task_id=UUID(task["task_id"]), issue="Clarify the local evidence requirements.",
+                ),
+            ))
+        assert replacement.version == 2
+        assert checked(client.get(state, headers=headers))["submissions"][0]["excluded"]
+        blocked = checked(client.post(state + "/" + final["id"] + "/evaluate", headers=headers), 409)
+        assert blocked["detail"]["code"] == "SUBMISSION_NO_LONGER_CURRENT"
+        task_path = path + "/task/" + str(replacement.task_id)
+        state = task_path + "/submissions"
+        checked(client.post(task_path + "/start", headers=headers))
+        final = submit("Setup reproduced with troubleshooting.")
+    approved = evaluate_sub(final)
+    assert approved["outcome"] == "APPROVED"
+    assert evaluate_sub(final, retry=True) == approved
+    assert checked(client.get(path + "/artifacts", headers=headers))
+    assert checked(client.get(state, headers=headers))["scores"]["final_accepted"] == 87
+    if role == "frontend_developer":
+        generator.proposed = "EXPERT"
+        call_count = len(generator.calls)
+        excessive = checked(client.post(path + "/task/prepare", headers=headers))
+        assert excessive["status"] == "generation_failed" and excessive["failure_code"] == "invalid_task"
+        assert len(generator.calls) == call_count + 3
+        generator.proposed = "INTERMEDIATE"
+        generator.reject_verification = True
+        failure = checked(client.post(path + "/task/retry", headers=headers))
+        assert failure["status"] == "generation_failed" and failure["task"] is None
+        assert checked(client.get(state, headers=headers))["scores"]["final_accepted"] == 87
+        generator.reject_verification = False
+        checked(client.post(path + "/task/retry", headers=headers))
+    next_task = checked(client.post(path + "/task/prepare", headers=headers))
+    assert next_task["sequence"] == 2 and next_task["task"]["difficulty"] == generator.proposed
+    assert next_task["adaptation"]["previous_difficulty"] == task["task"]["difficulty"]
+    assert generator.calls[-1]["adaptation"]["proposed_difficulty"] == generator.proposed

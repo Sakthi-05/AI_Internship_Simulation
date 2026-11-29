@@ -21,7 +21,6 @@ from sqlalchemy import text
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://aiwse:aiwse_password@localhost:5432/aiwse_test_db")
 os.environ.setdefault("JWT_SECRET_KEY", "change-me-to-the-shared-signing-secret")
 
-from app.core.config import settings
 from app.core.database import Base, engine as app_engine, SessionLocal
 from app.main import app
 from app.models.enums import TaskStatus, SimulationStatus
@@ -42,12 +41,8 @@ def client():
 
 
 def make_token(student_id: str = "test_student") -> str:
-    from jose import jwt
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    from app.core.security import create_access_token
+    return create_access_token(student_id=student_id, role="student")
 
 
 def _headers(student_id):
@@ -165,7 +160,7 @@ class TestStartSimulationFlow:
         finally:
             db.close()
 
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_status"), json={})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_status"), json={"task_ids": task_ids})
         assert resp.status_code == 200, resp.text
         data = resp.json()
         assert data["status"] == "in_progress"
@@ -178,7 +173,7 @@ class TestStartSimulationFlow:
         finally:
             db.close()
 
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_taskid"), json={})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_taskid"), json={"task_ids": task_ids})
         assert resp.status_code == 200
         data = resp.json()
         assert data["current_task"] is not None
@@ -192,7 +187,7 @@ class TestStartSimulationFlow:
         finally:
             db.close()
 
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_scid"), json={})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=_headers("start_scid"), json={"task_ids": task_ids})
         assert resp.status_code == 200
         data = resp.json()
         assert data["current_scenario"] is not None
@@ -207,7 +202,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("current_valid")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         resp = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=headers)
         assert resp.status_code == 200, resp.text
@@ -224,7 +219,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("not_none")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         sim_resp = client.get(f"/api/simulations/{sim_id}", headers=headers)
         assert sim_resp.status_code == 200
@@ -239,7 +234,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("path_match")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         task_resp = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=headers).json()
         path_resp = client.get(f"/api/simulations/{sim_id}/task-path", headers=headers).json()
@@ -256,7 +251,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("to_progress")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         resp = client.post(
             f"/api/simulations/{sim_id}/tasks/{task_ids[0]}/start",
@@ -274,7 +269,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("progress_next")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         # Start, submit, review, approve, and complete the first task
         client.post(f"/api/simulations/{sim_id}/tasks/{task_ids[0]}/start", headers=headers)
@@ -303,7 +298,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("valid_uuids")
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
         data = resp.json()
 
         uuid.UUID(data["simulation_id"])
@@ -321,8 +316,8 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("no_restart")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
         assert resp.status_code == 409
 
     def test_complete_flow_start_to_second_task(self, client):
@@ -336,7 +331,7 @@ class TestStartSimulationFlow:
         headers = _headers("full_flow")
 
         # 1. Start simulation
-        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        resp = client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
         assert resp.status_code == 200
         sim_data = resp.json()
         assert sim_data["status"] == "in_progress"
@@ -385,7 +380,7 @@ class TestStartSimulationFlow:
             db.close()
 
         headers = _headers("progress_pct")
-        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={})
+        client.post(f"/api/simulations/{sim_id}/start", headers=headers, json={"task_ids": task_ids})
 
         # Submit, review, approve, and complete the first task
         client.post(f"/api/simulations/{sim_id}/tasks/{task_ids[0]}/start", headers=headers)

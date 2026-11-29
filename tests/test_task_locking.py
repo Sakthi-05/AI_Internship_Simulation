@@ -19,7 +19,6 @@ from sqlalchemy import text
 os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://aiwse:aiwse_password@localhost:5432/aiwse_test_db")
 os.environ.setdefault("JWT_SECRET_KEY", "change-me-to-the-shared-signing-secret")
 
-from app.core.config import settings
 from app.core.database import Base, engine as app_engine, SessionLocal
 from app.main import app
 from app.models.enums import (
@@ -47,12 +46,8 @@ def client():
 
 
 def make_token(student_id: str = "test_student") -> str:
-    from jose import jwt
-    return jwt.encode(
-        {"sub": student_id, "student_id": student_id, "role": "student"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    from app.core.security import create_access_token
+    return create_access_token(student_id=student_id, role="student")
 
 
 @pytest.fixture
@@ -119,19 +114,30 @@ def _create_simulation_via_db(client, auth_headers, student_id="test_student"):
 
         db.commit()
 
+        project_task_ids = [
+            str(tid[0])
+            for tid in db.execute(text("""
+                SELECT t.id FROM tasks t
+                JOIN sprints s ON s.id = t.sprint_id
+                WHERE s.project_id = :pid ORDER BY t.sequence
+            """), {"pid": project_id}).fetchall()
+        ]
+
         return {
             "simulation_id": sim_id,
             "company_id": company_id,
             "project_id": project_id,
             "scenario_id": scenario_id,
             "task_id": task_id,
+            "task_ids": project_task_ids,
         }
     finally:
         db.close()
 
 
-def _start_and_get_current_task(client, auth_headers, sim_id):
-    client.post(f"/api/simulations/{sim_id}/start", headers=auth_headers)
+def _start_and_get_current_task(client, auth_headers, sim_id, task_ids=None):
+    body = {"task_ids": task_ids} if task_ids else None
+    client.post(f"/api/simulations/{sim_id}/start", headers=auth_headers, json=body)
     resp = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=auth_headers)
     assert resp.status_code == 200, resp.text
     return resp.json()["task_id"]
@@ -251,13 +257,39 @@ class TestApiCannotBypassLocking:
 
 
 class TestBoardLockStatus:
+    def test_submitted_workspace_task_is_same_task_on_simulation_board(self, client, auth_headers):
+        data = _create_simulation_via_db(client, auth_headers)
+        sim_id = data["simulation_id"]
+        project_id = data["project_id"]
+        client.post(f"/api/simulations/{sim_id}/start", headers=auth_headers)
+        current = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=auth_headers).json()
+        task_id = current["task_id"]
+        assert client.post(f"/api/simulations/{sim_id}/tasks/{task_id}/start", headers=auth_headers).status_code == 200
+        submitted = client.post(
+            f"/api/simulations/{sim_id}/tasks/{task_id}/submit",
+            headers=auth_headers,
+            data={"metadata": '{"response":"test evidence"}'},
+        )
+        assert submitted.status_code == 201, submitted.text
+        assert submitted.json()["task_id"] == task_id
+
+        board = client.get(
+            f"/api/projects/{project_id}/board?simulation_id={sim_id}", headers=auth_headers
+        ).json()
+        # A submitted task immediately enters UNDER_REVIEW for evaluation.
+        under_review_cards = board["under_review"]
+        matching = [item for item in under_review_cards if item["id"] == task_id]
+        assert len(matching) == 1
+        assert matching[0]["title"] == current["title"]
+
     def test_board_includes_lock_status(self, client, auth_headers):
         """Test: Board endpoint returns lock status when simulation_id is provided."""
         data = _create_simulation_via_db(client, auth_headers)
         sim_id = data["simulation_id"]
         project_id = data["project_id"]
 
-        _start_and_get_current_task(client, auth_headers, sim_id)
+        # Start in canonical mode so the board shows future (locked) tasks too.
+        _start_and_get_current_task(client, auth_headers, sim_id, task_ids=data["task_ids"])
 
         # Fetch board with simulation_id
         resp = client.get(

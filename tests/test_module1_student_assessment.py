@@ -1,15 +1,21 @@
 """Module 1: registration, profile, skills, question bank, and baseline assessment."""
-from jose import jwt
+from app.core.security import create_access_token
 
-from app.core.config import settings
+from app.core.database import SessionLocal
+from app.models.user import User
 
 
 def _admin_headers():
-    token = jwt.encode(
-        {"sub": "admin_module1", "student_id": "admin_module1", "role": "admin"},
-        settings.JWT_SECRET_KEY,
-        algorithm=settings.JWT_ALGORITHM,
-    )
+    # Admin authorization now checks the persisted role as well as the JWT.
+    db = SessionLocal()
+    try:
+        account = db.query(User).filter(User.student_id == "admin_module1").first()
+        if account is None:
+            db.add(User(email="admin_module1@example.com", password_hash="test-only", full_name="Test Admin", role="admin", student_id="admin_module1"))
+            db.commit()
+    finally:
+        db.close()
+    token = create_access_token(student_id="admin_module1", role="admin")
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -41,7 +47,7 @@ def test_register_login_and_reject_duplicates(client):
     assert me.json()["full_name"] == "Module One"
 
 
-def test_profile_skills_assessment_and_recommendation(client):
+def test_profile_skills_assessment_and_recommendation(client, baseline_evaluator):
     created = client.post(
         "/api/auth/register",
         json={"email": "module1.assess@example.com", "password": "student-pass", "full_name": "Asha Rao"},
@@ -82,6 +88,22 @@ def test_profile_skills_assessment_and_recommendation(client):
     assert saved.status_code == 200, saved.text
     assert {item["name"] for item in saved.json()["skills"]} == {"Python", "FastAPI"}
 
+    domain_catalog = client.get("/api/technical-domains", headers=headers)
+    assert domain_catalog.status_code == 200
+    software_domain = next(item for item in domain_catalog.json()["domains"] if item["id"] == "software_development")
+    technical_profile = client.put(
+        "/api/students/me/technical-profile",
+        headers=headers,
+        json={
+            "technical_domain_id": software_domain["id"],
+            "technology_ratings": [
+                {"technology_id": item["id"], "self_rating": 3}
+                for item in software_domain["technologies"]
+            ],
+        },
+    )
+    assert technical_profile.status_code == 200, technical_profile.text
+
     unknown = client.put(
         "/api/students/me/skills",
         headers=headers,
@@ -113,7 +135,13 @@ def test_profile_skills_assessment_and_recommendation(client):
     assert submitted.status_code == 200, submitted.text
     result = submitted.json()
     assert result["overall_score"] >= 70
+    expected_total = sum(item["score"] for item in result["evaluation"]["answers"]) / len(result["evaluation"]["answers"])
+    assert abs(result["overall_score"] - expected_total) < 1e-9
+    assert abs(result["evaluation"]["overall_score"] - expected_total) < 1e-9
+    assert result["profile"]["assessment_summary"] == f"Baseline assessment completed with an average question score of {expected_total:.2f}/100."
     assert "problem_solving" in result["competencies"]
+    assert "communication" in result["unassessed_competencies"]
+    assert "communication" not in result["profile"]["weaknesses"]
     assert result["profile"]["recommended_parameters"]["role"] == "Backend Developer"
     assert "Python" in result["profile"]["recommended_parameters"]["technology_stack"]
 

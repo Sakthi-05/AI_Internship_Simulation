@@ -22,6 +22,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user
+from app.agents.dependencies import get_agent_orchestrator
+from app.agents.orchestrator import AgentOrchestrator
 
 from app.models.company import Company
 from app.models.enums import MessageSenderType, TaskStatus
@@ -38,9 +40,9 @@ from app.schemas.chat import (
 )
 
 # ✅ Correct imports
-from app.services.ai.ai_manager import generate_manager_reply
 from app.services.ai.ai_service import AIService, get_ai_service
 from app.services.ai.ai_teammates import generate_teammate_reply
+from app.services.manager_communication_service import create_manager_response, persist_manager_response
 
 from app.services.activity_log_service import log_activity
 from app.websockets.manager import manager as ws_manager
@@ -65,7 +67,7 @@ def _project_for(db: Session, company_id: uuid.UUID) -> Project:
 
 
 @router.get("/manager", response_model=List[MessageRead])
-def get_manager_chat_history(
+async def get_manager_chat_history(
     company_id: uuid.UUID,
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(get_current_user),
@@ -77,7 +79,7 @@ def get_manager_chat_history(
             Message.company_id == company_id,
             Message.sender_type.in_([MessageSenderType.STUDENT, MessageSenderType.MANAGER]),
         )
-        .order_by(Message.created_at)
+        .order_by(Message.created_at, Message.id)
     )
     return db.execute(stmt).scalars().all()
 
@@ -89,6 +91,7 @@ async def send_manager_message(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(get_current_user),
     ai_service: AIService = Depends(get_ai_service),
+    orchestrator: AgentOrchestrator = Depends(get_agent_orchestrator),
 ):
     company = _get_owned_company(company_id, db, user)
     project = _project_for(db, company_id)
@@ -103,7 +106,7 @@ async def send_manager_message(
             Message.company_id == company_id,
             Message.sender_type.in_([MessageSenderType.STUDENT, MessageSenderType.MANAGER]),
         )
-        .order_by(Message.created_at)
+        .order_by(Message.created_at, Message.id)
     ).scalars().all()
 
     student_msg = Message(
@@ -112,18 +115,64 @@ async def send_manager_message(
     )
     db.add(student_msg)
     db.flush()
+    history.append(student_msg)
 
-    reply_text = await generate_manager_reply(ai_service, manager_row, project, state, history, payload.content)
-
-    reply_msg = Message(
-        company_id=company_id, sender_type=MessageSenderType.MANAGER,
-        sender_id=str(manager_row.id), content=reply_text,
-    )
-    db.add(reply_msg)
+    workplace_context = "No active simulation task."
+    from app.models.enums import SimulationStatus
+    from app.models.simulation import Simulation
+    from app.models.task import Task
+    simulation = db.execute(
+        select(Simulation).where(
+            Simulation.project_id == project.id,
+            Simulation.student_id == user.student_id,
+            Simulation.status == SimulationStatus.IN_PROGRESS,
+        ).order_by(Simulation.created_at.desc())
+    ).scalars().first()
+    if simulation is not None and simulation.current_task_id is not None:
+        current_task = db.get(Task, simulation.current_task_id)
+        if current_task is not None:
+            workplace_context = (
+                f"Current task: {current_task.title}. Status: {current_task.status.value}. "
+                f"Description: {current_task.description or 'No description provided.'}. "
+                f"Acceptance criteria: {current_task.acceptance_criteria or 'No criteria provided.'}"
+            )
+    manager_text = None
+    if simulation is not None and simulation.current_task_id is not None:
+        try:
+            from app.agents.specialists.manager_agent import invoke_manager_agent
+            manager_output = await invoke_manager_agent(
+                db, ai_service, simulation_id=simulation.id, student_id=user.student_id,
+                orchestrator=orchestrator,
+                task_id=simulation.current_task_id, student_message_id=student_msg.id,
+            )
+            manager_text = manager_output.manager_message if manager_output else None
+        except Exception:
+            # Keep the existing manager-chat path available if orchestration context is incomplete.
+            manager_text = None
+    if manager_text:
+        reply_msg = persist_manager_response(db, manager_row, history, manager_text)
+    else:
+        reply_msg = await create_manager_response(
+            db, ai_service, manager_row, project, state, history, payload.content,
+            workplace_context,
+        )
 
     state.communication_frequency += 1
     db.add(state)
     log_activity(db, company_id, actor=user.student_id, action="chat:manager", detail=payload.content[:200])
+
+    from app.services.workplace_scenarios import announce_requirement_change, issue_requirement_change
+
+    if simulation is not None and simulation.current_task_id is not None:
+        work_task = db.get(Task, simulation.current_task_id)
+        if work_task is not None and work_task.status == TaskStatus.IN_PROGRESS:
+            created = issue_requirement_change(
+                db,
+                simulation,
+                work_task,
+                trigger_activity="manager_message",
+            )
+            await announce_requirement_change(db, simulation, created)
 
     db.commit()
     db.refresh(student_msg)
@@ -132,14 +181,14 @@ async def send_manager_message(
     for msg in (student_msg, reply_msg):
         await ws_manager.broadcast(str(company_id), "chat_message", {
             "channel": "manager", "id": str(msg.id), "sender_type": msg.sender_type.value,
-            "content": msg.content, "created_at": msg.created_at.isoformat(),
+            "sender_id": msg.sender_id, "content": msg.content, "created_at": msg.created_at.isoformat(),
         })
 
     return ChatExchange(student_message=student_msg, reply=reply_msg)
 
 
 @router.get("/team/{team_member_id}", response_model=List[MessageRead])
-def get_team_chat_history(
+async def get_team_chat_history(
     company_id: uuid.UUID,
     team_member_id: uuid.UUID,
     db: Session = Depends(get_db),

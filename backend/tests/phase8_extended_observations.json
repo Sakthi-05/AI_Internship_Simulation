@@ -1,0 +1,785 @@
+{
+  "requests": [
+    {
+      "operation": "synthesis",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 7082,
+        "candidatesTokenCount": 1121
+      },
+      "latency_ms": 10360.0
+    },
+    {
+      "operation": "synthesis",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 7089,
+        "candidatesTokenCount": 1008
+      },
+      "latency_ms": 7801.5
+    },
+    {
+      "operation": "task-1",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2340,
+        "candidatesTokenCount": 696
+      },
+      "candidate": {
+        "title": "Set up the frontend project",
+        "objective": "Set up the frontend project",
+        "difficulty": "BEGINNER",
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "description": "Initialize the React frontend project shell with standard local configuration files and structure."
+          },
+          {
+            "id": "REQ-02",
+            "description": "Include basic styling and markup using HTML, CSS, and JavaScript supporting the initial app layout."
+          }
+        ],
+        "deliverable": "A ZIP archive containing the source code and project readme for the runnable application shell.",
+        "constraints": [
+          "Work locally without external deployment.",
+          "Use only the locked technology stack: html, css, javascript, react."
+        ],
+        "criteria": [
+          {
+            "id": "CRIT-01",
+            "classification": "mandatory",
+            "description": "Verify that the React project structure is correctly initialized and runnable.",
+            "expected_evidence": "Source code files and configuration exist in the submitted ZIP archive.",
+            "requirement_id": "REQ-01",
+            "skill_id": null
+          },
+          {
+            "id": "CRIT-02",
+            "classification": "mandatory",
+            "description": "Verify that the project README details the local setup steps clearly.",
+            "expected_evidence": "A comprehensive README.md file inside the archive.",
+            "requirement_id": "REQ-01",
+            "skill_id": null
+          },
+          {
+            "id": "CRIT-03",
+            "classification": "improvement",
+            "description": "Ensure clean organization of CSS and HTML templates supporting the application shell.",
+            "expected_evidence": "Well-structured stylesheets and markup elements.",
+            "requirement_id": "REQ-02",
+            "skill_id": null
+          }
+        ],
+        "prerequisites": [
+          "Local development environment setup"
+        ],
+        "technology_ids": [
+          "html",
+          "css",
+          "javascript",
+          "react"
+        ]
+      },
+      "latency_ms": 2354.2
+    },
+    {
+      "operation": "task-1",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1850,
+        "candidatesTokenCount": 1093
+      },
+      "review": {
+        "verdict": "APPROVED",
+        "feasibility": "FEASIBLE",
+        "findings": [
+          {
+            "criterion": "objective",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.objective",
+            "issue": "The objective is clearly defined as setting up the frontend project shell.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "technical_correctness",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.requirements",
+            "issue": "Requirements correctly target standard local React initialization with basic markup and styling.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "stack",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "locked_stack",
+            "issue": "The locked technology stack (html, css, javascript, react) is strictly respected.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "continuity",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context.blueprint.milestones",
+            "issue": "The task aligns correctly with Sprint 1 foundation and initial working components.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "dependencies",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "plan",
+            "issue": "No unresolved dependencies exist for this initial task.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "difficulty",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context.slot.difficulty_levels",
+            "issue": "Difficulty is properly set to BEGINNER and matches allowed difficulties.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "scope",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context.blueprint.scope_boundaries",
+            "issue": "Scope is appropriately restricted to a single local office environment without external deployments.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "deliverable",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.deliverable",
+            "issue": "Deliverable format is specified as a ZIP archive containing source code and a project readme.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "criteria_clarity",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.criteria",
+            "issue": "Evaluation criteria are clear, mandatory/improvement classifications are correct, and expected evidence is specified.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "criteria_completeness",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.criteria",
+            "issue": "All requirements map properly to the defined evaluation criteria.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "skills",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context.slot",
+            "issue": "Competency TC08 is properly referenced.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "resources",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context.blueprint.resources",
+            "issue": "Local development environment is correctly specified.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "consistency",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "context",
+            "issue": "All elements of the task definition are consistent with the blueprint and slot parameters.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "accessibility_of_resources",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.constraints",
+            "issue": "No inaccessible external resources or cloud services are required.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "static_evidence",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "task.implementation_outcomes",
+            "issue": "Expected implementation outcomes and evidence are clearly verifiable from the submitted ZIP archive.",
+            "correction": "None required."
+          }
+        ]
+      },
+      "latency_ms": 3077.6
+    },
+    {
+      "operation": "task-2",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 3042,
+        "candidatesTokenCount": 843
+      },
+      "candidate": {
+        "title": "Build semantic page structure for library reservations",
+        "objective": "Build semantic page structure",
+        "difficulty": "INTERMEDIATE",
+        "requirements": [
+          {
+            "id": "req-1",
+            "description": "Implement a React component layout using meaningful HTML5 semantic landmarks (header, main, section, nav, footer)."
+          },
+          {
+            "id": "req-2",
+            "description": "Include accessible interactive controls and buttons for navigating local event availability views."
+          }
+        ],
+        "deliverable": "A ZIP archive containing the source code and patch for the semantic React components and styling.",
+        "constraints": [
+          "Must use local resources only",
+          "Must adhere strictly to the canonical stack (html, css, javascript, react)",
+          "Must build cleanly without external network access"
+        ],
+        "criteria": [
+          {
+            "id": "crit-1",
+            "classification": "mandatory",
+            "description": "The application layout correctly utilizes semantic HTML5 landmarks.",
+            "expected_evidence": "Inspection of source code shows usage of header, main, nav, section, and footer tags.",
+            "requirement_id": "req-1",
+            "skill_id": null
+          },
+          {
+            "id": "crit-2",
+            "classification": "mandatory",
+            "description": "Interactive controls are properly wired with accessible attributes.",
+            "expected_evidence": "Component renders buttons and controls with appropriate aria roles or labels.",
+            "requirement_id": "req-2",
+            "skill_id": null
+          },
+          {
+            "id": "crit-3",
+            "classification": "improvement",
+            "description": "Component structure includes clean CSS styling and modular organization.",
+            "expected_evidence": "Separate style rules or modules applied cleanly to UI components.",
+            "requirement_id": "req-1",
+            "skill_id": null
+          }
+        ],
+        "prerequisites": [
+          "frontend_s1_t1"
+        ],
+        "technology_ids": [
+          "html",
+          "css",
+          "javascript",
+          "react"
+        ]
+      },
+      "latency_ms": 3583.0
+    },
+    {
+      "operation": "task-2",
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2350,
+        "candidatesTokenCount": 845
+      },
+      "review": {
+        "verdict": "APPROVED",
+        "feasibility": "FEASIBLE",
+        "findings": [
+          {
+            "criterion": "objective",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Task objective: Build semantic page structure",
+            "issue": "The objective matches the blueprint's sprint 1 milestone and frontend role scope.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "technical_correctness",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Task requirements: req-1, req-2",
+            "issue": "Requirements correctly target semantic landmarks and accessible interactive controls using React.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "stack",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Locked stack: html, css, javascript, react",
+            "issue": "All selected technologies conform to the locked stack.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "continuity",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Prerequisites: frontend_s1_t1",
+            "issue": "Task properly depends on the project README artifact from the previous slot.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "dependencies",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Dependency version IDs and artifact categories",
+            "issue": "References correct preceding artifact version and category.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "difficulty",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Difficulty: INTERMEDIATE, Allowed: BEGINNER, INTERMEDIATE",
+            "issue": "Difficulty is within the allowed set and appropriately escalated based on previous adaptation evidence.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "scope",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Scope boundaries: Single office",
+            "issue": "Task scope respects the single office community reservation boundary.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "deliverable",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Deliverable format: zip",
+            "issue": "Deliverable format matches submission requirements and expected hours range.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "criteria_clarity",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Criteria list: crit-1, crit-2, crit-3",
+            "issue": "Criteria are clear, testable, and have well-defined expected evidence.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "criteria_completeness",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Task criteria coverage",
+            "issue": "Criteria comprehensively cover semantic layout, accessibility, and styling.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "skills",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Skill IDs: []",
+            "issue": "No conflicting or missing required skills for this slot.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "resources",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Resources: local development, no external dataset",
+            "issue": "Resources align with self-contained local environment constraints.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "consistency",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Blueprint and task alignment",
+            "issue": "Task fully aligns with the library reservations workplace context and milestone goals.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "accessibility_of_resources",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Local resources and constraints",
+            "issue": "All tasks are fully achievable locally without external network access.",
+            "correction": "None required."
+          },
+          {
+            "criterion": "static_evidence",
+            "verdict": "APPROVED",
+            "severity": "none",
+            "reference": "Expected evidence definitions",
+            "issue": "Expected evidence is verifiable via standard code inspection and local build checks.",
+            "correction": "None required."
+          }
+        ]
+      },
+      "latency_ms": 2981.6
+    }
+  ],
+  "synthesis": {
+    "state": "failed",
+    "reason": "unsupported_cross_sprint_claim",
+    "claims": null,
+    "evidence": {
+      "defence:1:1": "Describe a validation step.",
+      "defence:1:2": "Describe a validation step.",
+      "defence:1:3": "Describe a validation step.",
+      "defence:1:4": "Describe a validation step.",
+      "defence:1:5": "Describe a validation step.",
+      "defence:2:1": "Describe a validation step.",
+      "defence:2:2": "Describe a validation step.",
+      "defence:2:3": "Describe a validation step.",
+      "defence:2:4": "Describe a validation step.",
+      "defence:2:5": "Describe a validation step.",
+      "defence:3:1": "Describe a validation step.",
+      "defence:3:2": "Describe a validation step.",
+      "defence:3:3": "Describe a validation step.",
+      "defence:3:4": "Describe a validation step.",
+      "defence:3:5": "Describe a validation step.",
+      "defence:4:1": "Describe a validation step.",
+      "defence:4:2": "Describe a validation step.",
+      "defence:4:3": "Describe a validation step.",
+      "defence:4:4": "Describe a validation step.",
+      "defence:4:5": "Describe a validation step.",
+      "technical:1:1": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:1:2": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:1:3": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:1:4": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:1:5": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:2:1": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:2:2": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:2:3": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:2:4": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:2:5": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:3:1": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:3:2": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:3:3": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:3:4": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:3:5": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:4:1": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:4:2": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:4:3": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:4:4": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "technical:4:5": [
+        "Add evidence that another developer can reproduce the setup."
+      ],
+      "workplace:1:1": "A virtual workplace agent observed professional_judgment in sprint 1.",
+      "workplace:1:2": "A virtual workplace agent observed collaboration in sprint 1.",
+      "workplace:1:3": "A virtual workplace agent observed adaptability in sprint 1.",
+      "workplace:1:4": "A virtual workplace agent observed communication in sprint 1.",
+      "workplace:1:5": "A virtual workplace agent observed time_management in sprint 1.",
+      "workplace:2:1": "A virtual workplace agent observed professional_judgment in sprint 2.",
+      "workplace:2:2": "A virtual workplace agent observed time_management in sprint 2.",
+      "workplace:2:3": "A virtual workplace agent observed communication in sprint 2.",
+      "workplace:2:4": "A virtual workplace agent observed adaptability in sprint 2.",
+      "workplace:2:5": "A virtual workplace agent observed collaboration in sprint 2.",
+      "workplace:3:1": "A virtual workplace agent observed time_management in sprint 3.",
+      "workplace:3:2": "A virtual workplace agent observed collaboration in sprint 3.",
+      "workplace:3:3": "A virtual workplace agent observed communication in sprint 3.",
+      "workplace:3:4": "A virtual workplace agent observed adaptability in sprint 3.",
+      "workplace:3:5": "A virtual workplace agent observed professional_judgment in sprint 3.",
+      "workplace:4:1": "A virtual workplace agent observed professional_judgment in sprint 4.",
+      "workplace:4:2": "A virtual workplace agent observed communication in sprint 4.",
+      "workplace:4:3": "A virtual workplace agent observed adaptability in sprint 4.",
+      "workplace:4:4": "A virtual workplace agent observed time_management in sprint 4.",
+      "workplace:4:5": "A virtual workplace agent observed collaboration in sprint 4."
+    },
+    "defence_samples": {
+      "defence:1:1": "I validated edge cases.",
+      "defence:1:2": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:1:3": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:1:4": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:1:5": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:2:1": "I validated edge cases.",
+      "defence:2:2": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:2:3": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:2:4": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:2:5": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:3:1": "I validated edge cases.",
+      "defence:3:2": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:3:3": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:3:4": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:3:5": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:4:1": "I validated edge cases.",
+      "defence:4:2": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:4:3": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:4:4": "I tested valid input and checked a failure path against the acceptance criteria.",
+      "defence:4:5": "I tested valid input and checked a failure path against the acceptance criteria."
+    },
+    "task_context": {
+      "technical:1:1": {
+        "objective": "Set up the frontend project",
+        "difficulty": "BEGINNER",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Set up the frontend project"
+      },
+      "technical:1:2": {
+        "objective": "Build semantic page structure",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Build semantic page structure"
+      },
+      "technical:1:3": {
+        "objective": "Implement reusable UI components",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Implement reusable UI components"
+      },
+      "technical:1:4": {
+        "objective": "Implement responsive layouts",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Implement responsive layouts"
+      },
+      "technical:1:5": {
+        "objective": "Integrate navigation and initial views",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Integrate navigation and initial views"
+      },
+      "technical:2:1": {
+        "objective": "Implement application state management",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Implement application state management"
+      },
+      "technical:2:2": {
+        "objective": "Handle forms and user input",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Handle forms and user input"
+      },
+      "technical:2:3": {
+        "objective": "Integrate an API",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Integrate an API"
+      },
+      "technical:2:4": {
+        "objective": "Render dynamic data",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Render dynamic data"
+      },
+      "technical:2:5": {
+        "objective": "Build an integrated frontend feature",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Build an integrated frontend feature"
+      },
+      "technical:3:1": {
+        "objective": "Handle failures and loading",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Handle failures and loading"
+      },
+      "technical:3:2": {
+        "objective": "Improve accessibility",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Improve accessibility"
+      },
+      "technical:3:3": {
+        "objective": "Resolve a frontend defect",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Resolve a frontend defect"
+      },
+      "technical:3:4": {
+        "objective": "Test frontend behavior",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Test frontend behavior"
+      },
+      "technical:3:5": {
+        "objective": "Refine maintainability and performance",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Refine maintainability and performance"
+      },
+      "technical:4:1": {
+        "objective": "Integrate frontend features",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Integrate frontend features"
+      },
+      "technical:4:2": {
+        "objective": "Verify state and navigation consistency",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Verify state and navigation consistency"
+      },
+      "technical:4:3": {
+        "objective": "Handle interface edge cases",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Handle interface edge cases"
+      },
+      "technical:4:4": {
+        "objective": "Refine the final interface",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Refine the final interface"
+      },
+      "technical:4:5": {
+        "objective": "Document the frontend handoff",
+        "difficulty": "INTERMEDIATE",
+        "first_feedback": [
+          "Add evidence that another developer can reproduce the setup."
+        ],
+        "accepted_finding": "Instructions are supported.",
+        "accepted_excerpt": "# Document the frontend handoff"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "scope": "Set up the frontend project",
+      "allowed_difficulties": [
+        "BEGINNER"
+      ],
+      "status": "verified",
+      "attempts": [
+        {
+          "cycle": 1,
+          "generation_attempted": true,
+          "verification_attempted": true,
+          "result": "approved"
+        }
+      ],
+      "title": "Set up the frontend project",
+      "adaptation": null
+    },
+    {
+      "id": "task-2",
+      "scope": "Build semantic page structure",
+      "allowed_difficulties": [
+        "BEGINNER",
+        "INTERMEDIATE"
+      ],
+      "status": "verified",
+      "attempts": [
+        {
+          "cycle": 1,
+          "generation_attempted": true,
+          "verification_attempted": true,
+          "result": "approved"
+        }
+      ],
+      "title": "Build semantic page structure for library reservations",
+      "adaptation": {
+        "previous_difficulty": "BEGINNER",
+        "proposed_difficulty": "INTERMEDIATE",
+        "reason": "Initial correctness improved significantly and reproducible steps were provided, allowing escalation to intermediate difficulty for advanced structure and accessibility constraints.",
+        "personalization": [
+          "Increased architectural expectations for semantic markup",
+          "Added explicit accessibility criteria for interactive controls"
+        ]
+      }
+    }
+  ]
+}

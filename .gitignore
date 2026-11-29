@@ -11,3 +11,17 @@ dist/
 build/
 .DS_Store
 *.local
+
+# Local verification and generated artifacts
+.phase*_pg/
+.phase*_pdf_review/
+.phase*_server.log
+.playwright-output*/
+playwright-report/
+test-results/
+*.log
+*.zip
+backend/storage/submissions/*
+!backend/storage/submissions/.gitkeep
+.env.*
+!.env.example

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../api/client";
+import { invalidateWorkspaceQueries } from "../lib/workspaceSync";
 
 /**
  * Simulation API hooks for Member 2 workflow
@@ -97,7 +98,6 @@ export function useStartSimulationTask(simulationId) {
 }
 
 export function useSubmitSimulationTask(simulationId) {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ taskId, files, metadata }) => {
       const formData = new FormData();
@@ -105,19 +105,22 @@ export function useSubmitSimulationTask(simulationId) {
         files.forEach((file) => formData.append("files", file));
       }
       if (metadata) {
+        const source = typeof metadata.code === "string" ? metadata.code : "";
+        if (source) {
+          console.info("Submitting editor source", {
+            taskId,
+            sourceChars: source.length,
+            sourceBytes: new TextEncoder().encode(source).length,
+            expectedEndMarkerPresent: metadata.expected_end_marker
+              ? source.includes(metadata.expected_end_marker)
+              : null,
+          });
+        }
         formData.append("metadata", JSON.stringify(metadata));
       }
-      const res = await apiClient.post(`/api/simulations/${simulationId}/tasks/${taskId}/submit`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      // Let the browser attach the multipart boundary required by FastAPI.
+      const res = await apiClient.post(`/api/simulations/${simulationId}/tasks/${taskId}/submit`, formData);
       return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] });
-      queryClient.invalidateQueries({ queryKey: ["currentScenario", simulationId] });
-      queryClient.invalidateQueries({ queryKey: ["simulation", simulationId] });
-      queryClient.invalidateQueries({ queryKey: ["simulationProgress", simulationId] });
-      queryClient.invalidateQueries({ queryKey: ["taskEvents", simulationId] });
     },
   });
 }
@@ -148,6 +151,10 @@ export function useTaskEvents(simulationId, taskId) {
   });
 }
 
+function refreshWorkplace(queryClient) {
+  return invalidateWorkspaceQueries(queryClient);
+}
+
 export function useRespondToEvent(simulationId, taskId) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -161,22 +168,71 @@ export function useRespondToEvent(simulationId, taskId) {
       );
       return res.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["taskEvents", simulationId, taskId] });
-      queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] });
-    },
+    onSuccess: () => refreshWorkplace(queryClient),
   });
 }
 
-export function useSimulationList() {
-  // For now, get from the generated simulations (could be extended later)
+export function useAcknowledgeEvent(simulationId, taskId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (eventId) => {
+      const res = await apiClient.post(
+        `/api/simulations/${simulationId}/tasks/${taskId}/events/${eventId}/acknowledge`
+      );
+      return res.data;
+    },
+    onSuccess: () => refreshWorkplace(queryClient),
+  });
+}
+
+export function useRecordWorkplaceAction(simulationId, taskId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ eventId, detail }) => {
+      const res = await apiClient.post(
+        `/api/simulations/${simulationId}/tasks/${taskId}/events/${eventId}/actions`,
+        { action: "adapted_work", detail }
+      );
+      return res.data;
+    },
+    onSuccess: () => refreshWorkplace(queryClient),
+  });
+}
+
+export function useSimulationList(enabled = true) {
   return useQuery({
     queryKey: ["simulationList"],
-    queryFn: async () => {
-      // This would need a new endpoint to list simulations for a student
-      // For now, we'll use a local storage approach or the existing generation
-      return [];
-    },
-    enabled: false,
+    queryFn: async () => (await apiClient.get("/api/simulations/mine")).data,
+    enabled: Boolean(enabled),
+    staleTime: 5000,
   });
+}
+
+export function pickResumableSimulation(simulations) {
+  const list = Array.isArray(simulations) ? simulations : [];
+  // Prefer an in-progress simulation, then a not-started one. Completed or
+  // abandoned simulations are not resumable progress.
+  const byStatus = (status) => list.find((s) => s?.status === status);
+  return (
+    byStatus("in_progress") ||
+    byStatus("not_started") ||
+    null
+  );
+}
+
+export function toSimulationContext(entry, studentId) {
+  if (!entry) return null;
+  return {
+    id: entry.simulation_id || entry.id,
+    companyId: entry.company_id || entry.companyId,
+    projectId: entry.project_id || entry.projectId,
+    title: entry.title,
+    description: entry.description,
+    role: entry.role,
+    difficulty: entry.difficulty,
+    duration_weeks: entry.duration_weeks,
+    total_tasks: entry.task_count ?? entry.total_tasks,
+    status: entry.status || "not_started",
+    ...(studentId ? { studentId } : {}),
+  };
 }
