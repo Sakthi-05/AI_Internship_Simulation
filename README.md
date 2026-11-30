@@ -13,7 +13,6 @@ AI intelligence layer and Module 4 output/analytics layer.
 - Adaptive AI workplace situations driven by student responses.
 - Response-level competency evaluation and traceable interaction history.
 - Module 4: feedback, analytics, industry-readiness forecasting, early-warning alerts, certificates and admin dashboard.
-- Offline deterministic AI when no API key is configured.
 - Optional Gemini provider through `GEMINI_API_KEY`.
 
 ## No API key is included
