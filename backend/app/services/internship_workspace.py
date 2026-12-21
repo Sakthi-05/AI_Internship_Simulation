@@ -49,6 +49,10 @@ class SprintView(BaseModel):
     slots: list[SlotView]
 
 
+class LockedTechnology(NormalizedTechnology):
+    technology_label: str | None = None
+
+
 class WorkspaceView(WorkspaceSummary):
     blueprint: Blueprint
     profile_revision_id: UUID
@@ -58,7 +62,7 @@ class WorkspaceView(WorkspaceSummary):
     framework_version: str
     blueprint_version: str
     initial_difficulty: Literal["BEGINNER", "INTERMEDIATE", "ADVANCED"]
-    locked_stack: list[NormalizedTechnology]
+    locked_stack: list[LockedTechnology]
     sprints: list[SprintView]
 
 
@@ -150,15 +154,15 @@ def confirm(db: Session, student: str, candidate_id: UUID) -> WorkspaceView:
         response = workspace_view(db, existing)
         db.commit()
         return response
-    if candidate.status != "verified":
-        fail(409, "VERIFIED_BLUEPRINT_REQUIRED")
     try:
         handoff = require_internship_eligibility(db, student)
     except HTTPException as exc:
         if exc.detail == {"code": "CURRENT_BASELINE_REQUIRED"}:
             fail(409, "STALE_BLUEPRINT")
         raise
-    assert_current(candidate, handoff)
+    assert_current(db, candidate, handoff)
+    if candidate.status != "verified":
+        fail(409, "VERIFIED_BLUEPRINT_REQUIRED")
     if round_consumed(db, candidate):
         fail(409, "BLUEPRINT_ALREADY_USED")
     blueprint = Blueprint.model_validate(candidate.content)

@@ -1,0 +1,93 @@
+{
+  "slot_id": "3b4b86a5-8b60-4cd7-821d-6a9b93134a20",
+  "framework_slot_id": "frontend_s4_t1",
+  "sequence": 16,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "5ee72c63-6600-4765-8c16-248a7375626d",
+  "version": 1,
+  "assigned_at": "2026-12-02T10:09:56.475963Z",
+  "started_at": "2026-12-02T10:09:56.481963Z",
+  "task": {
+    "title": "Integrate frontend features",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Integrate frontend features",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Coherent user flows across integrated views"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for integrate frontend features.",
+    "implementation_outcomes": [
+      "Coherent user flows across integrated views"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "ee26f3c2-9659-41fd-96fb-6c7f44d2a6d1"
+    ],
+    "skill_ids": [
+      "frontend_developer_stack_react"
+    ],
+    "competency_ids": [
+      "TC02"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "source_code"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The filters, summary and room cards consume the same reservation state",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s3_t5": [
+      {
+        "artifact_id": "03bbad64-26c2-47de-81a0-4cc41b63b1a1",
+        "version_id": "ee26f3c2-9659-41fd-96fb-6c7f44d2a6d1",
+        "version": 5,
+        "category": "source_code",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T15:39:56.400963+05:30"
+      }
+    ]
+  },
+  "adaptation": null
+}

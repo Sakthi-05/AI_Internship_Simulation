@@ -1,0 +1,386 @@
+{
+  "design": "provisional rubric references, no human raters",
+  "requests": [
+    {
+      "case": "FE-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2069,
+        "candidatesTokenCount": 443
+      },
+      "latency_ms": 2745.0
+    },
+    {
+      "case": "FE-01",
+      "variant": "primary",
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2073,
+        "candidatesTokenCount": 371
+      },
+      "latency_ms": 3868.8
+    },
+    {
+      "case": "BE-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2167,
+        "candidatesTokenCount": 483
+      },
+      "latency_ms": 2534.3
+    },
+    {
+      "case": "FS-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2111,
+        "candidatesTokenCount": 439
+      },
+      "latency_ms": 2372.1
+    },
+    {
+      "case": "DA-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 2102.7
+    },
+    {
+      "case": "DA-01",
+      "variant": "primary",
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2064,
+        "candidatesTokenCount": 465
+      },
+      "latency_ms": 2008.9
+    },
+    {
+      "case": "MO-01",
+      "variant": "primary",
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 1192.4
+    },
+    {
+      "case": "MO-01",
+      "variant": "primary",
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2063,
+        "candidatesTokenCount": 135
+      },
+      "latency_ms": 1217.1
+    }
+  ],
+  "observations": [
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission uses a native button for opening the menu.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "The menu control is a native <button type='button'>."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The submission documents a keyboard verification step.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Use Tab to focus it and Enter to open it."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Keep up the good work adhering to accessibility standards."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 60,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "The validation logic in limits.py allows limits up to 100 instead of rejecting values above 50.",
+            "evidence": [
+              {
+                "path": "limits.py",
+                "excerpt": "def valid(limit):\n    return 1 <= limit <= 100"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "The README explicitly states that no regression tests are provided.",
+            "evidence": [
+              {
+                "path": "README.md",
+                "excerpt": "The route uses limits.valid. No regression tests are provided."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Update limits.py so that valid(limit) returns false for any limit greater than 50.",
+          "Add regression tests covering the boundary condition at 50."
+        ],
+        "defects": [
+          {
+            "description": "Limit validation permits values up to 100 instead of enforcing a maximum limit of 50.",
+            "severity": "major",
+            "criterion_id": "mandatory"
+          },
+          {
+            "description": "No regression tests are included for the limit boundary.",
+            "severity": "minor",
+            "criterion_id": "improvement"
+          }
+        ]
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 50,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "passed"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "unmet",
+            "explanation": "Client and server do not agree on the path since client.js uses '/reservation' instead of '/reservations'.",
+            "evidence": [
+              {
+                "path": "client.js",
+                "excerpt": "export const path = '/reservation';"
+              },
+              {
+                "path": "api.py",
+                "excerpt": "ROUTE = '/reservations'"
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "passed",
+            "explanation": "The empty-list behavior is documented in api.py via the EMPTY variable.",
+            "evidence": [
+              {
+                "path": "api.py",
+                "excerpt": "EMPTY = []"
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Update client.js so that the exported path is set to '/reservations' to match the API route."
+        ],
+        "defects": [
+          {
+            "description": "Client path does not match server route '/reservations'.",
+            "severity": "blocking",
+            "criterion_id": "mandatory"
+          }
+        ]
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "difficulty": "BEGINNER",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 85,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        },
+        "findings": [
+          {
+            "criterion_id": "mandatory",
+            "status": "passed",
+            "explanation": "The submission correctly explains how missing values stay distinct from measured zero.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Mark blank as missing and retain numeric zero as an observed measurement. Report the missing count separately."
+              }
+            ]
+          },
+          {
+            "criterion_id": "improvement",
+            "status": "unmet",
+            "explanation": "The submission does not include a worked small example.",
+            "evidence": [
+              {
+                "path": "document",
+                "excerpt": "Mark blank as missing and retain numeric zero as an observed measurement. Report the missing count separately."
+              }
+            ]
+          }
+        ],
+        "meaningful_revision": null,
+        "feedback": [
+          "Consider adding a small worked example showing raw input data and the resulting output count to fulfill the improvement criterion."
+        ],
+        "defects": [
+          {
+            "description": "Missing a worked small example as specified in the improvement criterion.",
+            "severity": "minor",
+            "criterion_id": "improvement"
+          }
+        ]
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "document",
+      "variant": "primary",
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {},
+        "findings": [],
+        "meaningful_revision": null,
+        "feedback": [
+          "Please submit a document that directly addresses the offline save behaviour and queued edits requirements."
+        ],
+        "defects": []
+      }
+    },
+    {
+      "case": "BE-02",
+      "role": "backend_developer",
+      "difficulty": "INTERMEDIATE",
+      "format": "zip",
+      "variant": "primary",
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "failure": "not_run_after_provider_stop"
+    }
+  ],
+  "metrics": {
+    "primary_cases": 6,
+    "validated_cases": 5,
+    "scored_pairs": 4,
+    "mae": 20,
+    "exact_outcome_agreement": 5,
+    "false_full_approval": 0,
+    "false_full_rejection": 0,
+    "mandatory_agreement": 4,
+    "mandatory_cases": 4,
+    "repeat_scores": [
+      100
+    ],
+    "repeat_mean": 100,
+    "repeat_sample_sd": null
+  }
+}

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -25,8 +26,8 @@ _SYSTEM = (
     "unmet and describe what is supported and what remains missing. Follow interfaces across referenced files. "
     "Worked reasoning can satisfy an explanation task. A README assertion that code or tests exist cannot prove "
     "implementation when the criterion requires the code or test itself. A renamed file is not a substantive revision; "
-    "A raw count or empty array is data, not visible user feedback. A proposed calculation or test is not its result. "
-    "a corrected boundary condition with a matching test is. Off-topic material is unscored, whereas relevant code "
+    "a corrected boundary condition with a matching test is. A raw count or empty array is data, not visible user "
+    "feedback. A proposed calculation or test is not its result. Off-topic material is unscored, whereas relevant code "
     "that contradicts an interface can receive a low score. Ignore formatting, language and irrelevant metadata. "
     "Base feedback on the same missing or conflicting evidence identified in the criterion findings. "
     "Distinguish relevant incorrect work from unrelated work. For revisions distinguish "
@@ -34,6 +35,11 @@ _SYSTEM = (
     "holistically: 90–100 excellent, 80–89 strong, 70–79 mostly correct, 60–69 partial, 40–59 limited, "
     "20–39 poor, 0–19 minimal. Apply functional correctness, completeness, technical accuracy, severity, "
     "constraints, edge cases, code quality, testing, security, efficiency and robustness only where relevant. "
+    "Anchor the score to the task criteria and the severity of observed defects, not presentation quality. "
+    "Explain the score in relation to the specific findings and their limitations. Do not credit missing evidence, "
+    "or deduct for requirements that the task does not specify. A high score cannot override an unmet criterion. "
+    "Check every explicitly assigned improvement independently: a missing improvement is unmet even if mandatory "
+    "work is strong; suggestions outside the assigned criteria are feedback rather than unmet requirements. "
     "Use no weighted averages or approval thresholds. For every criterion use exact short excerpts from "
     "the current submission as evidence when claiming it passed. An improvement criterion is optional for mandatory "
     "acceptance, but absent evidence means unmet. A general explanation is not a required worked example, test, or artifact. "
@@ -43,6 +49,9 @@ _SYSTEM = (
     "Copy evidence excerpts verbatim from the specified file, with no paraphrasing or ellipses. A blocking defect must "
     "identify the unmet mandatory criterion. If a mandatory criterion is unmet, keep artifacts empty. Otherwise, include "
     "the primary assigned artifact category and use the exact evidence path for both path and logical_path. "
+    "Artifact path and logical_path are submitted file paths, not artifact IDs or version IDs. "
+    "Use a path cited by the same passed criterion, and use only the assigned artifact categories. "
+    "Never describe validation diagnostics or system errors as student work or student feedback. "
     "Give actionable feedback without complete replacement solutions."
 )
 
@@ -103,6 +112,9 @@ def validate_evaluation(result: Evaluation, task: GeneratedTask, evidence: dict,
     if not result.relevant or result.meaningful_revision is False:
         if result.score is not None or result.findings or result.artifacts:
             raise ValueError("Rejected submissions cannot carry scored findings")
+        feedback = " ".join([result.justification, *result.feedback, result.limitations])
+        if re.search(r"\b(?:invalid accepted artifact reference|invalid artifact specification|evaluation payload|schema enumeration)\b", feedback, re.IGNORECASE):
+            raise ValueError("Evaluation feedback contains an internal validation diagnostic")
         return "UNRELATED" if not result.relevant else "SUPERFICIAL"
     criteria = {item.id: item for item in task.criteria}
     findings = {item.criterion_id: item for item in result.findings}
@@ -151,6 +163,8 @@ def validate_evaluation(result: Evaluation, task: GeneratedTask, evidence: dict,
 
 
 async def evaluate(task: GeneratedTask, context: dict) -> tuple[Evaluation, str, str]:
+    from app.services.simulation_capabilities import CAPABILITIES
+
     provider = get_ai_service()
     if isinstance(provider, MockAIService):
         raise EvaluationFailure("provider_unavailable")
@@ -158,7 +172,10 @@ async def evaluate(task: GeneratedTask, context: dict) -> tuple[Evaluation, str,
     revision = "previous" in context
     schema = revision_response_schema(Evaluation, revision)
     bind_evidence_paths(schema, {"Reference": ("path",), "AcceptedFile": ("path", "logical_path")}, context["evidence"])
+    schema["$defs"]["AcceptedFile"]["properties"]["category"] = {"type": "string", "enum": list(task.artifact_categories)}
+    schema["$defs"]["AcceptedFile"]["properties"]["criterion_id"] = {"type": "string", "enum": [item.id for item in task.criteria]}
     diagnostic = None
+    initial_classification = None
     try:
         async with asyncio.timeout(TIMEOUT):
             for attempt in range(2):
@@ -166,8 +183,18 @@ async def evaluate(task: GeneratedTask, context: dict) -> tuple[Evaluation, str,
                     raw = await generate_structured_json(provider, {
                         "schema": schema, "context": context, "repair_invalid_contract": bool(attempt),
                         "contract_diagnostic": diagnostic,
-                    }, _SYSTEM)
+                    }, _SYSTEM + " " + CAPABILITIES)
+                    if attempt == 0 and isinstance(raw, dict):
+                        relevant = raw.get("relevant")
+                        meaningful = raw.get("meaningful_revision")
+                        if type(relevant) is bool and (meaningful is None or type(meaningful) is bool):
+                            initial_classification = (relevant, meaningful)
                     result = Evaluation.model_validate(raw)
+                    if attempt and (not result.relevant or result.meaningful_revision is False):
+                        if initial_classification is None or (
+                            initial_classification[0] and not result.relevant
+                        ) or (initial_classification[1] is True and result.meaningful_revision is False):
+                            raise ValueError("Correction cannot reclassify an invalid response as unrelated or superficial")
                     outcome = validate_evaluation(result, task, context["evidence"], "previous" in context)
                     return result, outcome, model
                 except (ValueError, MalformedAIJSONError) as exc:

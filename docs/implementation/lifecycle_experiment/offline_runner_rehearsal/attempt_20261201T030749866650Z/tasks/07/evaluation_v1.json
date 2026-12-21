@@ -1,0 +1,66 @@
+{
+  "id": "d35eb3d7-d728-4460-a8f2-9d723da257d3",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T23:41:52.344742+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 356,
+      "sha256": "b671683b8c989db1a60bdf30a455ea0b4db994fffab90be34134c4dcc88db2aa"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The reservation form rejects a missing room identifier and keeps the entered date",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The reservation form rejects a missing room identifier and keeps the entered date in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for handle forms and user input"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "ui_component",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

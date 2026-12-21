@@ -1,0 +1,104 @@
+{
+  "captured_utc": "2026-12-01T02:25:08.607748+00:00",
+  "commit": "fc77172dc6057c05ae57ef5e8848cc77ac126737",
+  "branch": "final-vtu",
+  "working_tree_dirty": true,
+  "model": "gemini-3.5-flash-lite",
+  "credential_present": true,
+  "credential_environment_override_present": false,
+  "database_environment_override_present": false,
+  "configured_database_backend": "postgresql",
+  "database_connected": false,
+  "experimental_database_isolation": "not_established",
+  "network_requests": 0,
+  "roles": {
+    "frontend_developer": {
+      "sprints": 4,
+      "slots": 20,
+      "slots_per_sprint": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "backend_developer": {
+      "sprints": 4,
+      "slots": 20,
+      "slots_per_sprint": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "full_stack_developer": {
+      "sprints": 4,
+      "slots": 20,
+      "slots_per_sprint": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "data_analyst": {
+      "sprints": 4,
+      "slots": 20,
+      "slots_per_sprint": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "mobile_app_developer": {
+      "sprints": 4,
+      "slots": 20,
+      "slots_per_sprint": [
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  },
+  "declared_versions": {
+    "skill_catalogue": "1.0.0",
+    "baseline_generation": "baseline-mcq-1",
+    "baseline_verification": "baseline-independent-1",
+    "blueprint": "1.0.0",
+    "blueprint_verification": "1.0.0",
+    "task": "1.0.0",
+    "evaluation_schema": "1.0.0",
+    "evaluation_rubric": "1.0.0"
+  },
+  "service_file_sha256": {
+    "baseline_generation.py": "204e0f47ba5a7710236564d60afb11302950a2a5df0d301b3a25b15f6f0d3108",
+    "internship_blueprint.py": "0a018b0cf0da7d39f9985e288ffb995ff0c2344952528541c75e8b198240f36e",
+    "internship_task_generation.py": "819e14f07c691cd5f1b34a1c1c7cd289e2a04cf1fd4debb2db9a216510340278",
+    "internship_evaluator.py": "bec92606e5a0c96bcfa85fcf4c54264f3deab0fbddf901e181b09e8357275b60",
+    "internship_workplace_events.py": "c15404d1ab9b28416841be8dc639727ba5e9db44a7a5a3f9a360ac701e42c663",
+    "internship_workplace_chat.py": "1f2351c357986a31fd39c36723e6a0e1e013cebbe87fb84d68c1ed839a31d404",
+    "internship_defence_ai.py": "c0cc9dd27481b8faff7471bdef9aa0869acae62ebee9b3d5043a858d9fe8eb9f",
+    "internship_final_ai.py": "6572a61d32698f8db6808978110cda82af052f8594e6171a1ce188e7f299934a"
+  },
+  "prompt_sha256": {
+    "baseline_generation._GENERATOR": "cb86461b0348186af1df9ece27d0f4a30064866f424d1289847df69e6530adb6",
+    "baseline_generation._VERIFIER": "b6d9138fcb7cb27fc8a626946190bb95af869de0e4c2d5b649e290057f63006a",
+    "internship_blueprint._GENERATOR": "0b1e56e05980574898a8172dfbbaa1fa28bce242c72eee619c4d6a9ff3df950e",
+    "internship_blueprint._VERIFIER": "627eac9407906ca8c2c16abea8d71e23199dc694b4903d6fb9c0ad158f60d4e5",
+    "internship_task_generation._GENERATOR": "c5fa4aeee7e3f9345810855955bc53ac05cb1ba267a7d641ec60b61100f9709a",
+    "internship_task_generation._VERIFIER": "f49a6e9124f9011e896f5dbb0a0141784e450ac2bf2c9738c39fee61eb98a4a1",
+    "internship_evaluator._SYSTEM": "60678be48bf83634d553fef62a6b2019f25e37e7023b295cecb79b0f3df9b028",
+    "internship_workplace_events._PROPOSE": "a7387871f38fff7f2d1ebe7a97e7d041e5215602420741710cdbc1d767dba0bc",
+    "internship_workplace_chat._PROMPT": "d6525f2af01f764381d2b42be71d47d6feb84a3585b9c79b0dd8b64bffd3f188",
+    "internship_defence_ai.QUESTION_PROMPT": "8552980a0e60f09737df5c1c8943fbba03422753593d0efd4acbfac4be2952ed",
+    "internship_defence_ai.ASSESSMENT_PROMPT": "e4ebb021202f4f2e75fee508e423d996eeac43226255b179a6d2352200ace192",
+    "internship_final_ai.PROMPT": "03a3177905ca3a78a1392dba8960d7246f88a5aa1e0312e6ddd827022aea2735"
+  },
+  "limitations": [
+    "No experimental database is established by this preflight.",
+    "The complete live lifecycle runner and independent human reference process are not yet established."
+  ]
+}

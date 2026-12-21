@@ -2,10 +2,9 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import json
 import os
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from alembic import command
 from alembic.config import Config
@@ -23,9 +22,8 @@ from app.core.security import create_access_token
 from app.main import app
 from app.models import (
     ApplicableSkillSnapshot, AssessmentAttempt, ConfirmedTechnologyStack, StudentProfile, TechnicalProfileRevision,
-    TechnologyStackValidation, User,
+    TechnologyStackCandidate, TechnologyStackValidation, User,
 )
-from app.services import technical_onboarding, technology_stack_validation
 from app.services.technology_catalogue import TEMPLATES
 
 
@@ -82,6 +80,8 @@ def postgres():
                     "phase6_final_001",
                     "phase7_timing_001",
                     "phase8_telemetry_001",
+                    "stack_first_onboarding_001",
+                    "weighted_baseline_001", "baseline_results_progress_001",
                 }
         settings.DATABASE_URL = target
         command.upgrade(cfg, "head")
@@ -133,148 +133,101 @@ def account(client):
     return headers, logged_in["student_id"]
 
 
-def version(client, headers, draft):
-    return checked(client.get(draft, headers=headers))["revision"]["updated_at"]
+CONFIG = PROFILE + "/configuration"
 
 
-def update(client, headers, draft, suffix, data, status=200, method="PUT"):
-    return checked(client.request(method, draft + suffix, headers=headers, json={
-        "expected_version": version(client, headers, draft), **data,
-    }), status)
+def setup_goal(client, headers, monkeypatch):
+    from test_stack_first_onboarding import GOAL, ReviewProvider
+    from app.services import stack_first_review
+
+    monkeypatch.setattr(stack_first_review, "get_ai_service", ReviewProvider)
+    checked(client.post(GOAL, headers=headers))
 
 
-def create_draft(client, headers, domain="web_development", role="backend_developer"):
-    result = checked(client.post(PROFILE + "/drafts", headers=headers, json={"domain_id": domain, "role_id": role}))
-    return PROFILE + "/drafts/" + result["id"], result
+def select_domain(client, headers, domain="web_development", previous=None):
+    return checked(client.put(CONFIG + "/domain", headers=headers, json={
+        "domain_id": domain, "expected_version": previous,
+    }))
 
 
-def prepare(client, headers, role="backend_developer", *, custom=None):
+def select_popular(client, headers, role="backend_developer"):
     domain = "data_analytics" if role == "data_analyst" else "mobile_app_development" if role == "mobile_app_developer" else "web_development"
+    current = checked(client.get(CONFIG, headers=headers))["draft"]
+    draft = select_domain(client, headers, domain, current["expected_version"] if current else None)
     template = next(item for item in TEMPLATES if item.role_id == role)
-    draft, revision = create_draft(client, headers, domain, role)
-    preferences = {item: 1 for item in (custom or template.required_technology_ids)}
-    update(client, headers, draft, "/technology-preferences", {"preferences": preferences})
-    expected = checked(client.get(f"/api/technical-catalogue/roles/{role}/skills", headers=headers))
-    update(client, headers, draft, "/skill-ratings", {"ratings": {item["id"]: 1 for item in expected["skills"]}})
-    recommendations = checked(client.get(draft + "/stack-recommendations", headers=headers))
-    if not custom:
-        assert recommendations["recommendations"][0]["willing_to_learn"]
-        assert recommendations["recommendations"][0]["missing_preferences"] == []
-    candidate_payload = {"technologies": [{"technology": item} for item in custom]} if custom else {"template_id": template.id}
-    candidate = update(client, headers, draft, "/stack-candidates", candidate_payload, method="POST")
-    return draft, revision, candidate
+    return checked(client.post(CONFIG + "/stack", headers=headers, json={
+        "template_id": template.id, "expected_version": draft["expected_version"],
+    }))
 
 
-def validate(client, headers, draft, candidate, status=200):
-    return update(client, headers, draft, f"/stack-candidates/{candidate['id']}/validate", {}, status, "POST")
+def bound_token(candidate):
+    return {key: candidate[key] for key in ("candidate_id", "validation_id", "expected_version")}
 
 
-def complete_ratings(client, headers, draft, candidate):
-    preview = checked(client.get(draft + "/applicable-skills", headers=headers))
-    if preview["missing_ratings"]:
-        update(client, headers, draft, "/skill-ratings", {
-            "candidate_id": candidate["id"], "ratings": {item: 1 for item in preview["missing_ratings"]},
-        })
-    return checked(client.get(draft + "/applicable-skills", headers=headers))
-
-
-def confirmation(preview):
-    return {key: preview[key] for key in ("candidate_id", "validation_id", "fingerprint", "preview_version")}
+def confirm_and_rate(client, headers, candidate):
+    checked(client.post(CONFIG + "/stack/confirm", headers=headers, json=bound_token(candidate)))
+    return checked(client.put(CONFIG + "/ratings", headers=headers, json=bound_token(candidate) | {
+        "ratings": [{"skill_id": skill["id"], "rating": 1} for skill in candidate["skills"]],
+    }))
 
 
 @pytest.mark.parametrize("role", (
     "frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer",
 ))
+
 def test_all_five_authenticated_role_workflows(api, postgres, role, monkeypatch):
+    from app.services import stack_first_review
     client, _ = api
     headers, student_id = account(client)
-    monkeypatch.setattr(technology_stack_validation, "get_ai_service", lambda: pytest.fail("Template should not call Gemini"))
-    draft, revision, candidate = prepare(client, headers, role)
-    decision = validate(client, headers, draft, candidate)
-    assert decision["outcome"] == "ACCEPTED" and decision["contextual_state"] == "NOT_REQUIRED"
-    alias = update(client, headers, draft, "/additional-inputs", {"label": "Postgres", "self_rating": 1}, 201, "POST")
-    result = update(client, headers, draft, f"/additional-inputs/{alias['id']}/validate", {}, method="POST")
-    assert result["technology_id"] == "postgresql"
-    assert result["status"] == "advisory"
-    preview = complete_ratings(client, headers, draft, candidate)
-    assert preview["ready"] and preview["notices"]
-    received = checked(client.post(draft + "/finalize", headers=headers, json=confirmation(preview)))
-    assert received["baseline_assessment_required"] and received["skills"] == preview["skills"]
-    assert checked(client.post(draft + "/finalize", headers=headers, json=confirmation(preview))) == received
-    assert checked(client.get(PROFILE, headers=headers))["finalized"] == received
-    assert checked(client.get(STATUS, headers=headers))["requirements"] == ["BASELINE_ASSESSMENT_REQUIRED"]
+    setup_goal(client, headers, monkeypatch)
+    monkeypatch.setattr(stack_first_review, "get_ai_service", lambda: pytest.fail("Template must not call Gemini"))
+    candidate = select_popular(client, headers, role)
+    assert candidate["status"] == "accepted" and candidate["role_id"] == role and not candidate["confirmed"]
+    checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(candidate)), 409)
+    rated = confirm_and_rate(client, headers, candidate)
+    assert checked(client.get(CONFIG, headers=headers))["next_action"] == "finalize_profile"
+    result = checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(rated)))
+    assert result["baseline_assessment_required"]
+    assert {skill["id"] for skill in result["skills"]} == set(rated["ratings"])
+    assert checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(rated))) == result
+    assert checked(client.get(PROFILE, headers=headers))["finalized"] == result
+    assert checked(client.get(CONFIG, headers=headers))["next_action"] == "prepare_baseline"
     with Session(postgres) as db:
         assert db.scalar(select(func.count(AssessmentAttempt.id)).where(AssessmentAttempt.student_id == student_id)) == 0
-        snapshot = db.get(ApplicableSkillSnapshot, received["snapshot_id"])
-        assert len(snapshot.skills) == len(preview["skills"])
-    checked(client.put(draft + "/skill-ratings", headers=headers, json={"expected_version": revision["updated_at"], "ratings": {}}), 409)
+        assert len(db.get(ApplicableSkillSnapshot, result["snapshot_id"]).skills) == len(candidate["skills"])
+    checked(client.put(CONFIG + "/ratings", headers=headers, json=bound_token(rated) | {
+        "ratings": [{"skill_id": candidate["skills"][0]["id"], "rating": 1}],
+    }), 409)
 
-
-class ReviewProvider:
-    model = "test-gemini-double"
-
-    def __init__(self, result=None, callback=None):
-        self.result = result
-        self.callback = callback
-
-    async def generate_json(self, prompt, instructions):
-        payload = json.loads(prompt)["untrusted_data"]
-        assert "untrusted data" in instructions
-        if self.callback:
-            self.callback(payload)
-        if isinstance(self.result, Exception):
-            raise self.result
-        if self.result is not None:
-            return self.result
-        return {
-            "status": "ACCEPTED", "explanation": "A local academic workflow is supported.",
-            "technology_findings": [
-                {"technology_id": item["technology_id"], "explanation": "Supports the assigned purpose."}
-                for item in payload["candidate"]["technologies"]
-            ],
-            "compatibility_findings": [], "missing_requirements": [], "suggested_correction": [],
-            "feasibility_concerns": [], "unresolved_technology_identities": [],
-            "additional_skill_suggestions": [
-                {"name": label, "kind": "DISTINCT_ADDITIONAL_SKILL", "explanation": "Adds independently assessable domain reasoning.",
-                 "suggested_importance": "OPTIONAL"} for label in payload["additional_skill_inputs"]
-            ],
-        }
 
 
 def test_custom_stack_and_advisory_requires_explicit_scope_approval(api, monkeypatch):
+    from test_stack_first_onboarding import ReviewProvider, custom_stack
+    from app.services import stack_first_review
     client, sessions = api
     headers, _ = account(client)
-    calls = []
+    setup_goal(client, headers, monkeypatch)
 
-    def check_provider(payload):
-        assert not any(db.in_transaction() for db in sessions)
-        calls.append(payload)
+    class Provider(ReviewProvider):
+        async def generate_json(self, prompt, instructions):
+            assert not any(db.in_transaction() for db in sessions)
+            return await super().generate_json(prompt, instructions)
 
-    monkeypatch.setattr(technology_stack_validation, "get_ai_service", lambda: ReviewProvider(callback=check_provider))
-    draft, _, candidate = prepare(client, headers, custom=["Python", "Django", "Postgres"])
-    assert validate(client, headers, draft, candidate)["outcome"] == "ACCEPTED"
-    assert validate(client, headers, draft, candidate)["outcome"] == "ACCEPTED"
-    assert len(calls) == 1
-    duplicate = update(client, headers, draft, "/additional-inputs", {"label": "Business Logic", "self_rating": 1}, 201, "POST")
-    existing = update(client, headers, draft, f"/additional-inputs/{duplicate['id']}/validate", {}, method="POST")
-    assert existing["skill_id"] == "backend_business_logic" and len(calls) == 1
-    extra = update(client, headers, draft, "/additional-inputs", {"label": "Query profiling", "self_rating": 1}, 201, "POST")
-    path = f"/additional-inputs/{extra['id']}"
-    advisory = update(client, headers, draft, path + "/validate", {}, method="POST")
-    assert advisory["status"] == "advisory" and advisory["importance"] is None
-    assert extra["id"] in checked(client.get(draft + "/applicable-skills", headers=headers))["unresolved_inputs"]
-    approved = update(client, headers, draft, path + "/scope", {"excluded": False})
-    assert approved["status"] == "approved" and approved["importance"] == "OPTIONAL"
-    preview = complete_ratings(client, headers, draft, candidate)
-    assert preview["ready"] and any(skill["source"] == "ADDITIONAL" for skill in preview["skills"])
-    update(client, headers, draft, path + "/scope", {"excluded": True})
-    checked(client.post(draft + "/finalize", headers=headers, json=confirmation(preview)), 409)
-    preview = checked(client.get(draft + "/applicable-skills", headers=headers))
-    assert preview["ready"] and all(skill["source"] != "ADDITIONAL" for skill in preview["skills"])
-    checked(client.post(draft + "/finalize", headers=headers, json=confirmation(preview)))
+    provider = Provider()
+    monkeypatch.setattr(stack_first_review, "get_ai_service", lambda: provider)
+    draft = select_domain(client, headers)
+    candidate = checked(custom_stack(client, headers, draft))
+    assert candidate["status"] == "accepted" and not candidate["confirmed"]
+    assert len(provider.calls) == 2 and "proposed_scope" in provider.calls[-1]
+    assert checked(custom_stack(client, headers, candidate)) == candidate
+    assert len(provider.calls) == 2
+    checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(candidate)), 409)
+    rated = confirm_and_rate(client, headers, candidate)
+    finalized = checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(rated)))
+    assert {item["id"] for item in finalized["skills"]} == {item["id"] for item in candidate["skills"]}
 
 
-def test_legacy_bypasses_cross_owner_and_stale_confirmation(api, postgres):
+def test_legacy_bypasses_cross_owner_and_stale_confirmation(api, postgres, monkeypatch):
     client, _ = api
     owner, student_id = account(client)
     intruder, _ = account(client)
@@ -282,7 +235,8 @@ def test_legacy_bypasses_cross_owner_and_stale_confirmation(api, postgres):
         db.add(AssessmentAttempt(student_id=student_id, started_at=datetime.now(timezone.utc), status="in_progress"))
         profile = db.scalar(select(StudentProfile).where(StudentProfile.student_id == student_id))
         profile.last_assessed_at = datetime.now(timezone.utc)
-    draft, revision, candidate = prepare(client, owner)
+    setup_goal(client, owner, monkeypatch)
+    candidate = select_popular(client, owner)
     assert checked(client.get(ROOT, headers=owner))["assessed"] is False
     checked(client.get(ROOT + "/technical-profile", headers=owner))
     checked(client.get("/api/assessments/history", headers=owner))
@@ -297,79 +251,63 @@ def test_legacy_bypasses_cross_owner_and_stale_confirmation(api, postgres):
     checked(client.get(ROOT + "/recommendation", headers=owner), 409)
     checked(client.put(ROOT, headers=owner, json={"role": "Backend Developer"}), 409)
     checked(client.put(ROOT, headers=owner, json={"assessment_completed": True}), 422)
-    checked(client.get(draft, headers=intruder), 404)
-    checked(client.post(draft + f"/stack-candidates/{candidate['id']}/validate", headers=intruder,
-                        json={"expected_version": revision["updated_at"]}), 404)
-    assert validate(client, owner, draft, candidate)["outcome"] == "ACCEPTED"
-    current = complete_ratings(client, owner, draft, candidate)
-    update(client, owner, draft, "/skill-ratings", {"ratings": {"backend_api_development": 0}})
-    blocked = checked(client.get(draft + "/applicable-skills", headers=owner))
-    assert not blocked["ready"]
-    assert "MANDATORY_PREFERENCE_CONFLICT" in {issue["code"] for issue in blocked["issues"]}
-    checked(client.post(draft + "/finalize", headers=owner, json=confirmation(blocked)), 409)
-    checked(client.post(draft + "/finalize", headers=owner, json=confirmation(current) | {"approved": True}), 422)
-    update(client, owner, draft, "/technology-preferences", {"preferences": {"Postgres": 5}})
-    checked(client.post(draft + "/finalize", headers=owner, json=confirmation(current)), 409)
+    assert checked(client.get(CONFIG, headers=intruder))["draft"] is None
+    checked(client.post(CONFIG + "/stack/confirm", headers=intruder, json=bound_token(candidate)), 409)
+    checked(client.post(CONFIG + "/finalize", headers=owner, json=bound_token(candidate) | {"approved": True}), 422)
+    rated = confirm_and_rate(client, owner, candidate)
+    replacement = select_domain(client, owner, "data_analytics", rated["expected_version"])
+    assert not replacement.get("candidate_id")
+    checked(client.post(CONFIG + "/finalize", headers=owner, json=bound_token(rated)), 409)
     with Session(postgres) as db:
         assert db.scalar(select(AssessmentAttempt.status).where(AssessmentAttempt.student_id == student_id)) == "in_progress"
 
 
-@pytest.mark.parametrize("provider_output,code", [(TimeoutError(), "TIMEOUT"), ({}, "INVALID_RESPONSE")])
+@pytest.mark.parametrize("provider_output,code", [(TimeoutError(), "PROVIDER_TIMEOUT"), ({}, "INVALID_AI_RESPONSE")])
+
 def test_provider_failures_are_persisted_without_approval(api, postgres, monkeypatch, provider_output, code):
-    client, _ = api
-    headers, _ = account(client)
-    calls = []
-    monkeypatch.setattr(technology_stack_validation, "get_ai_service", lambda: ReviewProvider(provider_output, calls.append))
-    draft, _, candidate = prepare(client, headers, custom=["Python", "Django", "Postgres"])
-    failure = validate(client, headers, draft, candidate, 503)
-    assert failure["detail"]["code"] == code
-    assert len(calls) == 1
-    with Session(postgres) as db:
-        row = db.scalar(select(TechnologyStackValidation).where(TechnologyStackValidation.candidate_id == candidate["id"]))
-        assert row.overall_outcome is None and row.provider_failure["code"] == code
-    invalid = update(client, headers, draft, "/stack-candidates", {
-        "technologies": [{"technology": key} for key in ("Python", "Spring Boot", "Postgres")],
-    }, method="POST")
-    assert validate(client, headers, draft, invalid)["outcome"] == "MODIFICATION_REQUIRED"
-    assert len(calls) == 1
-
-
-def test_draft_and_finalization_concurrency_and_role_replacement(api, postgres):
+    from test_stack_first_onboarding import ReviewProvider, custom_stack
+    from app.services import stack_first_review
     client, _ = api
     headers, student_id = account(client)
+    setup_goal(client, headers, monkeypatch)
+    provider = ReviewProvider("unavailable" if isinstance(provider_output, TimeoutError) else "invalid")
+    monkeypatch.setattr(stack_first_review, "get_ai_service", lambda: provider)
+    draft = select_domain(client, headers)
+    failure = checked(custom_stack(client, headers, draft), 503)
+    assert failure["detail"]["code"] == code and failure["detail"]["retryable"]
+    assert len(provider.calls) == (1 if code == "PROVIDER_TIMEOUT" else 2)
+    resumed = checked(client.get(CONFIG, headers=headers))
+    assert resumed["next_action"] == "select_stack" and not resumed["draft"].get("candidate_id")
+    with Session(postgres) as db:
+        assert db.scalar(select(func.count(TechnologyStackValidation.id)).join(TechnologyStackCandidate).join(
+            TechnicalProfileRevision).where(TechnicalProfileRevision.student_id == student_id)) == 0
+    assert checked(custom_stack(client, headers, draft, "Flutter, Dart"))["status"] == "rejected"
+    assert len(provider.calls) == (1 if code == "PROVIDER_TIMEOUT" else 2)
+
+
+
+def test_draft_and_finalization_concurrency_and_role_replacement(api, postgres, monkeypatch):
+    client, _ = api
+    headers, student_id = account(client)
+    setup_goal(client, headers, monkeypatch)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        drafts = list(pool.map(lambda _: create_draft(client, headers), range(2)))
-    assert drafts[0][1]["id"] == drafts[1][1]["id"]
-    first_path, first = drafts[0]
-    switched = checked(client.post(PROFILE + "/drafts", headers=headers, json={
-        "domain_id": "data_analytics", "role_id": "data_analyst", "expected_version": first["updated_at"],
-    }))
-    assert switched["id"] == first["id"]
-    update(client, headers, first_path, "/technology-preferences", {"preferences": {"R": 0, "SQL": None}})
-    _, replacement = prepare_with_replacement(client, headers, first_path)
-    assert replacement["revision_number"] == 2
-    assert checked(client.get(first_path, headers=headers))["revision"]["status"] == "abandoned"
-    draft, _, candidate = prepare(client, headers)
-    assert validate(client, headers, draft, candidate)["outcome"] == "ACCEPTED"
-    preview = complete_ratings(client, headers, draft, candidate)
+        drafts = list(pool.map(lambda _: select_domain(client, headers), range(2)))
+    assert drafts[0]["revision_id"] == drafts[1]["revision_id"]
+    original = select_popular(client, headers, "frontend_developer")
+    candidate = select_popular(client, headers, "backend_developer")
+    assert candidate["revision_id"] != original["revision_id"]
+    checked(client.post(CONFIG + "/stack/confirm", headers=headers, json=bound_token(original)), 409)
+    rated = confirm_and_rate(client, headers, candidate)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda _: checked(client.post(draft + "/finalize", headers=headers,
-                                                             json=confirmation(preview))), range(2)))
+        results = list(pool.map(lambda _: checked(client.post(CONFIG + "/finalize", headers=headers,
+                                                             json=bound_token(rated))), range(2)))
     assert results[0] == results[1]
     with Session(postgres) as db:
         revisions = db.scalars(select(TechnicalProfileRevision).where(TechnicalProfileRevision.student_id == student_id)).all()
         assert {item.status for item in revisions} == {"abandoned", "finalized"}
         assert db.scalar(select(func.count(ConfirmedTechnologyStack.id)).where(
-            ConfirmedTechnologyStack.profile_revision_id == replacement["id"],
+            ConfirmedTechnologyStack.profile_revision_id == UUID(candidate["revision_id"]),
         )) == 1
-
-
-def prepare_with_replacement(client, headers, previous):
-    replacement = checked(client.post(PROFILE + "/drafts", headers=headers, json={
-        "domain_id": "web_development", "role_id": "backend_developer",
-        "expected_version": version(client, headers, previous),
-    }))
-    return PROFILE + "/drafts/" + replacement["id"], replacement
 
 
 def test_authoritative_account_and_student_role(api, postgres):
@@ -383,104 +321,112 @@ def test_authoritative_account_and_student_role(api, postgres):
     assert client.get(STATUS, headers=bearer(create_access_token(student_id=student_id, role="admin"))).status_code == 403
 
 
+
 def test_revision_replacement_and_atomic_rollback_after_snapshot_write(api, postgres, monkeypatch):
+    from app.services import stack_first_onboarding
     client, _ = api
     headers, student_id = account(client)
-    draft, _, candidate = prepare(client, headers)
-    assert validate(client, headers, draft, candidate)["outcome"] == "ACCEPTED"
-    original = checked(client.post(draft + "/finalize", headers=headers,
-                                  json=confirmation(complete_ratings(client, headers, draft, candidate))))
-    draft, second, second_candidate = prepare(client, headers, role="frontend_developer")
-    assert validate(client, headers, draft, second_candidate)["outcome"] == "ACCEPTED"
-    payload = confirmation(complete_ratings(client, headers, draft, second_candidate))
+    setup_goal(client, headers, monkeypatch)
+    first = confirm_and_rate(client, headers, select_popular(client, headers))
+    original = checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(first)))
+    second = confirm_and_rate(client, headers, select_popular(client, headers, "frontend_developer"))
     with monkeypatch.context() as patch:
         def fail_after_writes(*_args):
             raise HTTPException(503, "Fixture rollback")
-        patch.setattr(technical_onboarding, "finalized_view", fail_after_writes)
-        checked(client.post(draft + "/finalize", headers=headers, json=payload), 503)
+        patch.setattr(stack_first_onboarding.profiles, "finalized_view", fail_after_writes)
+        checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(second)), 503)
     with Session(postgres) as db:
-        assert db.get(TechnicalProfileRevision, second["id"]).status == "draft"
-        assert db.scalar(select(ConfirmedTechnologyStack).where(
-            ConfirmedTechnologyStack.profile_revision_id == second["id"],
-        )) is None
+        assert db.get(TechnicalProfileRevision, second["revision_id"]).status == "draft"
         assert db.scalar(select(func.count(ApplicableSkillSnapshot.id)).join(
             TechnicalProfileRevision, ApplicableSkillSnapshot.profile_revision_id == TechnicalProfileRevision.id,
         ).where(TechnicalProfileRevision.student_id == student_id)) == 1
-    replacement = checked(client.post(draft + "/finalize", headers=headers, json=payload))
+    assert checked(client.get(CONFIG, headers=headers))["draft"]["confirmed"]
+    replacement = checked(client.post(CONFIG + "/finalize", headers=headers, json=bound_token(second)))
     history = checked(client.get(PROFILE + "/history", headers=headers))
     assert history[0] == replacement
     assert history[1]["revision"]["status"] == "superseded" and history[1]["skills"] == original["skills"]
 
 
+
 def test_changed_preference_during_contextual_validation_is_stale(api, monkeypatch):
+    from test_stack_first_onboarding import ReviewProvider, custom_stack
+    from app.services import stack_first_review
     client, sessions = api
     headers, _ = account(client)
-    draft, _, candidate = prepare(client, headers, custom=["Python", "Django", "Postgres"])
+    setup_goal(client, headers, monkeypatch)
+    draft = select_domain(client, headers)
 
-    def mutate(_payload):
-        assert not any(db.in_transaction() for db in sessions)
-        update(client, headers, draft, "/technology-preferences", {"preferences": {"Postgres": 5}})
+    class Provider(ReviewProvider):
+        async def generate_json(self, prompt, instructions):
+            assert not any(db.in_transaction() for db in sessions)
+            if not self.calls:
+                select_domain(client, headers, "data_analytics", draft["expected_version"])
+            return await super().generate_json(prompt, instructions)
 
-    monkeypatch.setattr(technology_stack_validation, "get_ai_service", lambda: ReviewProvider(callback=mutate))
-    stale = validate(client, headers, draft, candidate)
-    assert stale["stale"] is True
-    preview = checked(client.get(draft + "/applicable-skills", headers=headers))
-    assert not preview["ready"] and "STALE_CANDIDATE" in {issue["code"] for issue in preview["issues"]}
-    assert validate(client, headers, draft, candidate, 409)["detail"]["code"] == "STALE_CANDIDATE"
+    monkeypatch.setattr(stack_first_review, "get_ai_service", Provider)
+    assert checked(custom_stack(client, headers, draft), 409)["detail"]["code"] == "STALE_DRAFT"
+    current = checked(client.get(CONFIG, headers=headers))
+    assert current["next_action"] == "select_stack" and current["draft"]["domain_id"] == "data_analytics"
+    assert not current["draft"].get("candidate_id")
 
 
-def test_strict_ratings_and_invalid_domain_and_ownership(api):
+
+def test_strict_ratings_and_invalid_domain_and_ownership(api, monkeypatch):
     client, _ = api
     owner, _ = account(client)
     visitor, _ = account(client)
-    for domain, role in (("software_development", "backend_developer"), ("web_development", "data_analyst"),
-                         ("web_development", "unknown")):
-        checked(client.post(PROFILE + "/drafts", headers=owner, json={"domain_id": domain, "role_id": role}), 422)
-    draft, _, candidate = prepare(client, owner)
-    outsider, _ = create_draft(client, visitor)
-    update(client, visitor, outsider, f"/stack-candidates/{candidate['id']}/validate", {}, 404, "POST")
-    item = update(client, owner, draft, "/additional-inputs", {"label": "PostgreSQL"}, 201, "POST")
-    update(client, visitor, outsider, f"/additional-inputs/{item['id']}/validate", {}, 404, "POST")
-    for value in (True, 1.5, -1, 6):
-        update(client, owner, draft, "/technology-preferences", {"preferences": {"Python": value}}, 422)
-    update(client, owner, draft, "/technology-preferences", {"preferences": {"Postgres": 1, "PostgreSQL": 2}}, 422)
-    saved = update(client, owner, draft, "/technology-preferences", {"preferences": {"Postgres": 0, "Python": None}})
-    ratings = {item["technology_id"]: item["self_rating"] for item in saved["preferences"]}
-    assert ratings["postgresql"] == 0 and ratings["python"] is None
+    setup_goal(client, owner, monkeypatch)
+    setup_goal(client, visitor, monkeypatch)
+    checked(client.put(CONFIG + "/domain", headers=owner, json={"domain_id": "unknown"}), 422)
+    draft = select_domain(client, owner)
+    checked(client.post(CONFIG + "/stack", headers=owner, json={
+        "template_id": "flutter_mobile", "expected_version": draft["expected_version"],
+    }), 422)
+    candidate = select_popular(client, owner)
+    select_popular(client, visitor)
+    checked(client.post(CONFIG + "/stack/confirm", headers=visitor, json=bound_token(candidate)), 409)
+    checked(client.post(CONFIG + "/stack/confirm", headers=owner, json=bound_token(candidate)))
+    for value in (True, 1.5, -1, 6, "3"):
+        checked(client.put(CONFIG + "/ratings", headers=owner, json=bound_token(candidate) | {
+            "ratings": [{"skill_id": candidate["skills"][0]["id"], "rating": value}],
+        }), 422)
+    assert not checked(client.get(CONFIG, headers=owner))["draft"]["ratings"]
+    assert len(confirm_and_rate(client, owner, candidate)["ratings"]) == len(candidate["skills"])
+
 
 
 def test_additional_scope_capacity_and_semantic_duplicate(api, monkeypatch):
+    from test_stack_first_onboarding import ReviewProvider, custom_stack
+    from app.services import stack_first_review
     client, _ = api
     headers, _ = account(client)
-    draft, _, stack = prepare(client, headers, role="data_analyst")
-    assert validate(client, headers, draft, stack)["outcome"] == "ACCEPTED"
+    setup_goal(client, headers, monkeypatch)
+    draft = select_domain(client, headers)
 
-    class AdditionalReviews(ReviewProvider):
+    class Provider(ReviewProvider):
+        count = 13
+        duplicate = False
+
         async def generate_json(self, prompt, instructions):
             result = await super().generate_json(prompt, instructions)
-            finding = result["additional_skill_suggestions"][0]
-            if finding["name"] == "Sampling bias diagnostics":
-                finding["suggested_importance"] = "INTERMEDIATE"
-            if finding["name"] == "Exploratory data investigation":
-                finding.update(kind="ROLE_SKILL", reference_id="data_analyst_exploratory_data_analysis", suggested_importance=None)
+            if "skills" in result:
+                sample = result["skills"][0]
+                result["skills"] = result["skills"] + [
+                    sample | {"name": f"REST evidence {index}"} for index in range(self.count - 3)
+                ]
+                if self.duplicate:
+                    result["skills"][1] = sample
             return result
 
-    monkeypatch.setattr(technology_stack_validation, "get_ai_service", AdditionalReviews)
-
-    def review(label):
-        item = update(client, headers, draft, "/additional-inputs", {"label": label, "self_rating": 1}, 201, "POST")
-        path = f"/additional-inputs/{item['id']}"
-        return path, update(client, headers, draft, path + "/validate", {}, method="POST")
-
-    duplicate_path, duplicate = review("Exploratory data investigation")
-    assert duplicate["classification"] == "ROLE_SKILL" and duplicate["importance"] is None
-    assert update(client, headers, draft, duplicate_path + "/scope", {"excluded": False})["status"] == "advisory"
-    path, _ = review("Sampling bias diagnostics")
-    assert update(client, headers, draft, path + "/scope", {"excluded": False})["status"] == "approved"
-    path, _ = review("Geo-spatial narrative review")
-    error = update(client, headers, draft, path + "/scope", {"excluded": False}, 409)
-    assert error["detail"]["issues"][0]["code"] == "capacity_conflict"
-    assert error["detail"]["issues"][0]["skill_ids"]
-    update(client, headers, draft, path + "/scope", {"excluded": True})
-    preview = complete_ratings(client, headers, draft, stack)
-    assert preview["ready"] and sum(skill["source"] == "ADDITIONAL" for skill in preview["skills"]) == 1
+    provider = Provider()
+    monkeypatch.setattr(stack_first_review, "get_ai_service", lambda: provider)
+    over = checked(custom_stack(client, headers, draft))
+    assert over["status"] == "requires_revision" and "twelve" in over["feedback"]
+    assert not checked(client.get(CONFIG, headers=headers))["draft"].get("candidate_id")
+    provider.count = 3
+    provider.duplicate = True
+    assert checked(custom_stack(client, headers, draft), 503)["detail"]["code"] == "INVALID_AI_RESPONSE"
+    provider.duplicate = False
+    candidate = checked(custom_stack(client, headers, draft))
+    assert candidate["status"] == "accepted"
+    assert len(confirm_and_rate(client, headers, candidate)["ratings"]) == len(candidate["skills"])

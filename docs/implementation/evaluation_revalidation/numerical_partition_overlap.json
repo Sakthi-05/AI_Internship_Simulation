@@ -1,0 +1,5 @@
+{
+  "exact_cross_partition_overlaps": [],
+  "limitation": "Exact-text screening does not rule out semantic similarity or shared task concepts; independent human review is required.",
+  "benchmark_sha256": "0aa18a84041a0fec6267884c8468e7d970e5b47296c4ac1a52e02c2deb9fdf78"
+}

@@ -1,0 +1,126 @@
+{
+  "slot_id": "eac9129c-009a-44b4-87cd-011ec86ab736",
+  "framework_slot_id": "frontend_s1_t3",
+  "sequence": 3,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "813e1ca2-1048-41f6-913d-f122a606a268",
+  "version": 1,
+  "assigned_at": "2026-12-01T06:48:52.625214Z",
+  "started_at": "2026-12-01T06:48:52.631214Z",
+  "task": {
+    "title": "Implement Reusable UI Components",
+    "workplace_context": "Working locally as a frontend developer within the simulated product engineering team, building core reusable interface components for the modern web application.",
+    "objective": "Implement reusable UI components with clear responsibilities and interfaces.",
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "description": "Create modular and reusable React UI components (such as Button, Card, and Modal) with well-defined prop interfaces."
+      },
+      {
+        "id": "REQ-2",
+        "description": "Ensure components handle various states (e.g., active, disabled, loading) cleanly via props and internal state where appropriate."
+      },
+      {
+        "id": "REQ-3",
+        "description": "Integrate previous layout components (PageLayout) seamlessly with the newly created reusable UI building blocks."
+      }
+    ],
+    "deliverable": "A ZIP archive containing the source code for the reusable UI components, unit tests, and updated module structure.",
+    "implementation_outcomes": [
+      "Reusable UI components are successfully implemented in React under src/components.",
+      "Clear component prop interfaces and documentation are established.",
+      "Components pass local rendering and functionality validation."
+    ],
+    "constraints": [
+      "Use local development only with Node.js and npm.",
+      "Adhere strictly to the locked stack: HTML, CSS, JavaScript, and React.",
+      "Keep all source files locally within the designated workspace directory."
+    ],
+    "prerequisites": [
+      "Node.js runtime and npm installed locally",
+      "Completion of prior sprint setup and page layout tasks"
+    ],
+    "dependency_version_ids": [
+      "462685ac-b3ac-494b-aa47-02501f07500d"
+    ],
+    "skill_ids": [
+      "frontend_component_architecture",
+      "frontend_ui_implementation",
+      "frontend_developer_stack_react"
+    ],
+    "competency_ids": [
+      "TC01"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "BEGINNER",
+    "expected_hours": [
+      2,
+      4
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "CRIT-1",
+        "classification": "mandatory",
+        "description": "Verify that reusable React UI components are created with well-defined props and clean separation of concerns.",
+        "expected_evidence": "Source files for Button, Card, and Modal components present under src/components/ with correct prop type definitions.",
+        "requirement_id": "REQ-1",
+        "skill_id": "frontend_component_architecture"
+      },
+      {
+        "id": "CRIT-2",
+        "classification": "mandatory",
+        "description": "Verify that components handle states such as loading and disabled correctly.",
+        "expected_evidence": "Interactive verification or tests showing component states updating correctly according to passed props.",
+        "requirement_id": "REQ-2",
+        "skill_id": "frontend_ui_implementation"
+      },
+      {
+        "id": "CRIT-3",
+        "classification": "improvement",
+        "description": "Include JSDoc or descriptive comments detailing component props and usage examples.",
+        "expected_evidence": "Inline documentation comments present in component files.",
+        "requirement_id": "REQ-1",
+        "skill_id": "frontend_component_architecture"
+      }
+    ],
+    "clarification_boundaries": "All work is performed locally using synthetic data and standard React component patterns without external service dependencies."
+  },
+  "dependencies": {
+    "frontend_s1_t2": [
+      {
+        "artifact_id": "1ea26004-c4ab-45fa-9149-0423bac80859",
+        "version_id": "462685ac-b3ac-494b-aa47-02501f07500d",
+        "version": 1,
+        "category": "ui_component",
+        "logical_path": "src/components/PageLayout.jsx",
+        "capabilities": [
+          "Uses proper semantic HTML tags for layout structure"
+        ],
+        "requirement_refs": [
+          "REQ-1"
+        ],
+        "accepted_at": "2026-12-01T12:18:51.604214+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The intern successfully completed the previous beginner task with high correctness and solid foundational practices. Continuing at the BEGINNER level with standard scope allows steady progression.",
+    "evaluation_id": "750e5175-148f-44b4-be80-5feb46cae794",
+    "personalization": [
+      "Maintain foundational component architecture focus with straightforward prop interfaces.",
+      "Incorporate standard React state management patterns for interactive UI elements."
+    ],
+    "previous_difficulty": "BEGINNER",
+    "proposed_difficulty": "BEGINNER"
+  }
+}

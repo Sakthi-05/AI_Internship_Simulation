@@ -43,7 +43,8 @@ def test_phase1_models_register_with_one_migration_head():
     configure_mappers()
     assert NEW_TABLES <= set(Base.metadata.tables)
     graph = ScriptDirectory.from_config(migration_config())
-    assert graph.get_heads() == ["phase8_telemetry_001"]
+    assert graph.get_heads() == ["baseline_results_progress_001"]
+    assert graph.get_revision("weighted_baseline_001").down_revision == "stack_first_onboarding_001"
     assert graph.get_revision("phase2_blueprints_001").down_revision == HEAD
     assert graph.get_revision(HEAD).down_revision == PREVIOUS
     assert inspect(models.AssessmentAnswer).relationships["attempt"].mapper.class_ is models.AssessmentAttempt
@@ -60,7 +61,7 @@ def make_question(number=1):
 
 
 @pytest.mark.parametrize("changes", [
-    {"options": [{"id": "a", "text": "Only one"}]}, {"correct_option_id": "unknown"}, {"weight": 1},
+    {"options": [{"id": "a", "text": "Only one"}]}, {"correct_option_id": "unknown"},
     {"secondary_skill_ids": ["backend_api_development"]}, {"complexity": "ADVANCED"},
 ])
 def test_private_snapshot_rejects_invalid_structure(changes):
@@ -72,6 +73,8 @@ def test_private_snapshot_keeps_answers_and_order_for_storage():
     records = [make_question(number) for number in range(1, 25)]
     snapshot = PrivateBaselineSnapshot(snapshot_version="2", questions=records)
     assert snapshot.model_dump(mode="json")["questions"][0]["correct_option_id"] == "a"
+    with pytest.raises(ValidationError, match="assessment methodology"):
+        PrivateBaselineSnapshot(snapshot_version="2", questions=[records[0] | {"weight": 1}, *records[1:]])
     with pytest.raises(ValidationError, match="Duplicate question IDs"):
         PrivateBaselineSnapshot(snapshot_version="2", questions=records[:-1] + [records[0]])
 
@@ -337,7 +340,7 @@ def test_postgresql_clean_migration_matches_registered_schema(monkeypatch):
         command.upgrade(migration_config(), "head")
         with engine.connect() as connection:
             schema = inspect(connection)
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "phase8_telemetry_001"
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "baseline_results_progress_001"
             phase2_tables = {
                 "internship_blueprints", "internship_workspaces", "internship_sprints", "internship_slots",
                 "internship_artifacts", "internship_artifact_versions", "internship_task_operations", "internship_task_specs",

@@ -10,18 +10,17 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import (
-    ApplicableSkillSnapshot, ApplicableSkillSnapshotEntry, AssessmentAttempt, ConfirmedTechnologyStack, Simulation,
+    ApplicableSkillSnapshot, ApplicableSkillSnapshotEntry, AssessmentAttempt, ConfirmedTechnologyStack,
     StudentProfile, TechnicalAdditionalInput, TechnicalProfileRevision, TechnicalSkillRating,
     TechnicalTechnologyPreference, TechnologyStackCandidate, TechnologyStackValidation,
 )
-from app.models.enums import SimulationStatus
 from app.schemas.technical_onboarding import (
     AdditionalCreate, AdditionalSelection, AdditionalView, ApplicablePreview, ApplicableSkillView, CandidateCreate,
     CandidateView, Confirmation, DraftSelection, DraftView, FinalizedView, OnboardingStatus, RevisionView,
     SkillRatingsUpdate, TechnicalProfileView, TechnologyPreferencesUpdate, ValidationView,
 )
 from app.schemas.technology_stacks import StackPreferences, StackValidationRequest, TechnologyChoice, ValidationIssue
-from app.services.onboarding_access import lock_student
+from app.services.onboarding_access import has_active_internship, lock_student
 from app.services.technical_domain_catalog import get_domain, get_role, is_valid_domain_role_pair
 from app.services.technical_skill_catalogue import (
     SkillDefinition, SkillImportance, SkillSource, get_skill_rating_notice, list_skills_for_role,
@@ -84,7 +83,7 @@ def verify_versions(revision: TechnicalProfileRevision) -> None:
         error(409, "ROLE_UNAVAILABLE", "The draft domain or role is no longer selectable.")
 
 
-def create_draft(db: Session, student_id: str, payload: DraftSelection) -> TechnicalProfileRevision:
+def create_draft(db: Session, student_id: str, payload: DraftSelection, *, rating_version=RATING_VERSION) -> TechnicalProfileRevision:
     if not is_valid_domain_role_pair(payload.domain_id, payload.role_id):
         error(422, "INVALID_DOMAIN_ROLE", "Select a canonical technical domain and an active role that belongs to it.")
     lock_student(db, student_id, require_active_student=True)
@@ -96,7 +95,7 @@ def create_draft(db: Session, student_id: str, payload: DraftSelection) -> Techn
     draft = active_revision(db, student_id, "draft")
     versions = catalogue_versions().model_dump()
     if draft:
-        same_catalogue = versions_for(draft) == versions and draft.rating_semantics_version == RATING_VERSION
+        same_catalogue = versions_for(draft) == versions and draft.rating_semantics_version == rating_version
         if draft.domain_id == domain.id and draft.role_id == role.id and same_catalogue:
             return draft
         if payload.expected_version != draft.updated_at:
@@ -118,7 +117,7 @@ def create_draft(db: Session, student_id: str, payload: DraftSelection) -> Techn
     )) or 0
     revision = TechnicalProfileRevision(
         student_id=student_id, revision_number=last + 1, domain_id=domain.id, role_id=role.id,
-        domain_label=domain.name, role_label=role.name, rating_semantics_version=RATING_VERSION, **versions,
+        domain_label=domain.name, role_label=role.name, rating_semantics_version=rating_version, **versions,
     )
     db.add(revision)
     db.flush()
@@ -570,10 +569,8 @@ def finalize(db: Session, student_id: str, revision_id: UUID, payload: Confirmat
         error(409, "IMMUTABLE_REVISION", "Only the active draft can be finalized.")
     if not personal_complete(db, student_id):
         error(409, "PERSONAL_PROFILE_INCOMPLETE", "Complete the personal profile before finalizing.")
-    if db.scalar(select(Simulation.id).where(
-        Simulation.student_id == student_id, Simulation.status.in_((SimulationStatus.NOT_STARTED, SimulationStatus.IN_PROGRESS)),
-    ).limit(1)):
-        error(409, "ACTIVE_INTERNSHIP", "The draft may be prepared while an internship is active. Finalization requires that internship to end.")
+    if has_active_internship(db, student_id):
+        error(409, "ACTIVE_INTERNSHIP", "Finish the active internship before finalizing this draft.")
     if db.scalar(select(AssessmentAttempt.id).where(
         AssessmentAttempt.student_id == student_id, AssessmentAttempt.record_format == "baseline_v2",
         AssessmentAttempt.status.not_in(("finalized", "cancelled")),

@@ -80,6 +80,7 @@ class AssessmentAttempt(Base, UUIDPKMixin, TimestampMixin):
     assessment_snapshot: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB, nullable=True)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    results_continued_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     record_format: Mapped[str] = mapped_column(String(20), server_default="legacy", nullable=False)
     profile_revision_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True))
@@ -150,8 +151,10 @@ class AssessmentAttempt(Base, UUIDPKMixin, TimestampMixin):
             "record_format = 'legacy' OR (status = 'finalized' AND "
             "(raw_question_count = 24 AND raw_correct_count BETWEEN 0 AND raw_question_count AND "
             "weighted_maximum BETWEEN 1 AND 72 AND weighted_earned BETWEEN 0 AND weighted_maximum AND "
-            "weighted_percentage BETWEEN 0 AND 100 AND foundational_correct BETWEEN 0 AND 12 AND "
-            "application_correct BETWEEN 0 AND 8 AND analytical_correct BETWEEN 0 AND 4 AND "
+            "weighted_percentage BETWEEN 0 AND 100 AND foundational_correct BETWEEN 0 AND 24 AND "
+            "application_correct BETWEEN 0 AND 24 AND analytical_correct BETWEEN 0 AND 24 AND "
+            "(assessment_spec_version IN ('baseline-v2.2', 'baseline-v2.3') OR "
+            "(foundational_correct <= 12 AND application_correct <= 8 AND analytical_correct <= 4)) AND "
             "raw_correct_count = foundational_correct + application_correct + analytical_correct AND "
             "initial_difficulty IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')) IS TRUE) OR "
             "(status <> 'finalized' AND raw_question_count IS NULL AND raw_correct_count IS NULL AND "

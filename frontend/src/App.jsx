@@ -16,6 +16,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Onboarding />} />
+      <Route path="/login" element={<Onboarding />} />
+      <Route path="/register" element={<Onboarding />} />
       <Route path="/internships" element={<Internships />} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route

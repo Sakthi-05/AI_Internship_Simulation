@@ -1,0 +1,17 @@
+{
+  "id": "d792fa1b-0d69-419b-90d9-79407f9df87a",
+  "event_id": "1c2465d8-f636-4675-8454-2e275b16c552",
+  "version": 1,
+  "format": "written",
+  "status": "submitted",
+  "manifest": [
+    {
+      "path": "document",
+      "bytes": 400,
+      "sha256": "9b4b62a0cb483ac1145fd113c298e669558f8c3a049dfc4cfb89a17ebd42096a"
+    }
+  ],
+  "evaluation": null,
+  "failure_code": null,
+  "created_at": "2026-12-01T06:08:24.128338+00:00"
+}

@@ -1,9 +1,11 @@
 """Verify dotenv discovery, process precedence and rotating the cached provider."""
 
+import httpx
 import pytest
 
 from app.core.config import Settings
 from app.services.ai import ai_service
+from app.services import internship_telemetry as telemetry
 
 
 def test_dotenv_location_and_environment_precedence(monkeypatch, tmp_path):
@@ -26,3 +28,59 @@ def test_gemini_client_uses_current_resolved_key(monkeypatch, key):
     provider = ai_service.get_ai_service()
     assert provider is not initial and ai_service.get_ai_service() is provider
     assert provider.api_key == key
+
+
+@pytest.mark.parametrize(("status", "body", "category"), [
+    (429, {}, "provider_rate_limited"),
+    (429, {"error": {"details": [{"reason": "QUOTA_EXCEEDED"}]}}, "provider_quota_exhausted"),
+    (503, {}, "provider_unavailable"),
+    (401, {}, "provider_authentication_failed"),
+    (400, {}, "provider_configuration_error"),
+])
+def test_generation_provider_failure_categories(status, body, category):
+    request = httpx.Request("POST", "https://example.invalid")
+    response = httpx.Response(status, request=request, json=body, headers={"Retry-After": "17"})
+    with pytest.raises(httpx.HTTPStatusError) as failure:
+        response.raise_for_status()
+    assert ai_service.generation_provider_failure(failure.value) == category
+    assert ai_service._retry_after(response) == 17
+
+
+def test_generation_timeout_is_reported_separately_from_network_errors():
+    assert ai_service.generation_provider_failure(httpx.ReadTimeout("private")) == "provider_timeout"
+    assert ai_service.generation_provider_failure(httpx.ConnectError("private")) == "provider_network_error"
+
+
+@pytest.mark.asyncio
+async def test_task_transport_diagnostics_link_retries_to_the_pipeline(monkeypatch):
+    statuses = iter([503, 200])
+
+    def reply(request):
+        if next(statuses) == 503:
+            return httpx.Response(503, json={"error": {"status": "UNAVAILABLE", "message": "private"}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(reply), trust_env=False)
+    monkeypatch.setattr(ai_service.httpx, "AsyncClient", lambda **kwargs: client)
+    provider = ai_service.GeminiAIService("fixture", "gemini-3.5-flash-lite")
+    monkeypatch.setattr(provider, "OVERLOAD_RETRY_DELAYS_SECONDS", (0, 0))
+    observation = telemetry.Observation()
+    token = telemetry.current.set(observation)
+    try:
+        with telemetry.provider_phase("independent_verification", 2, True):
+            await provider._call("synthetic fixture", None, json_mode=True)
+        telemetry.validation_failed("verification_rejected", detail={"missing_criteria": ["scope"]})
+    finally:
+        telemetry.current.reset(token)
+
+    first, second = observation.requests
+    assert first["http_status"] == 503
+    assert first["usage"]["diagnostic"] == {
+        "stage": "independent_verification", "cycle": 2, "corrective": True,
+        "transport_attempt": 1, "retry_decision": "retry_transport",
+        "provider_status": "UNAVAILABLE", "provider_category": "provider_unavailable",
+    }
+    assert second["outcome"] == "verification_rejected"
+    assert second["usage"]["diagnostic"]["transport_attempt"] == 2
+    assert second["usage"]["diagnostic"]["validation"] == {"missing_criteria": ["scope"]}
+    assert "private" not in repr(observation.requests)

@@ -724,7 +724,7 @@ class ReviewService:
             db,
             project,
             EventType.AI_REVIEW_COMPLETED,
-            f"AI review completed for task '{task.title}': {ai_review.result.value}",
+            f"AI review completed for task '{task.title}' (version {version.version_number}): {ai_review.result.value}",
             {"task_id": str(task.id), "review_id": str(ai_review.id), "result": ai_review.result.value, "score": ai_review.score},
         )
 

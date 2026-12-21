@@ -158,9 +158,12 @@ def test_manager_review_does_not_call_gemini_again(client):
         )
         assert created.status_code == 201, created.text
         project_id = created.json()["project_id"]
-        board = client.get(f"/api/projects/{project_id}/board", headers=headers).json()
-        task_id = next(task["id"] for column in board.values() for task in column if not task["depends_on_task_ids"])
-        started = client.post(f"/api/projects/{project_id}/submissions/tasks/{task_id}/start", headers=headers)
+        simulation_id = created.json()["simulation_id"]
+        assert client.post(f"/api/simulations/{simulation_id}/start", headers=headers).status_code == 200
+        current = client.get(f"/api/simulations/{simulation_id}/tasks/current", headers=headers)
+        assert current.status_code == 200, current.text
+        task_id = current.json()["task_id"]
+        started = client.post(f"/api/simulations/{simulation_id}/tasks/{task_id}/start", headers=headers)
         assert started.status_code == 200, started.text
         submitted = client.post(
             f"/api/projects/{project_id}/submissions/tasks/{task_id}/submit",

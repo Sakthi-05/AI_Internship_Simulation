@@ -1,0 +1,28 @@
+{
+  "label": "provisional_automated_reference_not_independent_human",
+  "frozen_at_utc": "2026-12-01T03:14:27.704292+00:00",
+  "submission_version": 1,
+  "quality_intent": "major_deficiency",
+  "artifact_sha256": "0f9edf11cb74b506645ef66c45167b4aad997e5d67256f8f1bd24b18a6371aed",
+  "task_specification_sha256": "a1d3f0e99fcbee32a7a4fba2f1e207b1d9d274c2690e570778e4b18d0bb806b1",
+  "expected_outcome": "CHANGES_REQUESTED",
+  "provisional_correctness_score": 40,
+  "criteria": {
+    "CRIT-1": {
+      "status": "unmet",
+      "basis": "Button and Card exist but the required Modal is absent."
+    },
+    "CRIT-2": {
+      "status": "unmet",
+      "basis": "No tests or interactive verification of loading and disabled state are provided; loading state is absent."
+    },
+    "CRIT-3": {
+      "status": "passed",
+      "basis": "Button and Card include JSDoc prop annotations."
+    }
+  },
+  "limitations": [
+    "Author-created provisional reference; not independent human grading.",
+    "Local build completed, but missing component and state tests are not claimed to pass."
+  ]
+}

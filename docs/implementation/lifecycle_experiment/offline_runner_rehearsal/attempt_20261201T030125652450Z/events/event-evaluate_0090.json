@@ -1,0 +1,39 @@
+{
+  "id": "d304f233-787f-482b-8d3e-9c3b115f11dc",
+  "event_id": "1406336d-1e79-40c5-9d27-48273342fba2",
+  "version": 1,
+  "format": "zip",
+  "status": "completed",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 58,
+      "sha256": "8c2df5d09a926eda0c4d26d5a87c0c568ea1994779006e870aef13235dfc82e7"
+    }
+  ],
+  "evaluation": {
+    "verdict": "ACCEPTED",
+    "meaningful_revision": null,
+    "feedback": "The response describes a concrete validation step.",
+    "findings": [
+      {
+        "criterion_id": "e1",
+        "passed": true,
+        "path": "README.md",
+        "excerpt": "Compare available and unavailable rooms with fixture data.",
+        "explanation": "Compare evidence with the requested validation."
+      }
+    ],
+    "observations": [
+      {
+        "dimension": "communication",
+        "explanation": "Described the local setup.",
+        "path": "README.md",
+        "excerpt": "Compare available and unavailable rooms with fixture data."
+      }
+    ],
+    "artifact_path": "README.md"
+  },
+  "failure_code": null,
+  "created_at": "2026-12-02T18:35:27.844839+05:30"
+}

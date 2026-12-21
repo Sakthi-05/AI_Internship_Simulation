@@ -1,0 +1,58 @@
+{
+  "id": "dfc979c6-e950-4ff2-a7f5-1e138e61c307",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T08:16:48.952355+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 1470,
+      "sha256": "3020f38b6e15f3f56b77ff226b5b7e082c76e260971d418052b7e9b30ba6d847"
+    },
+    {
+      "path": "VERIFICATION.md",
+      "bytes": 478,
+      "sha256": "02cbaa3abd07a5f57c163bfb60cafbeebf1f6942b0c03fddc2c4bce67431fd79"
+    },
+    {
+      "path": "index.html",
+      "bytes": 261,
+      "sha256": "62dd7e0c0ab80592a0e556f3ed7f14c409e6b627fa9eddb560d7d0526d8ddb8e"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 29977,
+      "sha256": "3c0b9197cc100348b951ca13b7c0b1111e117412b4dd96209d3cafaf0ecb7f9b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 280,
+      "sha256": "4bd4c5822a976fc72a98a219b68769594f600e3165ef60a1fc3cce9f0c8af653"
+    },
+    {
+      "path": "src/assets/mark.svg",
+      "bytes": 226,
+      "sha256": "4f01bc518c3be5b47ae9c42f4bc1e8b8f52a3108db54f0147398154f50947dbb"
+    },
+    {
+      "path": "src/components/App.jsx",
+      "bytes": 454,
+      "sha256": "45fc4a73236ab174610754084a7d6560d1e76372487a4f1afac658569b9eff8a"
+    },
+    {
+      "path": "src/main.jsx",
+      "bytes": 246,
+      "sha256": "d7b8593758990778c7fcc9acc8877bbfb5f906939973c2b8bcb7a5bd118da98e"
+    },
+    {
+      "path": "src/styles/app.css",
+      "bytes": 270,
+      "sha256": "9fcb9f4ed407f7a84059a5cdec356bbaba44487c3dd0790dd7f796179f000c23"
+    }
+  ],
+  "status": "failed",
+  "failure_code": "provider_unavailable",
+  "outcome": null,
+  "evaluation": null,
+  "excluded": false
+}

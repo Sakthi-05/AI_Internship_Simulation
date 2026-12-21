@@ -76,6 +76,14 @@ def _generate(client, auth_headers, student_id="student_001"):
     return resp.json()
 
 
+def _set_login_rubric(task_id):
+    from app.core.database import SessionLocal
+    with SessionLocal.begin() as db:
+        db.execute(text("UPDATE tasks SET acceptance_criteria = :criteria WHERE id = :task"), {
+            "criteria": [entry["criterion"] for entry in CHANGES_PAYLOAD["acceptance_criteria"]], "task": task_id,
+        })
+
+
 def test_shaper_extracts_unmet_criteria_with_evidence():
     shaped = shape_review_feedback(CHANGES_PAYLOAD)
     assert shaped["result"] == "changes_required"
@@ -126,7 +134,12 @@ def test_review_prompt_demands_actionable_changes():
     assert "Never return vague advice" in prompt
 
 
-def _submit_task_version(client, auth_headers, sim_id, task_id, metadata='{"response": "Here is my login implementation"}'):
+def _submit_task_version(client, auth_headers, sim_id, task_id, metadata=None):
+    if metadata is None:
+        metadata = json.dumps({
+            "code": "def login(password):\n    if not password:\n        return {'error': 'Password required'}, 400\n    return {'ok': True}, 200\n",
+            "response": "This login handler rejects empty passwords before returning a structured response. The evidence includes the explicit conditional, error code and happy-path return.",
+        })
     submitted = client.post(
         f"/api/simulations/{sim_id}/tasks/{task_id}/submit",
         headers=auth_headers,
@@ -143,6 +156,7 @@ def _start_task(client, auth_headers):
     current = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=auth_headers)
     assert current.status_code == 200, current.text
     task_id = current.json()["task_id"]
+    _set_login_rubric(task_id)
     assert client.post(
         f"/api/simulations/{sim_id}/tasks/{task_id}/start", headers=auth_headers
     ).status_code == 200
@@ -156,6 +170,7 @@ def test_changes_requested_exposes_specific_feedback(client, auth_headers):
     current = client.get(f"/api/simulations/{sim_id}/tasks/current", headers=auth_headers)
     assert current.status_code == 200, current.text
     task_id = current.json()["task_id"]
+    _set_login_rubric(task_id)
     assert client.post(
         f"/api/simulations/{sim_id}/tasks/{task_id}/start", headers=auth_headers
     ).status_code == 200
@@ -337,7 +352,10 @@ def test_malformed_provider_output_is_a_failed_retryable_review(client, auth_hea
     data, sim_id, task_id = _start_task(client, auth_headers)
     version_id = _submit_task_version(
         client, auth_headers, sim_id, task_id,
-        metadata='{"response":"Implemented a real request parser with input validation, error handling, tests, and a detailed explanation of each required behavior."}',
+        metadata=json.dumps({
+            "code": "def parse_request(payload):\n    if not isinstance(payload, dict):\n        raise ValueError('Object required')\n    return payload.get('email', '').strip()",
+            "response": "This implementation checks that the input is an object before extracting and trimming the requested email field.",
+        }),
     )
     app.dependency_overrides[get_ai_service] = lambda: _MalformedReviewer()
     try:
@@ -367,7 +385,7 @@ def test_empty_submission_gets_missing_evidence_review(client, auth_headers):
     engine = _ce(os.environ["DATABASE_URL"])
     with engine.begin() as conn:
         conn.execute(
-            text("UPDATE submission_versions SET files = '[]'::jsonb, version_metadata = '{}'::jsonb WHERE id = :id"),
+            text("UPDATE submission_versions SET files = '[]'::jsonb, version_metadata = version_metadata - 'code' - 'response' WHERE id = :id"),
             {"id": version_id},
         )
     reviewed = client.post(
@@ -459,7 +477,7 @@ def test_submitted_file_content_reaches_the_reviewer(client, auth_headers):
     submitted = client.post(
         f"/api/simulations/{sim_id}/tasks/{task_id}/submit",
         headers=auth_headers,
-        files={"files": ("login.py", io.BytesIO(b"def login(user, password):\n    return None\n"), "text/x-python")},
+        files={"files": ("login.py", io.BytesIO(b"def login(user, password):\n    if not password:\n        return {'error': 'Password required'}, 400\n    return {'user': user}, 200\n"), "text/x-python")},
         data={"metadata": '{"response": "Implemented the login handler"}'},
     )
     assert submitted.status_code == 201, submitted.text
@@ -495,7 +513,7 @@ def test_review_feedback_is_stable_across_reads(client, auth_headers):
 
 
 def test_ai_failure_uses_deterministic_review_and_resolves_state(client, auth_headers):
-    """A failed Gemini call falls back and never strands a task in UNDER_REVIEW."""
+    """Provider failure remains retryable and never fabricates a score."""
     from sqlalchemy import select as _select
 
     from app.core.database import SessionLocal
@@ -523,8 +541,10 @@ def test_ai_failure_uses_deterministic_review_and_resolves_state(client, auth_he
         )
     finally:
         app.dependency_overrides.pop(get_ai_service, None)
-    assert reviewed.status_code == 201, reviewed.text
-    assert reviewed.json()["result"] == "changes_required"
+    assert reviewed.status_code == 503, reviewed.text
+    status = client.get(f"/api/projects/{data['project_id']}/reviews/versions/{version_id}", headers=auth_headers)
+    assert status.status_code == 200
+    assert status.json()["status"] == "failed" and status.json()["score"] is None
 
     db = SessionLocal()
     try:

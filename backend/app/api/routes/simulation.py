@@ -35,7 +35,7 @@ from app.services.file_storage import FileValidationError
 from app.services.activity_log_service import log_activity
 from app.services.ai.ai_service import AIService, get_ai_service
 from app.services.criteria_version_service import criteria_identity, criteria_view
-from app.services.onboarding_access import check_legacy_access
+from app.services.onboarding_access import check_legacy_access, require_current_creation_route
 from app.services.simulation.interaction_history_service import (
     list_interactions,
     record_interaction,
@@ -123,6 +123,7 @@ def create_simulation(
             "status": existing.status.value,
         }
 
+    require_current_creation_route(db, user.student_id)
     check_legacy_access(db, user.student_id, lock=True)
     simulation = Simulation(
         student_id=user.student_id,

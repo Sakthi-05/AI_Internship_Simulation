@@ -1,0 +1,307 @@
+{
+  "practical_evaluation": {
+    "attempts": 110,
+    "http_200": 109,
+    "http_success_rate": 0.990909090909091,
+    "operations": 92,
+    "completed_operations": 78,
+    "completion_rate": 0.8478260869565217,
+    "successful_request_latency_s": {
+      "n": 109,
+      "min": 1.369,
+      "q1": 2.0602,
+      "median": 2.214,
+      "mean": 2.232743119266055,
+      "q3": 2.3548,
+      "p95": 2.86,
+      "max": 4.5926,
+      "sample_sd": 0.40234462825141915
+    },
+    "mean_input_tokens": 2114.44,
+    "mean_output_tokens": 421.39,
+    "mean_total_tokens": 2535.83,
+    "input_token_n": 109,
+    "output_token_n": 109,
+    "total_token_n": 109,
+    "failed_request_latencies_s": [
+      0.342
+    ],
+    "retry_request_latencies_s": [
+      1.994,
+      2.154,
+      3.137,
+      2.424,
+      2.167,
+      1.94,
+      2.468,
+      2.287,
+      2.11,
+      2.332,
+      1.996,
+      2.291,
+      2.311,
+      2.072,
+      3.038,
+      2.148,
+      2.217,
+      1.911
+    ],
+    "completed_operation_latency_s": {
+      "n": 78,
+      "mean": 8.195661538461538,
+      "median": 7.97825,
+      "p95": 11.151819999999958,
+      "max": 16.975099999999998,
+      "sample_sd": 2.107171984686336
+    },
+    "operation_failure_codes": {
+      "invalid_evaluation": 14
+    },
+    "http_status_counts": {
+      "200": 109,
+      "503": 1
+    },
+    "transport_error_count": 0,
+    "reported_input_tokens_sum": 230474,
+    "reported_output_tokens_sum": 45931,
+    "role_counts": {
+      "backend_developer": 19,
+      "data_analyst": 27,
+      "frontend_developer": 22,
+      "full_stack_developer": 18,
+      "mobile_app_developer": 24
+    },
+    "difficulty_counts": {
+      "ADVANCED": 12,
+      "BEGINNER": 69,
+      "INTERMEDIATE": 29
+    },
+    "request_stage_counts": {
+      "unavailable": 110
+    },
+    "successful_request_stage_counts": {
+      "unavailable": 109
+    },
+    "workload_context_bytes": {
+      "min": 1410,
+      "max": 2206
+    }
+  },
+  "adaptive_task_generation": {
+    "attempts": 117,
+    "http_200": 114,
+    "http_success_rate": 0.9743589743589743,
+    "operations": 56,
+    "completed_operations": 50,
+    "completion_rate": 0.8928571428571429,
+    "successful_request_latency_s": {
+      "n": 114,
+      "min": 2.0595,
+      "q1": 2.75935,
+      "median": 3.07625,
+      "mean": 3.1314035087719296,
+      "q3": 3.3479,
+      "p95": 3.9744399999999995,
+      "max": 7.2235,
+      "sample_sd": 0.6436751549658593
+    },
+    "mean_input_tokens": 2137,
+    "mean_output_tokens": 862.7,
+    "mean_total_tokens": 2999.7,
+    "input_token_n": 114,
+    "output_token_n": 114,
+    "total_token_n": 114,
+    "failed_request_latencies_s": [
+      1.802,
+      2.748,
+      0.398
+    ],
+    "retry_request_latencies_s": [
+      2.284,
+      2.648,
+      3.181,
+      3.63,
+      3.526,
+      2.963,
+      3.469,
+      2.844,
+      7.223
+    ],
+    "completed_operation_latency_s": {
+      "n": 50,
+      "mean": 16.920198,
+      "median": 15.7348,
+      "p95": 23.786664999999967,
+      "max": 46.5285,
+      "sample_sd": 6.278107691389962
+    },
+    "operation_failure_codes": {
+      "provider_authentication_failed": 6
+    },
+    "http_status_counts": {
+      "200": 114,
+      "503": 3
+    },
+    "transport_error_count": 0,
+    "reported_input_tokens_sum": 243618,
+    "reported_output_tokens_sum": 98348,
+    "role_counts": {
+      "backend_developer": 27,
+      "data_analyst": 20,
+      "frontend_developer": 24,
+      "full_stack_developer": 22,
+      "mobile_app_developer": 24
+    },
+    "difficulty_counts": {
+      "ADVANCED": 40,
+      "BEGINNER": 37,
+      "INTERMEDIATE": 40
+    },
+    "request_stage_counts": {
+      "generation": 55,
+      "unavailable": 11,
+      "verification": 51
+    },
+    "successful_request_stage_counts": {
+      "generation": 54,
+      "unavailable": 10,
+      "verification": 50
+    },
+    "workload_context_bytes": {
+      "min": 1929,
+      "max": 2356
+    }
+  },
+  "final_synthesis": {
+    "attempts": 118,
+    "http_200": 112,
+    "http_success_rate": 0.9491525423728814,
+    "operations": 65,
+    "completed_operations": 30,
+    "completion_rate": 0.46153846153846156,
+    "successful_request_latency_s": {
+      "n": 112,
+      "min": 2.1546999999999996,
+      "q1": 2.9194999999999998,
+      "median": 3.2905499999999996,
+      "mean": 3.3911142857142855,
+      "q3": 3.69835,
+      "p95": 4.427884999999998,
+      "max": 6.3958,
+      "sample_sd": 0.6560401043631544
+    },
+    "mean_input_tokens": 8211.46,
+    "mean_output_tokens": 874.79,
+    "mean_total_tokens": 9086.25,
+    "input_token_n": 112,
+    "output_token_n": 112,
+    "total_token_n": 112,
+    "failed_request_latencies_s": [
+      1.355,
+      2.736,
+      1.599,
+      2.142,
+      1.512,
+      2.269
+    ],
+    "retry_request_latencies_s": [
+      3.659,
+      2.916,
+      3.209,
+      3.831,
+      3.919,
+      3.122,
+      4.057,
+      3.189,
+      2.921,
+      3.435,
+      3.039,
+      2.561,
+      2.808,
+      3.119,
+      5.159,
+      3.159,
+      3.681,
+      3.889,
+      2.704,
+      3.269,
+      3.649,
+      2.808,
+      3.915,
+      3.546,
+      2.775,
+      3.27,
+      2.904,
+      2.595,
+      3.923,
+      3.11,
+      3.328,
+      3.521,
+      2.489,
+      3.289,
+      4.04,
+      2.872,
+      3.231,
+      3.74,
+      3.026,
+      3.538,
+      3.836,
+      3.193,
+      4.512,
+      2.142,
+      3.179,
+      1.512,
+      3.789,
+      2.269,
+      6.396,
+      3.993,
+      3.631,
+      6.028,
+      2.883
+    ],
+    "completed_operation_latency_s": {
+      "n": 30,
+      "mean": 11.979573333333333,
+      "median": 14.7132,
+      "p95": 16.64819,
+      "max": 24.0781,
+      "sample_sd": 5.273513887404079
+    },
+    "operation_failure_codes": {
+      "incompatible_observable_independence_evidence_basis": 1,
+      "insufficient_strengths_support": 3,
+      "invalid_provider_response": 3,
+      "provider_authentication_failed": 5,
+      "unsupported_concern_progression": 14,
+      "unsupported_cross_sprint_claim": 6,
+      "workplace_behaviour_from_acknowledgement": 3
+    },
+    "http_status_counts": {
+      "200": 112,
+      "503": 6
+    },
+    "transport_error_count": 0,
+    "reported_input_tokens_sum": 919684,
+    "reported_output_tokens_sum": 97976,
+    "role_counts": {
+      "backend_developer": 7,
+      "data_analyst": 5,
+      "frontend_developer": 95,
+      "full_stack_developer": 5,
+      "mobile_app_developer": 6
+    },
+    "difficulty_counts": {},
+    "request_stage_counts": {
+      "synthesis": 107,
+      "unavailable": 11
+    },
+    "successful_request_stage_counts": {
+      "synthesis": 102,
+      "unavailable": 10
+    },
+    "workload_context_bytes": {
+      "min": 5522,
+      "max": 28899
+    }
+  }
+}

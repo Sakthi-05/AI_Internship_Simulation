@@ -1,0 +1,394 @@
+{
+  "provenance": "Provisional coding-agent references, matched development cases, no human adjudication",
+  "warning": "The binary sensitivity calculation imputes 0 for all unmet criteria. It is not an observed or validated partial-credit assessment and is not used in production.",
+  "cases": [
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "reference_outcome": "CHANGES_REQUESTED",
+      "reference_score": 25,
+      "baseline_holistic": 40,
+      "anchored_holistic": 60,
+      "binary_sensitivity_not_partial_credit": 0,
+      "criterion_states": {
+        "mandatory": "unmet",
+        "improvement": "unmet"
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "reference_outcome": "CONDITIONALLY_APPROVED",
+      "reference_score": 70,
+      "baseline_holistic": 95,
+      "anchored_holistic": 85,
+      "binary_sensitivity_not_partial_credit": 50,
+      "criterion_states": {
+        "mandatory": "passed",
+        "improvement": "unmet"
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "reference_outcome": "APPROVED",
+      "reference_score": 95,
+      "baseline_holistic": 100,
+      "anchored_holistic": 100,
+      "binary_sensitivity_not_partial_credit": 100,
+      "criterion_states": {
+        "mandatory": "passed",
+        "improvement": "passed"
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "reference_outcome": "CHANGES_REQUESTED",
+      "reference_score": 25,
+      "baseline_holistic": 40,
+      "anchored_holistic": 50,
+      "binary_sensitivity_not_partial_credit": 50,
+      "criterion_states": {
+        "mandatory": "unmet",
+        "improvement": "passed"
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "reference_outcome": "UNRELATED",
+      "reference_score": null,
+      "baseline_holistic": 0,
+      "anchored_holistic": null,
+      "binary_sensitivity_not_partial_credit": null,
+      "criterion_states": {}
+    }
+  ],
+  "overall": {
+    "baseline_holistic": {
+      "scored_pairs": 4,
+      "excluded": 1,
+      "mae": 15,
+      "mse": 275,
+      "rmse": 16.583123951777,
+      "mean_signed_error": 15,
+      "median_absolute_error": 15.0,
+      "maximum_absolute_error": 25
+    },
+    "anchored_holistic": {
+      "scored_pairs": 4,
+      "excluded": 1,
+      "mae": 20,
+      "mse": 525,
+      "rmse": 22.9128784747792,
+      "mean_signed_error": 20,
+      "median_absolute_error": 20.0,
+      "maximum_absolute_error": 35
+    },
+    "binary_sensitivity_not_partial_credit": {
+      "scored_pairs": 4,
+      "excluded": 1,
+      "mae": 18.75,
+      "mse": 418.75,
+      "rmse": 20.463381929681123,
+      "mean_signed_error": -3.75,
+      "median_absolute_error": 22.5,
+      "maximum_absolute_error": 25
+    }
+  },
+  "by_role": {
+    "backend_developer": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 15,
+        "mse": 225,
+        "rmse": 15.0,
+        "mean_signed_error": 15,
+        "median_absolute_error": 15,
+        "maximum_absolute_error": 15
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 35,
+        "mse": 1225,
+        "rmse": 35.0,
+        "mean_signed_error": 35,
+        "median_absolute_error": 35,
+        "maximum_absolute_error": 35
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": -25,
+        "median_absolute_error": 25,
+        "maximum_absolute_error": 25
+      }
+    },
+    "data_analyst": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": 25,
+        "median_absolute_error": 25,
+        "maximum_absolute_error": 25
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 15,
+        "mse": 225,
+        "rmse": 15.0,
+        "mean_signed_error": 15,
+        "median_absolute_error": 15,
+        "maximum_absolute_error": 15
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 20,
+        "mse": 400,
+        "rmse": 20.0,
+        "mean_signed_error": -20,
+        "median_absolute_error": 20,
+        "maximum_absolute_error": 20
+      }
+    },
+    "frontend_developer": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      }
+    },
+    "full_stack_developer": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 15,
+        "mse": 225,
+        "rmse": 15.0,
+        "mean_signed_error": 15,
+        "median_absolute_error": 15,
+        "maximum_absolute_error": 15
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": 25,
+        "median_absolute_error": 25,
+        "maximum_absolute_error": 25
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": 25,
+        "median_absolute_error": 25,
+        "maximum_absolute_error": 25
+      }
+    },
+    "mobile_app_developer": {
+      "baseline_holistic": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      },
+      "anchored_holistic": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      }
+    }
+  },
+  "by_reference_outcome": {
+    "APPROVED": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 5,
+        "mse": 25,
+        "rmse": 5.0,
+        "mean_signed_error": 5,
+        "median_absolute_error": 5,
+        "maximum_absolute_error": 5
+      }
+    },
+    "CHANGES_REQUESTED": {
+      "baseline_holistic": {
+        "scored_pairs": 2,
+        "excluded": 0,
+        "mae": 15,
+        "mse": 225,
+        "rmse": 15.0,
+        "mean_signed_error": 15,
+        "median_absolute_error": 15.0,
+        "maximum_absolute_error": 15
+      },
+      "anchored_holistic": {
+        "scored_pairs": 2,
+        "excluded": 0,
+        "mae": 30,
+        "mse": 925,
+        "rmse": 30.4138126514911,
+        "mean_signed_error": 30,
+        "median_absolute_error": 30.0,
+        "maximum_absolute_error": 35
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 2,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": 0,
+        "median_absolute_error": 25.0,
+        "maximum_absolute_error": 25
+      }
+    },
+    "CONDITIONALLY_APPROVED": {
+      "baseline_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 25,
+        "mse": 625,
+        "rmse": 25.0,
+        "mean_signed_error": 25,
+        "median_absolute_error": 25,
+        "maximum_absolute_error": 25
+      },
+      "anchored_holistic": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 15,
+        "mse": 225,
+        "rmse": 15.0,
+        "mean_signed_error": 15,
+        "median_absolute_error": 15,
+        "maximum_absolute_error": 15
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 1,
+        "excluded": 0,
+        "mae": 20,
+        "mse": 400,
+        "rmse": 20.0,
+        "mean_signed_error": -20,
+        "median_absolute_error": 20,
+        "maximum_absolute_error": 20
+      }
+    },
+    "UNRELATED": {
+      "baseline_holistic": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      },
+      "anchored_holistic": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      },
+      "binary_sensitivity_not_partial_credit": {
+        "scored_pairs": 0,
+        "excluded": 1,
+        "mae": null,
+        "mse": null,
+        "rmse": null,
+        "mean_signed_error": null,
+        "median_absolute_error": null,
+        "maximum_absolute_error": null
+      }
+    }
+  },
+  "task_specific_weights": "not evaluated; no predefined task-specific weights",
+  "statistical_calibration": "not fitted; independent calibration judgments unavailable"
+}

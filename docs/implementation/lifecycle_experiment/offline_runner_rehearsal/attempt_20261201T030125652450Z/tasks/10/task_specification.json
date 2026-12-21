@@ -1,0 +1,103 @@
+{
+  "slot_id": "594f7db4-7c83-4207-80fb-af199769357c",
+  "framework_slot_id": "frontend_s2_t5",
+  "sequence": 10,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "f9e6e959-5c3d-4714-b826-693735f8e36c",
+  "version": 1,
+  "assigned_at": "2026-12-01T21:05:27.844839Z",
+  "started_at": "2026-12-01T21:05:27.844839Z",
+  "task": {
+    "title": "Build an integrated frontend feature",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Build an integrated frontend feature",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A complete user workflow spanning components and state"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for build an integrated frontend feature.",
+    "implementation_outcomes": [
+      "A complete user workflow spanning components and state"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "eebf4228-0ac3-4412-917b-6ca4bf8285d0"
+    ],
+    "skill_ids": [
+      "frontend_state_management",
+      "frontend_developer_stack_javascript",
+      "frontend_developer_stack_react"
+    ],
+    "competency_ids": [
+      "TC01"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "source_code"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "Submitting the form updates the visible reservation summary once",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s2_t4": [
+      {
+        "artifact_id": "eb00b9dd-1594-4247-ac2a-f5207682ed72",
+        "version_id": "eebf4228-0ac3-4412-917b-6ca4bf8285d0",
+        "version": 6,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T02:35:27.844839+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "9dcf7e1e-d105-404e-9b63-727ec8a4e87c",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

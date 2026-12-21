@@ -1,0 +1,66 @@
+{
+  "id": "9ac5a794-8521-4eee-ace8-b590f01bdb42",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T21:37:36.960903+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 336,
+      "sha256": "0c4b4a77fdb443861d4bceaf7f2c530ed49052d0ea3fb3d43bef9a59b51a7586"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "A missing availability field uses an unknown state instead of available",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: A missing availability field uses an unknown state instead of available in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for handle interface edge cases"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "source_code",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

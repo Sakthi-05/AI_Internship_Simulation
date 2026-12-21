@@ -1,0 +1,66 @@
+{
+  "id": "3fc985c3-1506-4b1b-8e49-db4b264d1dfc",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T09:38:24.128338+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 332,
+      "sha256": "ef985da46d9eb012dea77769c5e5aa9be94c758c1e748297601428fbd3168db5"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The filter is reachable by keyboard and the error is linked to its input",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The filter is reachable by keyboard and the error is linked to its input in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for improve accessibility"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "ui_component",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

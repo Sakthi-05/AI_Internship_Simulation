@@ -1,0 +1,38 @@
+{
+  "id": "4e2e71a4-dcbf-4a48-9be1-7108b6c8debc",
+  "sprint_number": 2,
+  "category": "substantial",
+  "status": "delivered",
+  "specification": {
+    "mode": "technical_change",
+    "action": "Confirm and explain the local validation steps.",
+    "change": {
+      "format": "zip",
+      "criteria": [
+        {
+          "id": "e1",
+          "description": "Document a reproducible validation step."
+        }
+      ],
+      "target_version_id": "81834a0c-6d7c-4c54-87c7-a7951de5b78f"
+    },
+    "agent_id": "technical_lead",
+    "event_type": "requirement_change",
+    "references": [
+      "blueprint:r1",
+      "artifact:81834a0c-6d7c-4c54-87c7-a7951de5b78f"
+    ],
+    "description": "Clarify the local setup steps in the current project.",
+    "effort_hours": 0.25,
+    "justification": "The project uses locally reproducible evidence.",
+    "resolution_policy": "before_sprint_review",
+    "acknowledgement_hours": 24
+  },
+  "failure_code": null,
+  "delivered_at": "2026-12-01T22:35:27.844839+05:30",
+  "acknowledged_at": "2026-12-01T17:05:27.844839+00:00",
+  "resolved_at": null,
+  "acknowledgement_late": false,
+  "resolution_late": null,
+  "active_seconds": 0
+}

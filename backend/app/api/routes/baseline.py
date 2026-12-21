@@ -107,3 +107,13 @@ def result(attempt_id: UUID, db: Session = Depends(get_db), student: str = Depen
     if row.status != "finalized":
         lifecycle.fail(409, "RESULT_NOT_READY")
     return result_view(row)
+
+
+@router.post("/{attempt_id}/result/continue", status_code=204)
+def continue_result(attempt_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
+    row = lifecycle.owned_attempt(db, student, attempt_id, lock=True)
+    if row.status != "finalized":
+        lifecycle.fail(409, "RESULT_NOT_READY")
+    if row.results_continued_at is None:
+        row.results_continued_at = lifecycle.now()
+    db.commit()

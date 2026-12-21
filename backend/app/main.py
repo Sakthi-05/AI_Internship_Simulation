@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import (
     activity, assessments, auth, baseline, chat, companies, events, generate, internship_defence, internship_final,
     internship_admin, internship_submissions, internship_timing, internship_workplace, internships, meetings,
-    notifications, projects, reviews, simulation, sprints, students, submissions, tasks, team, technical_onboarding, technology_stacks,
+    notifications, projects, reviews, simulation, sprints, stack_first_onboarding, students, submissions, tasks, team, technical_onboarding, technology_stacks,
     timeline, ws, intelligence, admin,
 )
 from app.core.config import settings
@@ -119,6 +119,7 @@ register_exception_handlers(app)
 app.include_router(auth.router)
 app.include_router(students.router)
 app.include_router(technical_onboarding.router)
+app.include_router(stack_first_onboarding.router)
 app.include_router(technology_stacks.router)
 app.include_router(assessments.router)
 app.include_router(baseline.router)

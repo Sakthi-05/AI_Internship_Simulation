@@ -1,0 +1,309 @@
+.authentication {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100dvh;
+  background: var(--royal-surface);
+  color: var(--royal-text);
+  font-family: var(--royal-font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.authentication-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  justify-content: space-between;
+  padding: clamp(32px, 5vh, 56px) clamp(32px, 5.2vw, 80px);
+  background: var(--royal-primary);
+  color: var(--royal-surface);
+}
+
+.authentication-brand,
+.authentication-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.authentication-brand {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.authentication-brand-icon {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: var(--royal-border-width) solid var(--royal-accent);
+  border-radius: var(--royal-radius-panel);
+}
+
+.authentication svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.authentication-story {
+  max-width: 540px;
+}
+
+.authentication-story::before {
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin-bottom: 24px;
+  background: var(--royal-accent);
+  content: "";
+}
+
+.authentication-eyebrow {
+  margin-bottom: 12px;
+  color: var(--royal-accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.authentication-story h2 {
+  font-size: clamp(28px, 3.4vw, 48px);
+  font-weight: 700;
+  line-height: 1.17;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.authentication-description {
+  max-width: 460px;
+  margin-top: 20px;
+  color: var(--royal-text-inverse-secondary);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.authentication-features {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+  color: var(--royal-text-inverse-secondary);
+}
+
+.authentication-features svg,
+.authentication-tagline {
+  color: var(--royal-accent);
+}
+
+.authentication-tagline {
+  font-size: 13px;
+}
+
+.authentication-panel {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 40px clamp(24px, 4.2vw, 64px);
+}
+
+.authentication-content {
+  width: 100%;
+  max-width: 400px;
+}
+
+.authentication-content h1 {
+  width: fit-content;
+  font-size: clamp(28px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+
+.authentication-subtitle {
+  margin-top: 8px;
+  color: var(--royal-text-secondary);
+}
+
+.authentication-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 24px;
+  padding: var(--royal-space);
+  border-radius: var(--royal-radius-panel);
+  background: var(--royal-background);
+}
+
+.authentication-switch a {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+  border-radius: var(--royal-radius-control);
+  color: color-mix(in srgb, var(--royal-text-secondary) 92%, var(--royal-text));
+  font-weight: 500;
+}
+
+.authentication-switch a:hover,
+.authentication-switch a[aria-current="page"] {
+  color: var(--royal-primary);
+}
+
+.authentication-switch a[aria-current="page"] {
+  background: var(--royal-surface);
+  font-weight: 600;
+}
+
+.authentication-form,
+.authentication-field {
+  display: grid;
+  gap: 16px;
+}
+
+.authentication-field {
+  gap: 8px;
+}
+
+.authentication-field label {
+  font-weight: 500;
+}
+
+.authentication-field input {
+  width: 100%;
+  min-width: 0;
+  height: var(--royal-control-height);
+  padding-inline: 12px;
+  border: var(--royal-border-width) solid var(--royal-border);
+  border-radius: var(--royal-radius-control);
+  background: var(--royal-surface);
+  color: var(--royal-text);
+}
+
+.authentication-field input::placeholder {
+  color: var(--royal-text-secondary);
+  opacity: 1;
+}
+
+.authentication-field input:focus {
+  border-color: var(--royal-primary);
+  outline: var(--royal-border-width) solid var(--royal-primary);
+  outline-offset: 0;
+}
+
+.authentication-field input:user-invalid {
+  border-color: var(--royal-error);
+}
+
+.authentication-password {
+  position: relative;
+}
+
+.authentication-password input {
+  padding-inline-end: 48px;
+}
+
+.authentication-password input::-ms-reveal {
+  display: none;
+}
+
+.authentication-visibility {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: grid;
+  width: 40px;
+  place-items: center;
+  border-radius: var(--royal-radius-control);
+  color: var(--royal-text-secondary);
+  cursor: pointer;
+}
+
+.authentication-visibility:hover {
+  color: var(--royal-primary);
+}
+
+.authentication-submit {
+  min-height: var(--royal-control-height);
+  margin-top: 4px;
+  border-radius: var(--royal-radius-control);
+  background: var(--royal-primary);
+  color: var(--royal-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.authentication-submit:hover:enabled {
+  background: var(--royal-primary-hover);
+}
+
+.authentication-submit:disabled {
+  background: var(--royal-primary-hover);
+  cursor: wait;
+}
+
+.authentication-error {
+  overflow-wrap: anywhere;
+  color: var(--royal-error);
+}
+
+.authentication-alternate {
+  margin-top: 20px;
+  color: var(--royal-text-secondary);
+  text-align: center;
+}
+
+.authentication-alternate a {
+  color: var(--royal-primary);
+  font-weight: 600;
+}
+
+.authentication-alternate a:hover {
+  text-decoration: underline;
+}
+
+.authentication a[aria-disabled="true"] {
+  cursor: wait;
+}
+
+.authentication :focus-visible {
+  outline: 2px solid var(--royal-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .authentication {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .authentication-intro {
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .authentication-brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .authentication-story::before {
+    margin-bottom: 12px;
+  }
+
+  .authentication-story h2 {
+    text-wrap: wrap;
+  }
+
+  .authentication-description {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .authentication-features,
+  .authentication-tagline {
+    display: none;
+  }
+
+  .authentication-panel {
+    padding-block: 28px;
+  }
+}

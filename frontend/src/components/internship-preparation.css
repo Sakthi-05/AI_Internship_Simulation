@@ -1,0 +1,34 @@
+.internship-preparation { display: grid; gap: 20px; }
+.internship-preparation .onboarding-intro { margin-bottom: 0; }
+.internship-preparation h2 { font-size: 16px; font-weight: 650; }
+.internship-preparation h3 { font-size: 14px; font-weight: 650; }
+.preparation-panel, .preparation-ready {
+  padding: 14px 16px;
+  border: 1px solid var(--royal-border);
+  border-radius: var(--royal-radius-panel);
+  overflow-wrap: anywhere;
+}
+.preparation-ready, .preparation-status { display: flex; align-items: flex-start; gap: 12px; }
+.preparation-ready { background: var(--royal-background); }
+.preparation-ready svg, .preparation-expectations svg { flex: none; color: var(--royal-primary); }
+.preparation-profile dt, .preparation-expectations p, .preparation-actions p { color: var(--royal-text-secondary); }
+.preparation-profile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 10px 0 14px; }
+.preparation-profile dd { font-weight: 600; }
+.preparation-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.preparation-skills li { max-width: 100%; padding: 3px 8px; border-radius: 6px; background: var(--royal-background); color: var(--royal-primary); }
+.preparation-structure { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.preparation-structure div { display: flex; flex-direction: column-reverse; justify-content: start; padding: 8px 12px; background: var(--royal-background); border-radius: var(--royal-radius-panel); }
+.preparation-structure dd { color: var(--royal-primary); font-size: 18px; font-weight: 700; }
+.preparation-expectations { margin-top: 4px; }
+.preparation-expectations li { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+.preparation-expectations li + li { border-top: 1px solid var(--royal-border); }
+.preparation-actions { display: grid; justify-items: start; gap: 10px; border-top: 1px solid var(--royal-border); padding-top: 12px; }
+.preparation-link { display: inline-flex; align-items: center; }
+.preparation-status .onboarding-spinner { flex: none; margin-top: 3px; border-top-color: var(--royal-primary); }
+.preparation-status p + p { margin-top: 8px; }
+
+@media (max-width: 520px) {
+  .internship-preparation { gap: 16px; }
+  .preparation-profile { grid-template-columns: minmax(0, 1fr); }
+  .preparation-structure div { padding: 8px; }
+}

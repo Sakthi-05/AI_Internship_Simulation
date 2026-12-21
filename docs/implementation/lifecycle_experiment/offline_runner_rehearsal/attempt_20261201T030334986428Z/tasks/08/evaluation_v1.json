@@ -1,0 +1,66 @@
+{
+  "id": "7284ded7-c1b2-4067-b075-8544cf4e8bb4",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T01:37:36.960903+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 339,
+      "sha256": "17894c19e0f62c9709bbfa743f86884102a2c65a3514b8159d9f9292a576b04c"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The summary client reads the count field from the local reservations interface",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The summary client reads the count field from the local reservations interface in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for integrate an api"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "source_code",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

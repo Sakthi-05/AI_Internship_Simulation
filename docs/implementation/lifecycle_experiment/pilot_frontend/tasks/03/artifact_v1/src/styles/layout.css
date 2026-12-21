@@ -1,0 +1,8 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #20333a; background: #f4f7f6; }
+header, main, footer { padding: 1.25rem; max-width: 70rem; margin: auto; }
+nav ul { display: flex; gap: 1rem; padding: 0; list-style: none; }
+section { margin-block: 1rem; }
+a:focus-visible, button:focus-visible { outline: 3px solid #b04a00; outline-offset: 3px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; background: white; z-index: 2; }
+@media (max-width: 600px) { nav ul { flex-direction: column; } header, main, footer { padding: .75rem; } }

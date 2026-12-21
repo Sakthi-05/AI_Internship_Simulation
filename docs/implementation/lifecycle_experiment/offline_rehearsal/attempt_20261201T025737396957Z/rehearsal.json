@@ -1,0 +1,165 @@
+{
+  "mode": "offline_controlled_provider_fixtures",
+  "network_requests": 0,
+  "direct_progression_state_writes": 0,
+  "tasks": [
+    {
+      "sequence": 1,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7320.0
+    },
+    {
+      "sequence": 2,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 3,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 4,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 5,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 6,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 7,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 8,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 9,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 10,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 11,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 12,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 13,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 14,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 15,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 16,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 17,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 18,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 19,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    },
+    {
+      "sequence": 20,
+      "outcome": "APPROVED",
+      "domain_elapsed_seconds": 7200.0
+    }
+  ],
+  "sprints": [
+    {
+      "sprint": 1,
+      "status": "reviewed",
+      "remaining_seconds": null
+    },
+    {
+      "sprint": 2,
+      "status": "reviewed",
+      "remaining_seconds": null
+    },
+    {
+      "sprint": 3,
+      "status": "reviewed",
+      "remaining_seconds": null
+    },
+    {
+      "sprint": 4,
+      "status": "reviewed",
+      "remaining_seconds": null
+    }
+  ],
+  "events": [
+    {
+      "sprint": 1,
+      "mode": "written",
+      "verdict": "ACCEPTED"
+    },
+    {
+      "sprint": 2,
+      "mode": "written",
+      "verdict": "ACCEPTED"
+    },
+    {
+      "sprint": 2,
+      "mode": "technical_change",
+      "verdict": "ACCEPTED"
+    },
+    {
+      "sprint": 3,
+      "mode": "written",
+      "verdict": "ACCEPTED"
+    },
+    {
+      "sprint": 3,
+      "mode": "technical_change",
+      "verdict": "ACCEPTED"
+    },
+    {
+      "sprint": 4,
+      "mode": "technical_change",
+      "verdict": "ACCEPTED"
+    }
+  ],
+  "issues": [],
+  "status": "completed",
+  "pdf_bytes": 28720,
+  "workspace_status": "completed"
+}

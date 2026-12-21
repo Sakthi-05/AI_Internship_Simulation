@@ -22,6 +22,7 @@ class StudentProfile(Base, UUIDPKMixin, TimestampMixin):
     degree: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
     year_of_study: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     career_goal: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    career_goal_review: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB, nullable=True, deferred=True)
     skills: Mapped[List[str]] = mapped_column(JSONB, nullable=False, default=list)
     recommended_parameters: Mapped[Dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     baseline_competencies: Mapped[Dict[str, float]] = mapped_column(JSONB, nullable=False, default=dict)

@@ -1,0 +1,15 @@
+{
+  "label": "provisional_automated_reference_not_independent_human",
+  "submission_version": 1,
+  "task_specification_sha256": "f9b280308cdbcaf259f037201b691e9649eac26dd13b85076233b91e1a851949",
+  "artifact_sha256": "25c2e56b057eb25b8f931985873a871ec8eef4a019725851d080f66e805eeb64",
+  "criteria": {
+    "c1": {
+      "status": "unmet"
+    },
+    "c2": {
+      "status": "unmet"
+    }
+  },
+  "expected_outcome": "CHANGES_REQUESTED"
+}

@@ -1,4 +1,684 @@
-import { expect, test } from "@playwright/test";
+import { chromium, expect, test } from "@playwright/test";
+
+const workspaceFixtures = {
+  "/timing": { sprints: [], elapsed_seconds: 0, pause_count: 0 },
+  "/workplace/chat": { agents: [], messages: [], can_send: false, remaining: 0 },
+  "/workplace/events": { events: [], eligible: false },
+};
+
+async function openWorkspaceSection(page, name) {
+  const nav = page.getByRole("navigation", { name: "Internship navigation", exact: true });
+  await expect(page.getByRole("button", { name: "Toggle workspace navigation" })).toBeVisible();
+  if (await nav.isVisible()) {
+    await nav.getByRole("link", { name, exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "Toggle workspace navigation" }).click();
+    await page.getByRole("dialog", { name: "Workspace navigation" }).getByRole("link", { name, exact: true }).click();
+  }
+}
+
+test("versioned shell preserves section URLs, drafts and Defence across navigation", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "shell-student", role: "student", token: "synthetic", fullName: "Synthetic Student",
+  })));
+  const title = "Community Library Reservations and Accessibility Improvement Project";
+  let status = "active";
+  let sprintStatus = "active";
+  const started = new Date();
+  const deadline = new Date(started.getTime() + 30 * 60 * 1000).toISOString();
+  const reads = [];
+  const writes = [];
+  const sprintNames = ["Foundation", "Feature development", "Refinement", "Integration and completion"];
+  const milestones = sprintNames.map((name, index) => ({ sprint_number: index + 1, description: `${name} for the library catalogue.` }));
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const path = new URL(route.request().url()).pathname;
+    const suffix = path.split("/workspaces/shell")[1];
+    const method = route.request().method();
+    if (method === "GET") reads.push(path);
+    else writes.push(path);
+    if (path.endsWith("/technical-profile-v2/history")) return route.fulfill({ json: [{
+      revision: { id: "profile", role_label: "Full Stack Developer — Accessible Digital Services" },
+    }] });
+    if (path === "/api/students/me") return route.fulfill({ json: { full_name: "Synthetic Student", college: "Example College" } });
+    if (path.endsWith("/history")) return route.fulfill({ json: [{ id: "shell", title, status }] });
+    if (suffix === "") return route.fulfill({ json: {
+      id: "shell", title, status, profile_revision_id: "profile", initial_difficulty: "BEGINNER",
+      locked_stack: [{ technology_id: "react", technology_label: "React", purposes: [] }],
+      blueprint: { title, scenario: "Coordinate library catalogue access.", technology_ids: ["react"],
+        milestones, slots: [{ slot_id: "framework-slot-0-0", artifact_categories: ["project_readme"] }],
+      },
+      sprints: sprintNames.map((name, index) => ({
+        number: index + 1, name, milestone: milestones[index].description, planned_days: 7,
+        status: status === "completed" ? "completed" : index === 0 ? sprintStatus : "locked",
+        slots: Array.from({ length: 5 }, (_, slot) => ({
+          id: `slot-${index}-${slot}`, framework_slot_id: `framework-slot-${index}-${slot}`,
+          status: status === "completed" || (sprintStatus === "review" && index === 0) ? "accepted"
+            : index === 0 && slot === 0 ? "started" : "locked",
+          objective: index === 0 && slot === 0 ? "Implement catalogue" : "Complete the assigned core task",
+        })),
+      })),
+    } });
+    if (suffix === "/task") return route.fulfill({ json: status === "active" ? {
+      task_id: "draft-task", status: "started", task: { title: "Build catalogue", difficulty: "BEGINNER",
+        expected_hours: [3, 5], submission_format: "document", requirements: [], criteria: [] },
+    } : null });
+    if (suffix === "/task/draft-task/submissions") return route.fulfill({ json: {
+      format: "document", can_submit: true, draft: { revision: 1, document: "Saved introduction" },
+      scores: {}, unrelated_count: 0, submissions: [],
+    } });
+    if (suffix === "/task/draft-task/draft") {
+      return route.fulfill({ status: 503, json: { detail: "Simulated draft interruption" } });
+    }
+    if (suffix === "/timing") return route.fulfill({ json: { status, planned_seconds: 2419200, elapsed_seconds: 90, pause_count: 0, sprints: [] } });
+    if (suffix === "/final") return route.fulfill({ json: {
+      status: "completed", id: "report", generated_at: deadline,
+      data: { title, role: "Full Stack Developer", domain: "Web Development", stack: [], tasks: [], reviews: [],
+        planned_days: 28, active_duration: 90, baseline: { weighted_percentage: 70 }, initial_difficulty: "BEGINNER",
+        final_competencies: [], skills: [], workplace_dimensions: [], reference_index: {} },
+      synthesis: {},
+    } });
+    if (suffix === "/sprints/1/defence" && status === "completed") return route.fulfill({ json: {
+      status: "reviewed", questions: [], answers: {}, accepted_work: [], server_time: deadline,
+      competency_labels: { TC01: "Code quality", communication: "Communication", catalogue: "Catalogue design" },
+      assessment: { review_performance: 81, findings: [], sprint_competencies: [], cumulative_competencies: [
+        { id: "TC01", score: 85 }, { id: "communication", score: null }, { id: "catalogue", score: 76 },
+      ], levels: { sprint: {}, cumulative: { TC01: "assessed", catalogue: "assessed" } },
+      satisfaction: { category: "Neutral", reasons: [] }, learning: [], coverage_plan: [] },
+    } });
+    if (suffix === "/sprints/1/defence") return route.fulfill({ json: {
+      status: "started", questions: [{ id: "Q1", text: "Explain your catalogue requirements." }],
+      answers: { Q1: "Previously saved answer" }, accepted_work: [], answer_revision: 1,
+      deadline_at: deadline, started_at: started.toISOString(), server_time: new Date().toISOString(),
+    } });
+    if (suffix?.endsWith("/defence")) return route.fulfill({ json: null });
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+
+  await page.goto("/internships?workspace=shell&section=bad-section");
+  await expect(page).toHaveURL(/workspace=shell&section=overview/);
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Internship navigation", exact: true });
+  await expect(nav.getByText("Full Stack Developer — Accessible Digital Services")).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Toggle workspace navigation" });
+  await page.screenshot({ path: testInfo.outputPath("workspace-overview-expanded.png"), fullPage: true });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("title", "Overview");
+  await page.screenshot({ path: testInfo.outputPath("workspace-overview-collapsed.png"), fullPage: true });
+  await toggle.click();
+  const coreReads = () => reads.filter(path => ["/api/internships-v2/history", "/api/internships-v2/workspaces/shell"].includes(path)).length;
+  const beforeNavigation = coreReads();
+  await openWorkspaceSection(page, "Tasks");
+  await expect(page.getByRole("heading", { name: "Current task" })).toBeVisible();
+  const draft = page.getByLabel("Document draft");
+  await draft.fill("An unsaved working draft");
+  await page.screenshot({ path: testInfo.outputPath("workspace-tasks.png"), fullPage: true });
+  await openWorkspaceSection(page, "Virtual workplace");
+  await expect(page.getByRole("heading", { name: "Workplace inbox" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("workspace-workplace.png"), fullPage: true });
+  await page.goBack();
+  await expect(draft).toHaveValue("An unsaved working draft");
+  await page.goForward();
+  await expect(page).toHaveURL(/section=workplace/);
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("heading", { name: "Sprint progression" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("workspace-reviews.png"), fullPage: true });
+  await openWorkspaceSection(page, "Performance");
+  await expect(page.getByText(/after your first finalized sprint review/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("workspace-performance.png"), fullPage: true });
+  await openWorkspaceSection(page, "Project brief");
+  await expect(page.getByText("Coordinate library catalogue access.")).toBeVisible();
+  await expect(page.getByText("React", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Request alternative|Accept & start/ })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("workspace-brief.png"), fullPage: true });
+  await openWorkspaceSection(page, "My Internships");
+  await expect(page.getByRole("link", { name: title })).toHaveAttribute("aria-current", "page");
+  await openWorkspaceSection(page, "Profile");
+  await expect(page.getByText("Example College")).toBeVisible();
+  expect(coreReads()).toBe(beforeNavigation);
+  expect(writes.every(path => path.endsWith("/draft"))).toBe(true);
+  await openWorkspaceSection(page, "Project brief");
+  await page.reload();
+  await expect(page).toHaveURL(/workspace=shell&section=brief/);
+  await expect(page.getByText("Coordinate library catalogue access.")).toBeVisible();
+
+  for (const width of [1440, 1280, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await toggle.click();
+  const dialog = page.getByRole("dialog", { name: "Workspace navigation" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Project brief" })).toHaveAttribute("aria-current", "page");
+  await page.screenshot({ path: testInfo.outputPath("workspace-mobile-drawer.png"), fullPage: true });
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(toggle).toBeFocused();
+
+  status = "sprint_review";
+  sprintStatus = "review";
+  await page.reload();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("timer")).toBeVisible();
+  const defenceReads = () => reads.filter(path => path.endsWith("/defence")).length;
+  const beforeDefenceNavigation = defenceReads();
+  await openWorkspaceSection(page, "Overview");
+  await expect(page.getByRole("button", { name: "Pause internship" })).toBeDisabled();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByLabel("Explain your catalogue requirements.")).toHaveValue("Previously saved answer");
+  expect(defenceReads()).toBe(beforeDefenceNavigation);
+  expect(writes.some(path => path.endsWith("/defence/start"))).toBe(false);
+
+  status = "completed";
+  sprintStatus = "completed";
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Download.*PDF/i })).toBeVisible();
+  await openWorkspaceSection(page, "Performance");
+  await expect(page.getByText("Code quality · 85/100", { exact: true })).toBeVisible();
+  await expect(page.getByText("Communication · Insufficient evidence", { exact: true })).toBeVisible();
+  await expect(page.getByText("Catalogue design · 76/100", { exact: true })).toBeVisible();
+});
+
+test("an unauthorized workspace does not open the shell or expose its content", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "unauthorized", role: "student", token: "synthetic",
+  })));
+  await page.route("**/api/internships-v2/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    return path.endsWith("/history") ? route.fulfill({ json: [] })
+      : route.fulfill({ status: 404, json: { detail: { code: "INTERNSHIP_NOT_FOUND" } } });
+  });
+  await page.goto("/internships?workspace=another-student&section=brief");
+  await expect(page.getByRole("alert")).toContainText("INTERNSHIP_NOT_FOUND");
+  await expect(page.getByRole("navigation", { name: "Internship navigation" })).toHaveCount(0);
+});
+
+test("reconciles lifecycle writes and locks controls while the outcome is unresolved", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "lifecycle", role: "student", token: "synthetic",
+  })));
+  let status = "active";
+  let interrupted = true;
+  let failCheck = false;
+  let commit = true;
+  let writes = 0;
+  let reviewing = false;
+  const path = "/api/internships-v2/workspaces/lifecycle";
+  await page.route(url => url.pathname.startsWith("/api/internships-v2/"), route => {
+    const url = new URL(route.request().url());
+    const suffix = url.pathname.replace(path, "");
+    if (suffix === "/timing" && route.request().method() === "POST") {
+      writes++;
+      const action = route.request().postDataJSON().action;
+      if (commit) status = { pause: "paused", resume: reviewing ? "sprint_review" : "active", discontinue: "discontinued" }[action];
+      if (interrupted) return route.abort();
+    }
+    if (suffix === "/timing") {
+      if (failCheck) return route.abort();
+      return route.fulfill({ json: { status, planned_seconds: 2419200, elapsed_seconds: status === "paused" ? 3600 : 7200,
+        pause_count: Number(status === "paused"), sprints: [] } });
+    }
+    if (suffix === "") return route.fulfill({ json: {
+      id: "lifecycle", title: "Lifecycle project", status, locked_stack: [], initial_difficulty: "BEGINNER",
+      sprints: [{ number: 1, name: "Foundation", planned_days: 7, status: reviewing ? "review" : "active", slots: [
+        { id: "task-slot", objective: "Implement foundation", status: "started" },
+        { id: "conditional-slot", objective: "Check quality", status: "conditional_pass" },
+        { id: "accepted-slot", objective: "Supply evidence", status: "accepted" },
+      ] }],
+    } });
+    if (suffix.endsWith("/defence")) return route.fulfill({ json: {
+      status: "ready", questions: [], answers: {}, accepted_work: [], server_time: new Date().toISOString(),
+    } });
+    if (suffix === "/task") return route.fulfill({ json: { task_id: "historical-task", status: "started", task: {
+      title: "Current fixture task", difficulty: "INTERMEDIATE", expected_hours: [2, 4], requirements: [], criteria: [],
+      submission_format: "document",
+    } } });
+    if (suffix === "/submitted-tasks") return route.fulfill({ json: [{
+      task_id: "historical-task", slot_id: "task-slot", sequence: 1, title: "Historical task evidence", status: "started",
+    }] });
+    if (suffix.endsWith("/submissions")) return route.fulfill({ json: {
+      format: "document", can_submit: true, draft: { revision: 1, document: "Saved work" }, scores: {},
+      unrelated_count: 0, submissions: [{ id: "saved-submission", version: 1, status: "failed" }],
+    } });
+    if (suffix === "/workplace/chat") return route.fulfill({ json: { ...workspaceFixtures[suffix], can_send: true, remaining: 4 } });
+    if (suffix === "/workplace/events") return route.fulfill({ json: { events: [], eligible: true } });
+    const fixture = workspaceFixtures[suffix];
+    return route.fulfill({ json: fixture ?? [] });
+  });
+  await page.goto("/internships?workspace=lifecycle");
+  await expect(page.getByText("Initial baseline difficulty · beginner")).toBeVisible();
+  await expect(page.getByText("Current fixture task · Current task difficulty · intermediate", { exact: true })).toBeVisible();
+  await expect(page.getByText(/1 of 3 core tasks fully approved.*1 conditionally approved/)).toBeVisible();
+  await openWorkspaceSection(page, "Tasks");
+  await expect(page.getByLabel("Document draft")).toBeVisible();
+  await openWorkspaceSection(page, "Virtual workplace");
+  await expect(page.getByRole("button", { name: "Send workplace message" })).toBeVisible();
+  await openWorkspaceSection(page, "Overview");
+  const pause = page.getByRole("button", { name: "Pause internship" });
+  const resume = page.getByRole("button", { name: "Resume internship" });
+  await pause.click();
+  await expect(resume).toBeVisible();
+  await expect(page.getByText(/1.0 hours actionable elapsed/)).toBeVisible();
+  await openWorkspaceSection(page, "Tasks");
+  await expect(page.getByLabel("Document draft")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Retry evaluation" })).toHaveCount(0);
+  await openWorkspaceSection(page, "Virtual workplace");
+  await expect(page.getByRole("button", { name: "Send workplace message" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Check for a workplace event" })).toHaveCount(0);
+  await openWorkspaceSection(page, "Overview");
+  failCheck = true;
+  await resume.click();
+  await expect(page.getByRole("button", { name: "Retry status check" })).toBeVisible();
+  await expect(resume).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Discontinue internship" })).toBeDisabled();
+  failCheck = false;
+  await page.getByRole("button", { name: "Retry status check" }).click();
+  await expect(pause).toBeEnabled();
+  expect(writes).toBe(2);
+  commit = false;
+  await pause.click();
+  await expect(pause).toBeEnabled();
+  await expect(resume).toHaveCount(0);
+  commit = true;
+  interrupted = false;
+  await pause.click();
+  await expect(resume).toBeEnabled();
+  await resume.click();
+  await expect(pause).toBeEnabled();
+  reviewing = true;
+  status = "sprint_review";
+  await page.reload();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("button", { name: "Start defence" })).toBeEnabled();
+  await openWorkspaceSection(page, "Overview");
+  await pause.click();
+  await expect(resume).toBeEnabled();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("button", { name: "Start defence" })).toHaveCount(0);
+  await openWorkspaceSection(page, "Overview");
+  interrupted = true;
+  await page.getByRole("button", { name: "Discontinue internship" }).click();
+  await page.getByLabel("Reason for discontinuing").fill("Synthetic audit case");
+  await page.getByRole("button", { name: "Confirm discontinuation" }).click();
+  await expect(page.getByText(/discontinued ·/)).toBeVisible();
+  await expect(page.getByText("Task in progress.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Current task" })).toHaveCount(0);
+  await openWorkspaceSection(page, "Tasks");
+  await page.getByRole("button", { name: /Historical task evidence/ }).click();
+  await expect(page.getByText("Practical submission")).toBeVisible();
+  await expect(page.getByLabel("Document draft")).toHaveCount(0);
+  status = "completed";
+  await openWorkspaceSection(page, "Overview");
+  await page.reload();
+  await expect(page.getByText(/completed ·/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Discontinue internship" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Current task" })).toHaveCount(0);
+});
+
+test("a late generation read cannot update a different workspace", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "lifecycle", role: "student", token: "synthetic",
+  })));
+  let firstReads = 0;
+  let release;
+  const delayed = new Promise(resolve => { release = resolve; });
+  let pollingStarted;
+  const polling = new Promise(resolve => { pollingStarted = resolve; });
+  await page.route("**/api/internships-v2/**", async route => {
+    const suffix = new URL(route.request().url()).pathname.split("/api/internships-v2")[1];
+    if (suffix === "/history") return route.fulfill({ json: [
+      { id: "first", title: "First workspace", status: "active" },
+      { id: "second", title: "Second workspace", status: "completed" },
+    ] });
+    const [, , id, resource] = suffix.split("/");
+    const status = id === "first" ? "active" : "completed";
+    if (!resource) return route.fulfill({ json: { id, title: id === "first" ? "First workspace" : "Second workspace",
+      status, locked_stack: [], sprints: [] } });
+    if (resource === "timing") return route.fulfill({ json: { status, planned_seconds: 2419200, sprints: [] } });
+    if (resource === "task" && id === "first") {
+      firstReads++;
+      if (firstReads > 1) {
+        pollingStarted();
+        await delayed;
+      }
+      return route.fulfill({ json: { status: firstReads === 1 ? "generating" : "generation_failed" } }).catch(() => {});
+    }
+    if (resource === "task") return route.fulfill({ json: null });
+    return route.fulfill({ json: workspaceFixtures[suffix.replace(`/workspaces/${id}`, "")] ?? [] });
+  });
+  await page.goto("/internships?workspace=first&section=tasks");
+  try {
+    await expect(page.getByText("Generating and independently verifying the task…")).toBeVisible();
+    await polling;
+    await openWorkspaceSection(page, "My Internships");
+    await page.getByRole("link", { name: "Second workspace" }).click();
+    await expect(page.getByRole("heading", { name: "Second workspace" })).toBeVisible();
+  } finally { release(); }
+  await page.waitForTimeout(2700);
+  expect(firstReads).toBe(2);
+  await expect(page.getByRole("heading", { name: "Second workspace" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry task generation" })).toHaveCount(0);
+});
+
+test("generation polling reads only the task until a terminal result", async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "polling", role: "student", token: "synthetic",
+  })));
+  const reads = [];
+  let taskReads = 0;
+  let retries = 0;
+  let status = "generating";
+  let workspaceStatus = "active";
+  const prefix = "/api/internships-v2";
+  const workspacePath = "/workspaces/polling";
+  await page.route(url => url.pathname.startsWith(prefix), route => {
+    const path = new URL(route.request().url()).pathname.slice(prefix.length);
+    reads.push(path);
+    const suffix = path.replace(workspacePath, "");
+    if (path === workspacePath) return route.fulfill({ json: {
+      id: "polling", title: "Polling project", status: workspaceStatus, locked_stack: [], sprints: [],
+    } });
+    if (suffix === "/task") {
+      taskReads++;
+      return route.fulfill({ json: { status: taskReads >= 4 ? status === "generating" ? "generation_failed" : status : "generating",
+        task_id: status === "available" ? "generated-task" : null, task: status === "available" ? {
+          title: "Generated task", difficulty: "BEGINNER", expected_hours: [2, 4], requirements: [], criteria: [],
+        } : null,
+      } });
+    }
+    if (suffix === "/timing") return route.fulfill({ json: { status: workspaceStatus, planned_seconds: 2419200, elapsed_seconds: 0, pause_count: 0, sprints: [] } });
+    if (suffix === "/task/retry") {
+      retries++;
+      return route.fulfill({ json: { status: "available" } });
+    }
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=polling&section=tasks");
+  await expect(page.getByText("Generating and independently verifying the task…")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("assignment-preparing.png") });
+  reads.length = 0;
+  await openWorkspaceSection(page, "Overview");
+  await openWorkspaceSection(page, "Tasks");
+  await expect(page.getByRole("button", { name: "Retry task generation" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("assignment-failed.png") });
+  const measured = reads.filter(path => !path.includes("/workplace/"));
+  expect(measured).toEqual([workspacePath + "/task", workspacePath + "/task", workspacePath + "/task", workspacePath]);
+  await page.waitForTimeout(2700);
+  expect(taskReads).toBe(4);
+  // Replay the previous refresher's exact sequence against the same intercepted endpoints.
+  reads.length = 0;
+  await page.evaluate(async ({ prefix, workspacePath }) => {
+    for (let tick = 0; tick < 3; tick++) {
+      await fetch(prefix + "/history");
+      await Promise.all(["", "/task", "/artifacts", "/submitted-tasks"].map(suffix => fetch(prefix + workspacePath + suffix)));
+    }
+  }, { prefix, workspacePath });
+  expect(reads).toHaveLength(15);
+  console.log(`Generation status window: ${reads.length} prior-sequence requests; ${measured.length} current requests.`);
+  await openWorkspaceSection(page, "Overview");
+  await expect(page.getByRole("heading", { name: "Unable to prepare your assignment" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("assignment-retry-from-overview.png") });
+  status = "available";
+  await page.getByRole("button", { name: "Retry task generation" }).click();
+  await expect(page.getByRole("button", { name: "Start task" })).toBeVisible();
+  expect(retries).toBe(1);
+  await openWorkspaceSection(page, "Tasks");
+  await expect(page.getByRole("heading", { name: "Generated task" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("assignment-available.png") });
+  status = "generation_failed";
+  workspaceStatus = "paused";
+  await page.reload();
+  await expect(page.getByText("Resume the internship from Overview to retry assignment preparation.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry task generation" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open internship overview" })).toBeVisible();
+  workspaceStatus = "discontinued";
+  await page.reload();
+  await openWorkspaceSection(page, "Overview");
+  await expect(page.getByRole("heading", { name: "Polling project" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry task generation" })).toHaveCount(0);
+});
+
+const eligible = {
+  profile_revision_id: "fixture-revision", confirmed_stack_id: "fixture-stack", skill_snapshot_id: "fixture-skills",
+  baseline_attempt_id: "fixture-baseline", domain_id: "web_development", role_id: "frontend_developer",
+  initial_difficulty: "BEGINNER",
+};
+const framework = { role_id: eligible.role_id, sprints: Array.from({ length: 4 }, (_, index) => ({
+  number: index + 1, name: ["Foundation", "Feature development", "Refinement", "Handoff"][index],
+  planned_days: 7, slots: Array.from({ length: 5 }, () => ({ artifact_categories: ["source_code"] })),
+})) };
+
+async function installPreparationProfile(page) {
+  await page.route("**/api/students/me/technical-profile-v2", route => route.fulfill({ json: {
+    finalized: {
+      revision: { id: eligible.profile_revision_id, domain_label: "Web Development", role_label: "Frontend Developer" },
+      confirmed_stack_id: eligible.confirmed_stack_id, snapshot_id: eligible.skill_snapshot_id,
+      candidate_id: "fixture-confirmed", fingerprint: "fixture-fingerprint",
+      skills: Array.from({ length: 12 }, (_, index) => ({
+        id: `skill-${index}`, name: index === 0 ? "Accessible component design" : `Approved implementation skill ${index + 1}`,
+        self_rating: 5,
+      })),
+    },
+  } }));
+  await page.route("**/api/students/me/technical-profile-v2/drafts/fixture-revision", route => route.fulfill({ json: {
+    candidates: [
+      { id: "fixture-rejected", submitted_choices: [{ technology: "Discarded prototype" }] },
+      { id: "fixture-confirmed", fingerprint: "fixture-fingerprint",
+        submitted_choices: ["Svelte", "TypeScript", "UnoCSS"].map(technology => ({ technology })) },
+    ],
+  } }));
+}
+
+const restoredProject = {
+  id: "prepared-original", original_id: null, status: "verified", blueprint: {
+    title: "Library reservations", workplace_context: "Library staff", scenario: "Manage bookings.",
+    technology_ids: ["svelte", "typescript", "unocss"], objectives: ["Track availability"],
+    scope_boundaries: ["Local only"], out_of_scope: ["External services"], milestones: [], slots: [],
+  },
+};
+
+test("restores an in-flight alternative without replaying its request", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "briefing-fixture", role: "student", token: "fixture",
+  })));
+  await installPreparationProfile(page);
+  const alternative = { id: "saved-alternative", original_id: restoredProject.id, status: "generating" };
+  const writes = [];
+  await page.route("**/api/internships-v2/**", route => {
+    const endpoint = new URL(route.request().url()).pathname.split("/api/internships-v2")[1];
+    if (route.request().method() === "POST") writes.push(endpoint);
+    if (endpoint === "/eligibility") return route.fulfill({ json: eligible });
+    if (endpoint === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
+    if (endpoint === "/blueprints") return route.fulfill({ json: [restoredProject, alternative] });
+    return route.fulfill({ json: [] });
+  });
+  await page.goto("/internships");
+  await expect(page.getByText("Preparing your alternative project…")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: restoredProject.blueprint.title })).toBeVisible();
+  await expect(page.getByText("Preparing your alternative project…")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Accept & start internship" })).toBeDisabled();
+  alternative.status = "failed";
+  await expect(page.getByRole("button", { name: "Retry alternative blueprint" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Request alternative project" })).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+test("renders the confirmed custom stack and framework, then tracks generation and retry", async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "preparation-fixture", role: "student", token: "fixture",
+  })));
+  await installPreparationProfile(page);
+  let candidates = [];
+  let prepares = 0;
+  let retries = 0;
+  let confirms = 0;
+  let release;
+  const generating = new Promise(resolve => { release = resolve; });
+  await page.context().route("**/api/internships-v2/**", async route => {
+    const endpoint = new URL(route.request().url()).pathname.split("/api/internships-v2")[1];
+    if (endpoint === "/eligibility") return route.fulfill({ json: { ...eligible, initial_difficulty: "INTERMEDIATE" } });
+    if (endpoint === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
+    if (endpoint === "/blueprints") return route.fulfill({ json: candidates });
+    if (endpoint === "/blueprints/prepare") {
+      prepares++;
+      candidates = [{ ...restoredProject, status: "generating", blueprint: null }];
+      await generating;
+      return route.fulfill({ json: candidates[0] });
+    }
+    if (endpoint === "/blueprints/prepared-original/retry") {
+      retries++;
+      candidates = [restoredProject];
+      return route.fulfill({ json: restoredProject });
+    }
+    if (endpoint.endsWith("/confirm")) confirms++;
+    return route.fulfill({ json: [] });
+  });
+  await page.goto("/internships");
+  try {
+    await expect(page.getByRole("heading", { name: "You are ready to begin" })).toBeVisible();
+    await expect(page.getByText("Web Development", { exact: true })).toBeVisible();
+    await expect(page.getByText("Frontend Developer", { exact: true })).toBeVisible();
+    await expect(page.getByText("Svelte, TypeScript, UnoCSS")).toBeVisible();
+    await expect(page.getByText("Discarded prototype")).toHaveCount(0);
+    await expect(page.getByText("Intermediate", { exact: true })).toBeVisible();
+    await expect(page.getByText("Approved implementation skill 12")).toBeVisible();
+    await expect(page.getByText("28 days", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Internship structure" }).getByText("4", { exact: true })).toBeVisible();
+    await expect(page.getByText("20", { exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Project briefing" })).toHaveAttribute("aria-current", "step");
+    expect(prepares).toBe(0);
+    for (const width of [1440, 1280, 1024, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (width === 1440 || width === 390) {
+        await page.screenshot({ path: testInfo.outputPath(`internship-preparation-${width}.png`), fullPage: true });
+      }
+    }
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    const generate = page.getByRole("button", { name: "Generate internship project" });
+    await expect(generate).toBeFocused();
+    await expect(generate).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Preparing your internship project" })).toBeVisible();
+    await expect(generate).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => prepares).toBe(1);
+    const resumed = await page.context().newPage();
+    try {
+      await resumed.goto("/internships");
+      await expect(resumed.getByText("Your internship has not started yet.")).toBeVisible();
+      await resumed.setViewportSize({ width: 1440, height: 900 });
+      await resumed.screenshot({ path: testInfo.outputPath("internship-preparation-loading.png"), fullPage: true });
+    } finally {
+      await resumed.close();
+    }
+    candidates = [{ ...restoredProject, status: "failed", failure_code: "invalid_skill_opportunity", blueprint: null }];
+    release();
+    await expect(page.getByRole("heading", { name: "Unable to prepare your project" })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("internship-preparation-failure.png"), fullPage: true });
+    await page.getByRole("button", { name: "Retry blueprint" }).click();
+    await expect(page.getByRole("heading", { name: restoredProject.blueprint.title })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: restoredProject.blueprint.title })).toBeVisible();
+    expect([prepares, retries, confirms]).toEqual([1, 1, 0]);
+  } finally {
+    release();
+  }
+});
+
+test("reconciles an interrupted preparation without preparing or accepting again", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "preparation-fixture", role: "student", token: "fixture",
+  })));
+  await installPreparationProfile(page);
+  let submitted = false;
+  let listingUnavailable = true;
+  const operations = [];
+  await page.route("**/api/internships-v2/**", route => {
+    const endpoint = new URL(route.request().url()).pathname.split("/api/internships-v2")[1];
+    if (route.request().method() === "POST") operations.push(endpoint);
+    if (endpoint === "/eligibility") return route.fulfill({ json: eligible });
+    if (endpoint === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
+    if (endpoint === "/blueprints") {
+      if (submitted && listingUnavailable) {
+        listingUnavailable = false;
+        return route.abort();
+      }
+      return route.fulfill({ json: submitted ? [restoredProject] : [] });
+    }
+    if (endpoint === "/blueprints/prepare") {
+      submitted = true;
+      return route.abort();
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.goto("/internships");
+  await page.getByRole("button", { name: "Generate internship project" }).click();
+  await expect(page.getByRole("heading", { name: "Check your project status" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry blueprint" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check project status" }).click();
+  await expect(page.getByRole("heading", { name: restoredProject.blueprint.title })).toBeVisible();
+  expect(operations).toEqual(["/blueprints/prepare"]);
+});
+
+test("waits for eligibility and hides generation when prerequisites are incomplete", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "preparation-fixture", role: "student", token: "fixture",
+  })));
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  await page.route("**/api/internships-v2/**", async route => {
+    if (new URL(route.request().url()).pathname.endsWith("/eligibility")) {
+      await waiting;
+      return route.fulfill({ status: 409, json: { detail: { code: "CURRENT_BASELINE_REQUIRED" } } });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.goto("/internships");
+  try {
+    await expect(page.getByText("Checking internship eligibility…")).toBeVisible();
+    await expect(page.getByText("You are ready to begin")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Generate internship project" })).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole("link", { name: "Return to internship setup" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Generate internship project" })).toHaveCount(0);
+});
+
+test("signing out from preparation preserves the saved candidate for re-login", async ({ page }) => {
+  const candidate = { id: "saved-failure", original_id: null, status: "failed", failure_code: "invalid_skill_opportunity", blueprint: null };
+  const mutations = [];
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/login") return route.fulfill({ json: {
+      student_id: "saved-student", access_token: "fixture", role: "student", email: "student@example.invalid",
+    } });
+    if (route.request().method() !== "GET") mutations.push(path);
+    if (path.endsWith("/configuration")) return route.fulfill({ json: { next_action: "check_internship_eligibility" } });
+    if (path.endsWith("/eligibility")) return route.fulfill({ json: eligible });
+    if (path.endsWith("/blueprints")) return route.fulfill({ json: [candidate] });
+    return route.fulfill({ json: [] });
+  });
+  async function signIn() {
+    await page.getByLabel("Email address").fill("student@example.invalid");
+    await page.getByLabel("Password", { exact: true }).fill("fixture-password-1234");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Unable to prepare your project" })).toBeVisible();
+  }
+  await page.goto("/login");
+  await signIn();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await signIn();
+  await expect(page.getByRole("button", { name: "Retry blueprint" })).toBeVisible();
+  expect(mutations).toEqual([]);
+});
 
 test("student reviews a verified blueprint, resumes after task generation fails, and starts the task", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -9,41 +689,64 @@ test("student reviews a verified blueprint, resumes after task generation fails,
     title: "Community Library",
     workplace_context: "A simulated library team",
     scenario: "Manage event reservations locally.",
+    problem_statement: "Staff cannot reliably track remaining venue capacity.",
+    stakeholders: ["Booking coordinators"],
     objectives: ["Track capacity"],
+    modules: ["Reservations · Maintain local bookings."],
+    functional_requirements: ["Record a booking."],
+    nonfunctional_requirements: ["Maintain a reproducible local setup."],
+    resources: { development_environment: "local", dataset_strategy: "synthetic", assumptions: ["Sample bookings can be prepared locally."] },
     scope_boundaries: ["One branch"],
     out_of_scope: ["Paid integrations"],
     milestones: Array.from({ length: 4 }, (_, index) => ({ sprint_number: index + 1, description: "Build the next project capability" })),
-    slots: [{ artifact_categories: ["project_readme"] }],
-    technology_ids: ["react", "javascript"],
+    slots: [{ artifact_categories: ["project_readme"], context: "Hidden future task instructions" }],
+    technology_ids: ["svelte", "typescript", "unocss"],
   };
   const original = { id: "original", original_id: null, status: "verified", blueprint };
   const alternate = {
     id: "alternate", original_id: "original", status: "verified",
-    blueprint: { ...blueprint, title: "Community Workshop" },
+    blueprint: { ...blueprint, title: "Community Workshop Enrollment and Equipment Reservations", scenario: "Coordinate workshop enrollment." },
   };
   let candidates = [];
   let workspace = null;
   let task = null;
+  let blueprintRetries = 0;
+  let releaseAlternative;
+  const waitForAlternative = new Promise(resolve => { releaseAlternative = resolve; });
+  let releaseConfirmation;
+  const waitForConfirmation = new Promise(resolve => { releaseConfirmation = resolve; });
+  let confirmations = 0;
+  await installPreparationProfile(page);
   await page.route("**/api/internships-v2/**", async route => {
     const request = route.request();
     const endpoint = new URL(request.url()).pathname.split("/api/internships-v2")[1];
     const isPost = request.method() === "POST";
     if (endpoint === "/history") return route.fulfill({ json: workspace ? [workspace] : [] });
     if (endpoint === "/eligibility") return route.fulfill({
-      json: { role_id: "frontend_developer", initial_difficulty: "BEGINNER" },
+      json: eligible,
     });
+    if (endpoint === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
     if (endpoint === "/blueprints") return route.fulfill({ json: candidates });
     if (isPost && endpoint === "/blueprints/prepare") {
+      const failed = { id: original.id, original_id: null, status: "failed", failure_code: "invalid_skill_opportunity" };
+      candidates = [failed];
+      return route.fulfill({ json: failed });
+    }
+    if (isPost && endpoint === "/blueprints/original/retry") {
+      blueprintRetries++;
       candidates = [original];
       return route.fulfill({ json: original });
     }
     if (isPost && endpoint === "/blueprints/original/alternative") {
+      await waitForAlternative;
       candidates = [original, alternate];
       return route.fulfill({ json: alternate });
     }
     if (isPost && endpoint === "/blueprints/alternate/confirm") {
+      confirmations++;
+      await waitForConfirmation;
       workspace = {
-        id: "workspace", title: alternate.blueprint.title, status: "active",
+        id: "workspace", blueprint_id: alternate.id, title: alternate.blueprint.title, status: "active",
         locked_stack: [{ technology_id: "react" }],
         sprints: alternate.blueprint.milestones.map(item => ({
           ...item, number: item.sprint_number, name: "Sprint " + item.sprint_number,
@@ -57,10 +760,8 @@ test("student reviews a verified blueprint, resumes after task generation fails,
     if (endpoint === "/workspaces/workspace") return route.fulfill({ json: workspace });
     if (endpoint === "/workspaces/workspace/artifacts") return route.fulfill({ json: [] });
     if (endpoint === "/workspaces/workspace/submitted-tasks") return route.fulfill({ json: [] });
-    if (endpoint === "/workspaces/workspace/workplace/chat") return route.fulfill({ json: {
-      agents: [], messages: [], can_send: false, remaining: 0,
-    } });
-    if (endpoint === "/workspaces/workspace/workplace/events") return route.fulfill({ json: { events: [], eligible: false } });
+    const workspaceFixture = workspaceFixtures[endpoint.replace("/workspaces/workspace", "")];
+    if (workspaceFixture) return route.fulfill({ json: workspaceFixture });
     if (endpoint === "/workspaces/workspace/task/task/submissions") return route.fulfill({ json: {
       format: "zip", draft: { revision: 0, document: "" }, submissions: [], can_submit: true, scores: {}, unrelated_count: 0,
     } });
@@ -83,22 +784,241 @@ test("student reviews a verified blueprint, resumes after task generation fails,
   });
 
   await page.goto("/internships");
-  await page.getByRole("button", { name: "Generate blueprint" }).click();
+  await page.getByRole("button", { name: "Generate internship project" }).click();
+  await expect(page.getByRole("alert")).toContainText("Your technical profile and assessment results are safe");
+  await expect(page.getByRole("button", { name: "Accept & start internship" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry blueprint" }).click();
   await expect(page.getByRole("heading", { name: "Community Library" })).toBeVisible();
-  await page.getByRole("button", { name: "Generate one alternative" }).click();
-  await page.getByRole("radio", { name: "Community Workshop" }).check();
-  await page.getByRole("button", { name: "Review start" }).click();
-  await expect(page.getByText("Starting locks this blueprint and technology stack for the internship.")).toBeVisible();
-  await page.getByRole("button", { name: "Confirm and start internship" }).click();
+  expect(blueprintRetries).toBe(1);
+  await expect(page.getByText(blueprint.problem_statement)).toBeVisible();
+  await expect(page.getByText(blueprint.scenario)).toBeVisible();
+  await expect(page.getByText("Booking coordinators")).toBeVisible();
+  await expect(page.getByText(blueprint.modules[0])).toBeVisible();
+  await expect(page.getByText(blueprint.functional_requirements[0])).toBeVisible();
+  await expect(page.getByText("Svelte", { exact: true })).toBeVisible();
+  await expect(page.getByText("Beginner", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hidden future task instructions")).toHaveCount(0);
+  const sprints = page.locator(".briefing-roadmap summary");
+  await expect(sprints).toHaveCount(4);
+  await sprints.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(sprints.nth(1).locator("..")).toHaveAttribute("open", "");
+  for (const width of [1440, 1280, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width === 1440 || width === 390) await page.screenshot({
+      path: testInfo.outputPath(`project-briefing-${width}.png`), fullPage: true,
+    });
+  }
+  await sprints.nth(2).click();
+  await sprints.nth(3).click();
+  await page.locator(".briefing-roadmap").locator("..").screenshot({ path: testInfo.outputPath("project-roadmap-expanded.png") });
+  const accept = page.getByRole("button", { name: "Accept & start internship" });
+  const acknowledge = page.getByRole("checkbox", { name: /I have reviewed the project scope/ });
+  await expect(accept).toBeDisabled();
+  try {
+    await page.getByRole("button", { name: "Request alternative project" }).click();
+    await expect(page.getByText("Preparing your alternative project…")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Community Library" })).toBeVisible();
+    await expect(accept).toBeDisabled();
+    await page.screenshot({ path: testInfo.outputPath("project-alternative-generating.png"), fullPage: true });
+  } finally { releaseAlternative(); }
+  await expect(page.getByRole("radio", { name: /Community Workshop/ })).toBeVisible();
+  await acknowledge.check();
+  await page.getByRole("radio", { name: /Community Library/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "Community Workshop" })).toBeVisible();
+  await expect(page.getByText(alternate.blueprint.scenario)).toBeVisible();
+  await expect(page.getByText(blueprint.scenario)).toHaveCount(0);
+  await expect(acknowledge).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Request alternative project" })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("project-alternative-selected.png"), fullPage: true });
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /Community Library/ })).toBeChecked();
+  await expect(acknowledge).not.toBeChecked();
+  await page.getByRole("radio", { name: /Community Workshop/ }).check();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await acknowledge.check();
+  try {
+    await accept.click();
+    await expect(page.getByText("Confirming your project…")).toBeVisible();
+    await expect(accept).toBeDisabled();
+    await page.screenshot({ path: testInfo.outputPath("project-confirmation.png"), fullPage: true });
+  } finally { releaseConfirmation(); }
+  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  await openWorkspaceSection(page, "Tasks");
   await expect(page.getByText("The AI provider rejected the configured credentials. Your progress is saved.")).toBeVisible();
   await page.getByRole("button", { name: "Retry task generation" }).click();
   await expect(page.getByRole("heading", { name: "Set up the project" })).toBeVisible();
   await page.getByRole("button", { name: "Start task" }).click();
   await expect(page.getByText("Task in progress.", { exact: false })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Community Workshop" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
   await expect(page.getByText("Task in progress.", { exact: false })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Internship sprints" })).toBeVisible();
+  expect(confirmations).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: testInfo.outputPath("internship-workspace-mobile.png"), fullPage: true });
-})
+});
+
+for (const outcome of ["committed", "still generating", "no workspace", "check unavailable", "stale"]) {
+  test(`recovers an ambiguous confirmation: ${outcome}`, async ({ page }, testInfo) => {
+    await installPreparationProfile(page);
+    await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+      studentId: "fixture", role: "student", token: "fixture",
+    })));
+    const candidate = {
+      id: "original", original_id: null, status: "verified", blueprint: {
+        title: "Library reservations", workplace_context: "Library staff", scenario: "Manage bookings.",
+        technology_ids: ["react"], objectives: ["Track books"], scope_boundaries: ["Local only"],
+        out_of_scope: ["Paid integrations"], milestones: [], slots: [],
+      },
+    };
+    const workspace = {
+      id: "workspace", blueprint_id: candidate.id, title: candidate.blueprint.title,
+      status: "active", locked_stack: [], sprints: [],
+    };
+    let available = [candidate];
+    let current = null;
+    let confirmations = 0;
+    let checks = 0;
+    let alternative = false;
+    await page.route("**/api/internships-v2/**", async route => {
+      const path = new URL(route.request().url()).pathname.split("/api/internships-v2")[1];
+      if (path === "/current") {
+        checks++;
+        if (outcome === "check unavailable" && checks === 1) return route.abort();
+        return route.fulfill({ json: current });
+      }
+      if (path === "/history") return route.fulfill({ json: current ? [current] : [] });
+      if (path === "/eligibility") return route.fulfill({ json: eligible });
+      if (path === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
+      if (path === "/blueprints") return route.fulfill({ json: available });
+      if (path === "/blueprints/original/alternative") {
+        alternative = true;
+        const failed = { id: "alternative", original_id: candidate.id, status: "failed", failure_code: "invalid_skill_opportunity" };
+        available = [candidate, failed];
+        return route.fulfill({ json: failed });
+      }
+      if (path === "/blueprints/prepare") {
+        available = [candidate];
+        return route.fulfill({ json: candidate });
+      }
+      if (path === "/blueprints/original/confirm") {
+        confirmations++;
+        if (outcome === "stale") {
+          available = [];
+          return route.fulfill({ status: 409, json: { detail: { code: "STALE_BLUEPRINT" } } });
+        }
+        if (outcome !== "no workspace") current = workspace;
+        return route.abort();
+      }
+      if (path === "/workspaces/workspace") return route.fulfill({ json: workspace });
+      if (path === "/workspaces/workspace/task") return route.fulfill({ json: outcome === "still generating"
+        ? { status: "generating" } : { status: "generation_failed", failure_code: "provider_authentication_failed" } });
+      const workspaceFixture = workspaceFixtures[path.replace("/workspaces/workspace", "")];
+      if (workspaceFixture) return route.fulfill({ json: workspaceFixture });
+      return route.fulfill({ json: [] });
+    });
+    await page.goto("/internships");
+    await expect(page.getByRole("heading", { name: candidate.blueprint.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Business problem" })).toHaveCount(0);
+    if (outcome === "committed") {
+      await page.getByRole("button", { name: "Request alternative project" }).click();
+      await expect(page.getByRole("button", { name: "Retry alternative blueprint" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: candidate.blueprint.title })).toBeVisible();
+      expect(alternative).toBe(true);
+    }
+    await page.getByRole("checkbox", { name: /I have reviewed the project scope/ }).check();
+    await page.getByRole("button", { name: "Accept & start internship" }).click();
+    if (outcome === "check unavailable") {
+      await expect(page.getByText("We could not confirm whether your internship started.", { exact: false })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Accept & start internship" })).toBeDisabled();
+      await page.screenshot({ path: testInfo.outputPath("project-confirmation-recovery.png"), fullPage: true });
+      await page.getByRole("button", { name: "Retry status check" }).click();
+    }
+    if (outcome === "no workspace") {
+      await expect(page.getByRole("alert")).toContainText("No internship was found");
+      await expect(page.getByRole("button", { name: "Accept & start internship" })).toBeDisabled();
+    } else if (outcome === "stale") {
+      await expect(page.getByRole("button", { name: "Accept & start internship" })).toHaveCount(0);
+      await page.getByRole("button", { name: "Generate internship project" }).click();
+      await expect(page.getByRole("heading", { name: candidate.blueprint.title })).toBeVisible();
+    } else {
+      await expect(page).toHaveURL(/workspace=workspace/);
+      await openWorkspaceSection(page, "Tasks");
+      if (outcome === "still generating") {
+        await expect(page.getByText("Generating and independently verifying the task…")).toBeVisible();
+      } else {
+        await expect(page.getByRole("button", { name: "Retry task generation" })).toBeVisible();
+        await page.reload();
+        await expect(page.getByRole("button", { name: "Retry task generation" })).toBeVisible();
+      }
+    }
+    expect(confirmations).toBe(1);
+  });
+}
+
+test("restores the backend workspace after a browser restart and explicit sign-out and re-login", async ({ baseURL }) => {
+  const workspace = {
+    id: "resume-workspace", title: "Library reservations", status: "active", sprints: [], locked_stack: [],
+  };
+  let loginCount = 0;
+  async function installRoutes(context) {
+    await context.route(url => url.pathname.startsWith("/api/"), async route => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/auth/login")) {
+        loginCount++;
+        return route.fulfill({ json: {
+          student_id: "fixture", access_token: `fixture-${loginCount}`, role: "student", email: "student@example.invalid",
+        } });
+      }
+      if (path.endsWith("/configuration")) {
+        return route.fulfill({ json: { next_action: "resume_internship" } });
+      }
+      if (path.endsWith("/eligibility")) {
+        return route.fulfill({ status: 409, json: { detail: { code: "ACTIVE_INTERNSHIP" } } });
+      }
+      if (path.endsWith("/current") || path.endsWith("/resume-workspace")) return route.fulfill({ json: workspace });
+      if (path.endsWith("/task")) return route.fulfill({ json: { status: "generation_failed" } });
+      const workspaceFixture = workspaceFixtures[path.split("/resume-workspace")[1]];
+      if (workspaceFixture) return route.fulfill({ json: workspaceFixture });
+      return route.fulfill({ json: [] });
+    });
+  }
+  async function signIn(page) {
+    await page.getByLabel("Email address").fill("student@example.invalid");
+    await page.getByLabel("Password", { exact: true }).fill("fixture-password-1234");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/workspace=resume-workspace/);
+    await expect(page.getByRole("heading", { name: workspace.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry task generation" })).toBeVisible();
+  }
+  const first = await chromium.launch({ channel: "msedge" });
+  let storageState;
+  try {
+    const context = await first.newContext({ baseURL });
+    await installRoutes(context);
+    const page = await context.newPage();
+    await page.goto("/login");
+    await signIn(page);
+    storageState = await context.storageState();
+  } finally {
+    await first.close();
+  }
+  const restarted = await chromium.launch({ channel: "msedge" });
+  try {
+    const context = await restarted.newContext({ baseURL, storageState });
+    await installRoutes(context);
+    const page = await context.newPage();
+    await page.goto("/internships");
+    await expect(page).toHaveURL(/workspace=resume-workspace/);
+    await expect(page.getByRole("heading", { name: workspace.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry task generation" })).toBeVisible();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await signIn(page);
+    expect(loginCount).toBe(2);
+  } finally {
+    await restarted.close();
+  }
+});

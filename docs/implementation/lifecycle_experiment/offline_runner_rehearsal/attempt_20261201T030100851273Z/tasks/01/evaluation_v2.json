@@ -1,0 +1,18 @@
+{
+  "id": "7c311e48-aa1f-48e6-ab33-312634557d3f",
+  "version": 2,
+  "format": "zip",
+  "submitted_at": "2026-12-01T10:35:02.553698+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 311,
+      "sha256": "698daf0a37c733d5f39641dad7364ebdebca6f5814f961d25d9c3aef098b2138"
+    }
+  ],
+  "status": "failed",
+  "failure_code": "provider_unavailable",
+  "outcome": null,
+  "evaluation": null,
+  "excluded": false
+}

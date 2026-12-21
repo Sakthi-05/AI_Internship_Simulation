@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "network_requests": 0,
+  "tasks": 20,
+  "sprints": 4,
+  "pdf": true,
+  "fixture_based": true,
+  "direct_progression_state_writes": 0
+}

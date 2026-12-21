@@ -1,0 +1,66 @@
+{
+  "id": "338471f4-e085-42b8-a515-9d0ba5dca443",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T23:38:24.128338+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 319,
+      "sha256": "adecf1f1036239de76b8f1d1d92418d1d6b1251cbee6e16bf1052431161f0d60"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The confirmation view reports which room and date were selected",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The confirmation view reports which room and date were selected in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for refine the final interface"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "ui_component",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

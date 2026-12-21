@@ -33,6 +33,7 @@ class PublicQuestion(BaseModel):
     primary_skill_id: str
     complexity: str
     importance: str
+    target_level: int | None = None
 
 
 class SavedAnswer(BaseModel):

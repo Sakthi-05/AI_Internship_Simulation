@@ -1,0 +1,156 @@
+[
+  {
+    "operation_id": "4ec5e5ef-4a79-414b-9c90-eb7b66ae064f",
+    "operation": "baseline_generation",
+    "attempt": 1,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:10:36.846503+05:30",
+    "finished_at": "2026-12-01 08:09:48.838193+05:30",
+    "latency_ms": 0,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 10916,
+      "promptTokenCount": 4366,
+      "candidatesTokenCount": 6550
+    },
+    "outcome": "validated",
+    "published_at": "2026-12-01 08:09:48.838193+05:30"
+  },
+  {
+    "operation_id": "4ec5e5ef-4a79-414b-9c90-eb7b66ae064f",
+    "operation": "baseline_generation",
+    "attempt": 2,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:10:53.628588+05:30",
+    "finished_at": "2026-12-01 08:09:48.838193+05:30",
+    "latency_ms": 0,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 13193,
+      "promptTokenCount": 11067,
+      "candidatesTokenCount": 2126
+    },
+    "outcome": "validated",
+    "published_at": "2026-12-01 08:09:48.838193+05:30"
+  },
+  {
+    "operation_id": "7451c3e8-f63c-4b52-ae81-735403074ae8",
+    "operation": "blueprint_generation",
+    "attempt": 1,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:12:31.036882+05:30",
+    "finished_at": "2026-12-01 08:14:38.509447+05:30",
+    "latency_ms": 127472,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 10470,
+      "promptTokenCount": 7272,
+      "candidatesTokenCount": 3198
+    },
+    "outcome": "validated",
+    "published_at": "2026-12-01 08:14:42.289270+05:30"
+  },
+  {
+    "operation_id": "7451c3e8-f63c-4b52-ae81-735403074ae8",
+    "operation": "blueprint_generation",
+    "attempt": 2,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:12:38.694394+05:30",
+    "finished_at": "2026-12-01 08:14:42.270219+05:30",
+    "latency_ms": 123575,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 9355,
+      "promptTokenCount": 8409,
+      "candidatesTokenCount": 946
+    },
+    "outcome": "validated",
+    "published_at": "2026-12-01 08:14:42.289270+05:30"
+  },
+  {
+    "operation_id": "330006e3-a234-49e5-97c6-e07becb9d2fc",
+    "operation": "task_generation",
+    "attempt": 1,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:12:42.552815+05:30",
+    "finished_at": "2026-12-01 08:14:50.087075+05:30",
+    "latency_ms": 127534,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 3624,
+      "promptTokenCount": 2688,
+      "candidatesTokenCount": 936
+    },
+    "outcome": "provider_success",
+    "published_at": "2026-12-01 08:14:58.184233+05:30"
+  },
+  {
+    "operation_id": "330006e3-a234-49e5-97c6-e07becb9d2fc",
+    "operation": "task_generation",
+    "attempt": 2,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:12:50.273577+05:30",
+    "finished_at": "2026-12-01 08:14:58.176202+05:30",
+    "latency_ms": 127902,
+    "http_status": 200,
+    "usage": {
+      "totalTokenCount": 3501,
+      "promptTokenCount": 2405,
+      "candidatesTokenCount": 1096
+    },
+    "outcome": "validated",
+    "published_at": "2026-12-01 08:14:58.184233+05:30"
+  },
+  {
+    "operation_id": "77453b84-3927-423f-84b7-1038bf5b411f",
+    "operation": "task_evaluation",
+    "attempt": 1,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:16:49.208111+05:30",
+    "finished_at": "2026-12-01 10:18:47.520214+05:30",
+    "latency_ms": 7318312,
+    "http_status": 503,
+    "usage": {},
+    "outcome": "provider_failure",
+    "published_at": null
+  },
+  {
+    "operation_id": "77453b84-3927-423f-84b7-1038bf5b411f",
+    "operation": "task_evaluation",
+    "attempt": 2,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:16:52.366126+05:30",
+    "finished_at": "2026-12-01 10:18:47.520214+05:30",
+    "latency_ms": 7315154,
+    "http_status": 503,
+    "usage": {},
+    "outcome": "provider_failure",
+    "published_at": null
+  },
+  {
+    "operation_id": "bcca5d4b-deff-4c05-9fda-3efc5120b355",
+    "operation": "task_evaluation",
+    "attempt": 1,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:18:21.864985+05:30",
+    "finished_at": "2026-12-01 10:18:48.520214+05:30",
+    "latency_ms": 7226655,
+    "http_status": 503,
+    "usage": {},
+    "outcome": "provider_failure",
+    "published_at": null
+  },
+  {
+    "operation_id": "bcca5d4b-deff-4c05-9fda-3efc5120b355",
+    "operation": "task_evaluation",
+    "attempt": 2,
+    "model": "gemini-3.5-flash-lite",
+    "started_at": "2026-12-01 08:18:23.965832+05:30",
+    "finished_at": "2026-12-01 10:18:48.520214+05:30",
+    "latency_ms": 7224554,
+    "http_status": null,
+    "usage": {},
+    "outcome": "provider_failure",
+    "published_at": null
+  }
+]

@@ -7,6 +7,24 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user
 from app.models import StudentSuspension, TechnicalProfileRevision, User
+from app.models import InternshipWorkspace, Simulation
+from app.models.enums import SimulationStatus
+from app.models.internship_workspace import IN_PROGRESS_WORKSPACE_STATES
+
+
+def has_active_internship(db: Session, student_id: str) -> bool:
+    return bool(db.scalar(select(Simulation.id).where(
+        Simulation.student_id == student_id,
+        Simulation.status.in_((SimulationStatus.NOT_STARTED, SimulationStatus.IN_PROGRESS)),
+    ).limit(1)) or db.scalar(select(InternshipWorkspace.id).where(
+        InternshipWorkspace.student_id == student_id,
+        InternshipWorkspace.status.in_(IN_PROGRESS_WORKSPACE_STATES),
+    ).limit(1)))
+
+
+def require_current_creation_route(db: Session, student_id: str) -> None:
+    if db.scalar(select(User.role).where(User.student_id == student_id)) == "student":
+        raise HTTPException(409, {"code": "STACK_FIRST_REQUIRED", "message": "Create new internships from the verified blueprint flow."})
 
 
 def lock_student(db: Session, student_id: str, *, require_active_student: bool = False,

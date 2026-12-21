@@ -1,0 +1,73 @@
+{
+  "slot_id": "541edb1d-2330-425e-8378-e40274019247",
+  "framework_slot_id": "frontend_s1_t1",
+  "sequence": 1,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "10e196d1-b74f-41ce-85f9-a39ceaa39671",
+  "version": 1,
+  "assigned_at": "2026-12-01T03:06:23.371486Z",
+  "started_at": "2026-12-01T03:06:23.709519Z",
+  "task": {
+    "title": "Set up the frontend project",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Set up the frontend project",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A runnable application shell"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for set up the frontend project.",
+    "implementation_outcomes": [
+      "A runnable application shell"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC08"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "project_readme",
+      "source_code"
+    ],
+    "difficulty": "BEGINNER",
+    "expected_hours": [
+      2,
+      4
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The local entry point loads an application shell with the reservations heading",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {},
+  "adaptation": null
+}

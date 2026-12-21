@@ -1,0 +1,44 @@
+{
+  "total_operations": 65,
+  "categories": [
+    {
+      "category": "Validated completion",
+      "count": 30,
+      "percentage": 46.15384615384615
+    },
+    {
+      "category": "Grounding rejection",
+      "count": 27,
+      "percentage": 41.53846153846154
+    },
+    {
+      "category": "Other structured validation rejection",
+      "count": 3,
+      "percentage": 4.615384615384615
+    },
+    {
+      "category": "Blocked before AI invocation",
+      "count": 0,
+      "percentage": 0.0
+    },
+    {
+      "category": "Confirmed provider or network failure",
+      "count": 0,
+      "percentage": 0.0
+    },
+    {
+      "category": "Incomplete or interrupted",
+      "count": 0,
+      "percentage": 0.0
+    },
+    {
+      "category": "Failure cause indeterminate",
+      "count": 5,
+      "percentage": 7.6923076923076925
+    }
+  ],
+  "unresolved_failure_codes": {
+    "provider_authentication_failed": 5
+  },
+  "method": "One final-synthesis operation per recorded operation id; retries and corrections remain within that operation."
+}

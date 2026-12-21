@@ -1,0 +1,102 @@
+{
+  "slot_id": "edd08c9f-f0cd-4b20-8eae-f5851484b8a9",
+  "framework_slot_id": "frontend_s2_t4",
+  "sequence": 9,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "958e725d-1652-4ec6-8369-a8312e7adaf6",
+  "version": 1,
+  "assigned_at": "2026-12-01T20:09:55.993963Z",
+  "started_at": "2026-12-01T20:09:55.999963Z",
+  "task": {
+    "title": "Render dynamic data",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Render dynamic data",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Views that render data and empty states correctly"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for render dynamic data.",
+    "implementation_outcomes": [
+      "Views that render data and empty states correctly"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "7841e285-6a8d-408f-9e97-e07fc2f084e7"
+    ],
+    "skill_ids": [
+      "frontend_ui_implementation",
+      "frontend_developer_stack_react"
+    ],
+    "competency_ids": [
+      "TC07"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The room cards display the availability value from each fixture row",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s2_t3": [
+      {
+        "artifact_id": "03bbad64-26c2-47de-81a0-4cc41b63b1a1",
+        "version_id": "7841e285-6a8d-408f-9e97-e07fc2f084e7",
+        "version": 3,
+        "category": "source_code",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T01:39:55.972963+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "4476e6d0-7013-4f5c-b190-75e745034be6",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

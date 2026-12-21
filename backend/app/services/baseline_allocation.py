@@ -5,12 +5,14 @@ from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.baseline_snapshot import Complexity
+from app.schemas.baseline_snapshot import Complexity, DIFFICULTY_MARKS
 from app.schemas.technology_stacks import CatalogueVersions
 from app.services.technical_skill_catalogue import (
     SkillCatalogueValidationError, SkillDefinition, SkillImportance, SkillSource,
     list_skills_for_role, resolve_assessment_weight, validate_applicable_catalogue_capacity,
 )
+from app.services.simulation_capabilities import PERSONALIZED_ASSESSMENT, WEIGHTED_ASSESSMENT
+from app.schemas.stack_first_onboarding import MAX_APPROVED_SKILLS
 
 
 ASSESSMENT_VERSION = "baseline-v2.1"
@@ -42,6 +44,8 @@ class AllocationSlot(BaseModel):
     order: int
     complexity: Complexity
     skill: AllocationSkill
+    target_level: int | None = Field(default=None, ge=1, le=5)
+    self_rating: int | None = Field(default=None, ge=1, le=5)
 
 
 class AllocationPlan(BaseModel):
@@ -118,4 +122,103 @@ def plan_fingerprint(plan: AllocationPlan) -> str:
     from hashlib import sha256
     from json import dumps
 
-    return sha256(dumps(plan.model_dump(mode="json", exclude={"fingerprint"}), sort_keys=True).encode()).hexdigest()
+    serialized = plan.model_dump(mode="json", exclude={"fingerprint"})
+    for slot in serialized["slots"]:
+        if plan.assessment_version != WEIGHTED_ASSESSMENT:
+            slot.pop("self_rating", None)
+        if plan.assessment_version == ASSESSMENT_VERSION:
+            slot.pop("target_level", None)
+    return sha256(dumps(serialized, sort_keys=True).encode()).hexdigest()
+
+
+CALIBRATION_LEVELS = (1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5)
+QUESTION_COMPLEXITIES = (
+    Complexity.FOUNDATIONAL, Complexity.FOUNDATIONAL, Complexity.APPLICATION, Complexity.APPLICATION, Complexity.ANALYTICAL,
+)
+
+
+def allocate_calibrated(snapshot_id, role_id, versions, entries) -> AllocationPlan:
+    """Cover every rated skill and reserve 12 items at fixed calibration levels."""
+    ordered = sorted(entries, key=lambda item: (item.display_order, item.skill_id))
+    if not 1 <= len(ordered) <= MAX_APPROVED_SKILLS or len({item.skill_id for item in ordered}) != len(ordered):
+        raise SkillCatalogueValidationError("The assessment supports one to twelve distinct approved skills.")
+    if any(item.self_rating not in range(1, 6) or item.role_id != role_id or not item.technology_id
+           or item.assessment_weight != resolve_assessment_weight(item.importance) for item in ordered):
+        raise SkillCatalogueValidationError("Every approved skill must have one valid rating and a stack binding.")
+    primary = [(entry, entry.self_rating) for entry in ordered]
+    repeats = sorted(ordered, key=lambda item: (-item.assessment_weight, item.display_order))
+    primary.extend((repeats[i % len(repeats)], repeats[i % len(repeats)].self_rating)
+                   for i in range(MAX_APPROVED_SKILLS - len(primary)))
+    # Spread the hardest calibration questions across different skills when possible.
+    calibration = [(ordered[index % len(ordered)], level) for index, level in enumerate(CALIBRATION_LEVELS)]
+    slots = tuple(AllocationSlot(
+        slot_id=uuid5(snapshot_id, f"{PERSONALIZED_ASSESSMENT}:{order}"), order=order,
+        complexity=QUESTION_COMPLEXITIES[level - 1], target_level=level,
+        skill=AllocationSkill.model_validate(entry),
+    ) for order, (entry, level) in enumerate(calibration + primary, 1))
+    plan = AllocationPlan(
+        snapshot_id=snapshot_id, role_id=role_id, catalogue_versions=versions,
+        assessment_version=PERSONALIZED_ASSESSMENT, allocation_version="2.0.0", slots=slots,
+        total_questions=len(slots), weighted_maximum=sum(slot.skill.assessment_weight for slot in slots),
+        importance_distribution=dict(Counter(slot.skill.importance for slot in slots)),
+        complexity_distribution=dict(Counter(slot.complexity for slot in slots)),
+        coverage=dict(Counter(slot.skill.skill_id for slot in slots)), fingerprint="",
+    )
+    return plan.model_copy(update={"fingerprint": plan_fingerprint(plan)})
+
+
+RATING_TARGETS = ((80, 20, 0), (60, 30, 10), (30, 50, 20), (20, 40, 40), (10, 30, 60))
+ALLOCATION_WEIGHTS = {SkillImportance.CRITICAL: 3, SkillImportance.INTERMEDIATE: 2, SkillImportance.OPTIONAL: 1}
+
+
+def _apportion(total, weights):
+    """Largest remainder with stable input order as the tie-breaker."""
+    denominator = sum(weights)
+    shares = [divmod(total * weight, denominator) for weight in weights]
+    allocation = [whole for whole, _ in shares]
+    for index in sorted(range(len(weights)), key=lambda i: (-shares[i][1], i))[:total - sum(allocation)]:
+        allocation[index] += 1
+    return allocation
+
+
+def allocate_personalized(snapshot_id, role_id, versions, entries) -> AllocationPlan:
+    ordered = sorted(entries, key=lambda item: (item.display_order, item.skill_id))
+    if not 1 <= len(ordered) <= MAX_APPROVED_SKILLS or len({item.skill_id for item in ordered}) != len(ordered):
+        raise SkillCatalogueValidationError("The assessment supports one to twelve distinct approved skills.")
+    if any(item.self_rating not in range(1, 6) or item.role_id != role_id or not item.technology_id
+           or not item.technology_label or item.assessment_weight != resolve_assessment_weight(item.importance)
+           for item in ordered):
+        raise SkillCatalogueValidationError("Every approved skill must have one valid rating and a stack binding.")
+    counts = [extra + 1 for extra in _apportion(24 - len(ordered), [ALLOCATION_WEIGHTS[item.importance] for item in ordered])]
+    targets = [RATING_TARGETS[item.self_rating - 1] for item in ordered]
+    matrix = [_apportion(count, target) for count, target in zip(counts, targets, strict=True)]
+    totals = [sum(row[level] for row in matrix) for level in range(3)]
+    for recipient in range(3):
+        while totals[recipient] < 3:
+            def deviation(i, donor):
+                row, count, target = matrix[i], counts[i], targets[i]
+                return (row[recipient] - row[donor]) * 100 + count * (target[donor] - target[recipient])
+
+            index, donor = min(
+                ((i, level) for i, row in enumerate(matrix) for level in range(3) if row[level] and totals[level] > 3),
+                key=lambda cell: (deviation(*cell), *cell),
+            )
+            matrix[index][donor] -= 1
+            matrix[index][recipient] += 1
+            totals[donor] -= 1
+            totals[recipient] += 1
+    assignments = [(entry, difficulty, level) for difficulty, level in zip(Complexity, (1, 3, 5), strict=True)
+                   for entry, row in zip(ordered, matrix, strict=True) for _ in range(row[DIFFICULTY_MARKS[difficulty] - 1])]
+    slots = tuple(AllocationSlot(
+        slot_id=uuid5(snapshot_id, f"{WEIGHTED_ASSESSMENT}:{order}"), order=order,
+        complexity=difficulty, target_level=level, self_rating=entry.self_rating, skill=AllocationSkill.model_validate(entry),
+    ) for order, (entry, difficulty, level) in enumerate(assignments, 1))
+    plan = AllocationPlan(
+        snapshot_id=snapshot_id, role_id=role_id, catalogue_versions=versions, assessment_version=WEIGHTED_ASSESSMENT,
+        allocation_version="3.0.0", slots=slots, total_questions=24,
+        weighted_maximum=sum(DIFFICULTY_MARKS[slot.complexity] for slot in slots),
+        importance_distribution=dict(Counter(slot.skill.importance for slot in slots)),
+        complexity_distribution=dict(Counter(slot.complexity for slot in slots)),
+        coverage=dict(Counter(slot.skill.skill_id for slot in slots)), fingerprint="",
+    )
+    return plan.model_copy(update={"fingerprint": plan_fingerprint(plan)})

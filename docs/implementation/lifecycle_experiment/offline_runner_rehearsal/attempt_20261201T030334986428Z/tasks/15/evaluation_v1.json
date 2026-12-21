@@ -1,0 +1,66 @@
+{
+  "id": "db379bc4-565b-4577-9350-ced31801bae7",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T15:37:36.960903+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 351,
+      "sha256": "bb4d84055e8d3aae4bcde9679aa4460425bbc13bc69a145242b0dc45629511a3"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The derived availability list is recalculated only when its inputs change",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The derived availability list is recalculated only when its inputs change in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for refine maintainability and performance"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "source_code",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

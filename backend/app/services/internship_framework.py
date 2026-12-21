@@ -145,13 +145,13 @@ _PURPOSE_SLOTS = {
     },
     BACKEND: {
         P.SERVER_LANGUAGE: (4, 7, 10, 13), P.SERVER_RUNTIME: (1, 10, 15),
-        P.SERVER_API: (4, 6, 10, 14), P.SERVER_STORE: (2, 3, 5, 6, 17),
+        P.SERVER_API: (4, 6, 10, 14), P.SERVER_STORE: (2, 3, 5, 6, 17), P.QUERY: (2, 3, 5, 6, 17),
     },
     FULL_STACK: {
         P.MARKUP: (4, 7), P.STYLE: (4, 7, 19), P.WEB_STYLE_SUPPORT: (7, 19),
         P.BROWSER_LANGUAGE: (4, 5, 7, 8), P.WEB_UI: (4, 7, 10, 19),
         P.SERVER_LANGUAGE: (3, 6, 8, 11), P.SERVER_RUNTIME: (1, 10, 15),
-        P.SERVER_API: (3, 5, 6, 10), P.SERVER_STORE: (2, 8, 17),
+        P.SERVER_API: (3, 5, 6, 10), P.SERVER_STORE: (2, 8, 17), P.QUERY: (2, 8, 17),
     },
     ANALYTICS: {
         P.ANALYSIS_LANGUAGE: (2, 4, 7, 9, 16), P.QUERY: (6,), P.LOCAL_QUERY_STORE: (6,),

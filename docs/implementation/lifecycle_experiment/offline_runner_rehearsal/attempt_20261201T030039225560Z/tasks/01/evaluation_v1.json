@@ -1,0 +1,44 @@
+{
+  "id": "dbe5bfc7-9cbf-4e6b-a156-7bc65cd7b586",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T10:32:41.006498+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 47,
+      "sha256": "c6557fba3c8600dab4ca57f71ad8751df0b01c4a06a7036a7496de00eda32bcf"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "CHANGES_REQUESTED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 39,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "unmet",
+        "explanation": "Provide the missing setup evidence.",
+        "evidence": []
+      },
+      {
+        "criterion_id": "c2",
+        "status": "unmet",
+        "explanation": "Provide the missing setup evidence.",
+        "evidence": []
+      }
+    ],
+    "strengths": [],
+    "defects": [],
+    "feedback": [
+      "Document the expected shell heading and include a matching observation."
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": []
+  },
+  "excluded": false
+}

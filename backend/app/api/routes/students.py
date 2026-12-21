@@ -202,7 +202,14 @@ def update_my_profile(payload: ProfileUpdate, db: Session = Depends(get_db), use
     profile = get_or_create_profile(db, user.student_id)
     for field in ("full_name", "domain", "role", "college", "degree", "year_of_study", "career_goal"):
         value = getattr(payload, field)
-        if value is not None:
+        if field in ("full_name", "career_goal") and value is not None:
+            value = value.strip()
+        if field == "career_goal" and field in payload.model_fields_set and value != profile.career_goal:
+            profile.career_goal_review = None
+            profile.career_goal = value
+        elif field in ("college", "degree", "year_of_study") and field in payload.model_fields_set:
+            setattr(profile, field, value)
+        elif value is not None:
             setattr(profile, field, value)
     if profile.last_assessed_at and not versioned:
         profile.recommended_parameters = build_simulation_recommendation(profile)

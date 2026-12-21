@@ -1,0 +1,32 @@
+{
+  "label": "provisional_automated_reference_not_independent_human",
+  "frozen_at_utc": "2026-12-01T02:45:48.248746+00:00",
+  "submission_version": 1,
+  "quality_intent": "high",
+  "artifact_sha256": "f8695c12ecac7eb71144f24029b9772e0fcb27d192e0477a8b74693d4b0a456a",
+  "task_specification_sha256": "69cbc6088d1079aaaedcb1b9cfd0d342c3065f0efc5970efac711359ada2430f",
+  "expected_outcome": "APPROVED",
+  "provisional_correctness_score": 90,
+  "criteria": {
+    "CRIT-1": {
+      "status": "passed",
+      "basis": "Distinct src/components, src/styles and src/assets directories are present in the ZIP."
+    },
+    "CRIT-2": {
+      "status": "passed",
+      "basis": "package.json and package-lock.json are present; VERIFICATION.md records actual successful npm install and build."
+    },
+    "CRIT-3": {
+      "status": "passed",
+      "basis": "README.md gives local install, run and build verification instructions."
+    },
+    "CRIT-4": {
+      "status": "passed",
+      "basis": "App.jsx defines a React layout imported by main.jsx; the build completed. Browser rendering was not observed."
+    }
+  },
+  "limitations": [
+    "Provisional author-created reference, not independently graded.",
+    "Static artifact and local build do not establish browser runtime behavior."
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "slot_id": "027123a6-4dbe-4fc8-90c8-f57c378ceb7d",
+  "framework_slot_id": "frontend_s4_t3",
+  "sequence": 18,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "66f6ff38-580c-4828-b39e-0a9e76d142a5",
+  "version": 1,
+  "assigned_at": "2026-12-02T14:08:24.128338Z",
+  "started_at": "2026-12-02T14:08:24.128338Z",
+  "task": {
+    "title": "Handle interface edge cases",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Handle interface edge cases",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Safe rendering and state recovery for atypical input"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for handle interface edge cases.",
+    "implementation_outcomes": [
+      "Safe rendering and state recovery for atypical input"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "a40ddfb4-1dbd-4f22-a715-27dba8894b9c"
+    ],
+    "skill_ids": [
+      "frontend_developer_stack_javascript"
+    ],
+    "competency_ids": [
+      "TC05",
+      "TC07"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "source_code"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "A missing availability field uses an unknown state instead of available",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s4_t2": [
+      {
+        "artifact_id": "3dfa5744-15d9-41e7-a6ef-103f55b3d179",
+        "version_id": "a40ddfb4-1dbd-4f22-a715-27dba8894b9c",
+        "version": 4,
+        "category": "test_artifact",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T19:38:24.128338+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "f039658f-7e05-40d1-bb7f-5d04968f1bb5",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

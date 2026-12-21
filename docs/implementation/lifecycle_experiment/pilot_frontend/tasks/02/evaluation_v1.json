@@ -1,0 +1,149 @@
+{
+  "id": "da8639f7-3b06-48a0-ab93-5d08e366cb3f",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T12:18:51.586214+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 709,
+      "sha256": "175b1ab1cb4f05e47d3aa591cfd480a963930d5fd428acde9a42b50467a4ce4b"
+    },
+    {
+      "path": "index.html",
+      "bytes": 261,
+      "sha256": "62dd7e0c0ab80592a0e556f3ed7f14c409e6b627fa9eddb560d7d0526d8ddb8e"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 29977,
+      "sha256": "3c0b9197cc100348b951ca13b7c0b1111e117412b4dd96209d3cafaf0ecb7f9b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 280,
+      "sha256": "4bd4c5822a976fc72a98a219b68769594f600e3165ef60a1fc3cce9f0c8af653"
+    },
+    {
+      "path": "src/components/PageLayout.jsx",
+      "bytes": 915,
+      "sha256": "88a857ce49f8da2c74e3919e74d80d2e0bf034a5be6d1031a7006994c898c272"
+    },
+    {
+      "path": "src/main.jsx",
+      "bytes": 229,
+      "sha256": "2b6e73cc833aa1ee946e8897abab1c82921e531f070c4f2be4d5371ff6859194"
+    },
+    {
+      "path": "src/styles/layout.css",
+      "bytes": 589,
+      "sha256": "0f45bc0b4061d135a6bb4acfd1a1b7ef49af3d93f1df1a933fa129f69833191e"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 90,
+    "justification": "The implementation correctly and thoroughly fulfills all requirements for semantic page structure, interactive element accessibility with ARIA attributes and focus management, and responsive styling. All specified components use proper semantic HTML tags (header, nav, main, footer, section, article), include appropriate ARIA landmarks, and are supported by a clean CSS layout stylesheet.",
+    "findings": [
+      {
+        "criterion_id": "CRIT-1",
+        "status": "passed",
+        "explanation": "The component utilizes proper semantic HTML elements including header, nav, main, section, article, and footer.",
+        "evidence": [
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<header><h1>Room reservations</h1>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<nav aria-label=\"Primary navigation\"><ul><li><a href=\"#rooms\">Rooms</a></li><li><a href=\"#help\">Help</a></li></ul></nav>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<main id=\"main-content\" tabIndex={-1}>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<section id=\"rooms\" aria-labelledby=\"rooms-title\"><h2 id=\"rooms-title\">Rooms</h2>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<article><h3>Local sample room</h3><p>Availability is synthetic for this layout task.</p><button type=\"button\" aria-label=\"View sample room\">View room</button></article>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<footer><p>Local project shell; no external services.</p></footer>"
+          }
+        ]
+      },
+      {
+        "criterion_id": "CRIT-2",
+        "status": "passed",
+        "explanation": "Interactive elements incorporate appropriate ARIA labels, semantic roles, skip links, and focus outlines supporting accessibility and keyboard navigation.",
+        "evidence": [
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<a className=\"skip\" href=\"#main-content\">Skip to main content</a>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<nav aria-label=\"Primary navigation\"><ul><li><a href=\"#rooms\">Rooms</a></li><li><a href=\"#help\">Help</a></li></ul></nav>"
+          },
+          {
+            "path": "src/components/PageLayout.jsx",
+            "excerpt": "<button type=\"button\" aria-label=\"View sample room\">View room</button>"
+          },
+          {
+            "path": "src/styles/layout.css",
+            "excerpt": "a:focus-visible, button:focus-visible { outline: 3px solid #b04a00; outline-offset: 3px; }"
+          }
+        ]
+      },
+      {
+        "criterion_id": "CRIT-3",
+        "status": "passed",
+        "explanation": "Stylesheets utilize flexible layouts and media queries to adapt across viewports correctly.",
+        "evidence": [
+          {
+            "path": "src/styles/layout.css",
+            "excerpt": "header, main, footer { padding: 1.25rem; max-width: 70rem; margin: auto; }"
+          },
+          {
+            "path": "src/styles/layout.css",
+            "excerpt": "nav ul { display: flex; gap: 1rem; padding: 0; list-style: none; }"
+          },
+          {
+            "path": "src/styles/layout.css",
+            "excerpt": "@media (max-width: 600px) { nav ul { flex-direction: column; } header, main, footer { padding: .75rem; } }"
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Clean and modular React component structure with appropriate semantic layout markup.",
+      "Robust accessibility foundation featuring skip links, ARIA labels, and explicit focus-visible management.",
+      "Responsive styling with flexible CSS layouts and media queries for small viewports."
+    ],
+    "defects": [],
+    "feedback": [
+      "Consider incorporating CSS custom properties in future iterations to further enhance stylesheet modularity."
+    ],
+    "limitations": "The implementation relies on local synthetic data and static client components as requested.",
+    "artifacts": [
+      {
+        "path": "src/components/PageLayout.jsx",
+        "logical_path": "src/components/PageLayout.jsx",
+        "category": "ui_component",
+        "criterion_id": "CRIT-1",
+        "capabilities": [
+          "Uses proper semantic HTML tags for layout structure"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

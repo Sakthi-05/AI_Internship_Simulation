@@ -1,0 +1,28 @@
+{
+  "id": "17092216-a37c-4ab0-9ec8-8ad4e5f8c918",
+  "sprint_number": 2,
+  "category": "light",
+  "status": "delivered",
+  "specification": {
+    "mode": "written",
+    "action": "Confirm and explain the local validation steps.",
+    "change": null,
+    "agent_id": "manager",
+    "event_type": "requirement_clarification",
+    "references": [
+      "blueprint:r1"
+    ],
+    "description": "Clarify the local setup steps in the current project.",
+    "effort_hours": 0.25,
+    "justification": "The project uses locally reproducible evidence.",
+    "resolution_policy": "within_24_active_hours",
+    "acknowledgement_hours": 24
+  },
+  "failure_code": null,
+  "delivered_at": "2026-12-01T21:39:55.831963+05:30",
+  "acknowledged_at": "2026-12-01T16:09:55.835963+00:00",
+  "resolved_at": null,
+  "acknowledgement_late": false,
+  "resolution_late": null,
+  "active_seconds": 0
+}

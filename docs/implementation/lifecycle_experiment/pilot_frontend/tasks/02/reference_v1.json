@@ -1,0 +1,28 @@
+{
+  "label": "provisional_automated_reference_not_independent_human",
+  "frozen_at_utc": "2026-12-01T03:12:09.180040+00:00",
+  "submission_version": 1,
+  "quality_intent": "minor_deficiency",
+  "artifact_sha256": "dbc0658f9d4d37593afa50ddd9e8d7ea64e830e12274b714ba92f02bd71e4844",
+  "task_specification_sha256": "2b45e1507d83cdec19ad9210ba2ca1324b233b42f2f575de8e0ce2cd0e478d51",
+  "expected_outcome": "CONDITIONALLY_APPROVED",
+  "provisional_correctness_score": 85,
+  "criteria": {
+    "CRIT-1": {
+      "status": "passed",
+      "basis": "PageLayout.jsx includes header, nav, main, section, article and footer."
+    },
+    "CRIT-2": {
+      "status": "passed",
+      "basis": "Native interactive controls, labelled nav, skip link and focus-visible styles are present; browser behavior has not been verified."
+    },
+    "CRIT-3": {
+      "status": "unmet",
+      "basis": "Media query and flex are present, but CSS custom properties are absent."
+    }
+  },
+  "limitations": [
+    "Author-created provisional assessment; not independent human grading.",
+    "Build succeeded using locally reused dependencies; keyboard and viewport behavior were not independently observed."
+  ]
+}

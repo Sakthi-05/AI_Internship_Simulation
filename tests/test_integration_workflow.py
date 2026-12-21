@@ -16,6 +16,7 @@ from app.core.security import create_access_token
 
 from fastapi.testclient import TestClient
 from app.main import app
+from app.services.ai.ai_service import AIService, get_ai_service
 
 
 client = TestClient(app)
@@ -25,7 +26,7 @@ def make_token(student_id: str = "student_001") -> str:
     return create_access_token(student_id=student_id, role="student")
 
 
-def test_complete_submission_workflow():
+def test_complete_submission_workflow(monkeypatch):
     """Full integration test: internship generation → task start → submit → AI review → changes → resubmit → AI review → manager approval → completed."""
     headers = {"Authorization": f"Bearer {make_token('student_integration')}"}
     
@@ -50,17 +51,39 @@ def test_complete_submission_workflow():
     assert task_count > 0
     assert len(sprint_ids) == 4
     
-    # 2. Get a task without dependencies to start
-    board = client.get(f"/api/projects/{project_id}/board", headers=headers).json()
-    task_id = None
-    for status_list in board.values():
-        for task in status_list:
-            if not task["depends_on_task_ids"]:
-                task_id = task["id"]
-                break
-        if task_id:
-            break
-    assert task_id is not None, "No task without dependencies found"
+    # The historical project must have an active simulation before review.
+    simulation = data["simulation_id"]
+    assert client.post(f"/api/simulations/{simulation}/start", headers=headers).status_code == 200
+    current = client.get(f"/api/simulations/{simulation}/tasks/current", headers=headers)
+    assert current.status_code == 200, current.text
+    task_id = current.json()["task_id"]
+
+    class Reviewer(AIService):
+        async def generate_text(self, prompt, system_prompt=None):
+            return "Fixture review"
+
+        async def generate_json(self, prompt, system_prompt=None):
+            section = prompt.split("ACCEPTANCE CRITERIA:\n", 1)[1]
+            for boundary in ("\nSUBMITTED FILES:", "\nPREVIOUS REVIEW:", "\nSTUDENT-PROVIDED", "\nSUBMISSION:"):
+                section = section.split(boundary, 1)[0]
+            criteria = [line[2:].strip() for line in section.splitlines() if line.startswith("- ")]
+            assert criteria
+            approved = "VALIDATED_REVISION" in prompt
+            score = 95 if approved else 55
+            return {
+                "result": "approved" if approved else "changes_required", "score": score,
+                "severity": "info" if approved else "warning", "summary": "Reviewed submitted implementation.",
+                "strengths": ["Readable implementation."], "issues": [] if approved else ["Missing input validation."],
+                "required_changes": [] if approved else ["Validate empty values before normalising the name."],
+                "acceptance_criteria": [
+                    {"criterion": item, "met": approved, "evidence": "Input validation is present." if approved else "Input validation is missing."}
+                    for item in criteria
+                ],
+                **{section: {"score": score, "feedback": "Checked the submitted implementation against the requirements."}
+                   for section in ("code_quality", "testing", "security", "performance")},
+            }
+
+    monkeypatch.setitem(app.dependency_overrides, get_ai_service, Reviewer)
     
     # 3. START TASK - Move from BACKLOG to IN_PROGRESS
     resp = client.post(
@@ -73,7 +96,7 @@ def test_complete_submission_workflow():
     assert start_result["task_status"] == "in_progress"
     
     # 4. SUBMIT FILE - Submit work for the task
-    file_content = b"def hello():\n    return 'Hello World'\n"
+    file_content = b"def hello(name):\n    cleaned = name.strip()\n    return 'Hello ' + cleaned\n"
     files = {"files": ("main.py", io.BytesIO(file_content), "text/x-python")}
     resp = client.post(
         f"/api/projects/{project_id}/submissions/tasks/{task_id}/submit",
@@ -96,7 +119,7 @@ def test_complete_submission_workflow():
     assert resp.status_code == 201, f"AI review failed: {resp.text}"
     ai_review = resp.json()
     assert "review_id" in ai_review
-    assert ai_review["result"] in ["approved", "changes_required", "rejected"]
+    assert ai_review["result"] == "changes_required"
     
     # If AI approves, skip to manager approval. If changes required, test the full flow.
     if ai_review["result"] == "approved":
@@ -135,7 +158,7 @@ def test_complete_submission_workflow():
         assert ai_review["result"] == "changes_required"
         
         # 7. RESUBMIT - Fix issues and resubmit
-        file_content_v2 = b"def hello():\n    return 'Hello World!'\n"
+        file_content_v2 = b"# VALIDATED_REVISION\ndef hello(name):\n    cleaned = name.strip()\n    if not cleaned:\n        raise ValueError('name is required')\n    return 'Hello ' + cleaned\n"
         files = {"files": ("main.py", io.BytesIO(file_content_v2), "text/x-python")}
         resp = client.post(
             f"/api/projects/{project_id}/submissions/versions/{version_id}/resubmit",
@@ -154,7 +177,7 @@ def test_complete_submission_workflow():
         )
         assert resp.status_code == 201, f"Second AI review failed: {resp.text}"
         ai_review2 = resp.json()
-        assert ai_review2["result"] in ["approved", "changes_required", "rejected"]
+        assert ai_review2["result"] == "approved"
         
         if ai_review2["result"] == "approved":
             # 9. MANAGER APPROVAL

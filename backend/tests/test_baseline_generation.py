@@ -36,6 +36,8 @@ class Provider:
             {"slot_id": slot["slot_id"], "prompt": f"Fixture question number {slot['order']}",
              "options": [{"id": key, "text": f"Fixture option {key}"} for key in "ABCD"],
              "correct_option_id": "A", "explanation": "Fixture explanation"}
+            | ({"target_level": slot["target_level"]} if slot.get("target_level") is not None else {})
+            | ({"primary_skill_id": slot["skill"]["skill_id"]} if slot.get("self_rating") is not None else {})
             for slot in data["context"]["slots"]
         ]
         if self.mode == "duplicate":

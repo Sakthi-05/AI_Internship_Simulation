@@ -1,0 +1,177 @@
+{
+  "id": "a41c9ae8-c6f2-4eca-b020-ec28e67a2f3d",
+  "status": "submitted",
+  "sprint": 4,
+  "started_at": "2026-12-02T19:05:27.844839+00:00",
+  "deadline_at": "2026-12-02T19:35:27.844839+00:00",
+  "finalized_at": "2026-12-02T19:05:27.844839+00:00",
+  "server_time": "2026-12-02T19:05:27.844839+00:00",
+  "failure_code": null,
+  "answer_revision": 5,
+  "answers": {
+    "task:1": "My static check was: the filters, summary and room cards consume the same reservation state. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:2": "My static check was: returning to the list restores the selected availability filter. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:3": "My static check was: a missing availability field uses an unknown state instead of available. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:4": "My static check was: the confirmation view reports which room and date were selected. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:5": "My static check was: the handoff describes local fixtures, verification steps and remaining limitations. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Integrate frontend features"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Verify state and navigation consistency"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Handle interface edge cases"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Refine the final interface"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Document the frontend handoff"
+    }
+  ],
+  "assessment": null,
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Integrate frontend features",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Integrate frontend features\nSetup reproduced with troubleshooting.\nExpected: The filters, summary and room cards consume the same reservation state.\nObserved: The filters, summary and room cards consume the same reservation state in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "2ebdd4a36f829901b9eb8974f0a58e2995862fe37f4db96ee323b923e2655754",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "0a7d4fc3-23c8-4ac7-8082-9030a8cce7d8",
+          "response_id": null,
+          "submission_id": "12e15cad-fc67-41a1-9ae7-86b1fdd0d8e0"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Verify state and navigation consistency",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Verify state and navigation consistency\nSetup reproduced with troubleshooting.\nExpected: Returning to the list restores the selected availability filter.\nObserved: Returning to the list restores the selected availability filter in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "501c36638400e20a87728b55fa5edcd931708531fc4e9577a9c1a92256c1bfb9",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "cabf870a-c210-45fd-a900-fffe209fe462",
+          "response_id": null,
+          "submission_id": "c6263bd3-c7e8-45ff-a7a7-7b403101c3b7"
+        },
+        {
+          "hash": "8c2df5d09a926eda0c4d26d5a87c0c568ea1994779006e870aef13235dfc82e7",
+          "path": "README.md",
+          "event_id": "1406336d-1e79-40c5-9d27-48273342fba2",
+          "version_id": "04cca951-051c-45fc-9844-7748f02202f3",
+          "response_id": "d304f233-787f-482b-8d3e-9c3b115f11dc",
+          "submission_id": "d304f233-787f-482b-8d3e-9c3b115f11dc"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Handle interface edge cases",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Handle interface edge cases\nSetup reproduced with troubleshooting.\nExpected: A missing availability field uses an unknown state instead of available.\nObserved: A missing availability field uses an unknown state instead of available in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "0c4b4a77fdb443861d4bceaf7f2c530ed49052d0ea3fb3d43bef9a59b51a7586",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "324223af-7cf5-49a0-aafc-c16cd46edca7",
+          "response_id": null,
+          "submission_id": "3b8621a9-b486-413f-b412-a96c7e928795"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Refine the final interface",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Refine the final interface\nSetup reproduced with troubleshooting.\nExpected: The confirmation view reports which room and date were selected.\nObserved: The confirmation view reports which room and date were selected in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "adecf1f1036239de76b8f1d1d92418d1d6b1251cbee6e16bf1052431161f0d60",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "079d633c-a68a-4183-ab82-13e8e0c54fe7",
+          "response_id": null,
+          "submission_id": "5d6c9bc8-8f12-45cf-94d2-33f76ab2870e"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Document the frontend handoff",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "document": "# Document the frontend handoff\nSetup reproduced with troubleshooting.\nExpected: The handoff describes local fixtures, verification steps and remaining limitations.\nObserved: The handoff describes local fixtures, verification steps and remaining limitations in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "677a4aeedc18e8a92d7b15c85aee770c84a69ad8005d871b6ea65160ab02cc01",
+          "path": "document",
+          "event_id": null,
+          "version_id": "c55b3fac-a4cd-42a4-a2d0-300388c701a3",
+          "response_id": null,
+          "submission_id": "f86cc9cb-38bc-4a30-8419-e256d83d3553"
+        }
+      ]
+    }
+  ]
+}

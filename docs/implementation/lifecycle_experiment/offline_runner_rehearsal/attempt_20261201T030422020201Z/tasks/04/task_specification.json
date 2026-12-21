@@ -1,0 +1,101 @@
+{
+  "slot_id": "14c94084-eb20-40b2-bb28-00d9da10b848",
+  "framework_slot_id": "frontend_s1_t4",
+  "sequence": 4,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "c427c7b9-99ea-49e3-8295-31cb687a7d5f",
+  "version": 1,
+  "assigned_at": "2026-12-01T10:08:24.128338Z",
+  "started_at": "2026-12-01T10:08:24.128338Z",
+  "task": {
+    "title": "Implement responsive layouts",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Implement responsive layouts",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A layout that works across supported viewport sizes"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for implement responsive layouts.",
+    "implementation_outcomes": [
+      "A layout that works across supported viewport sizes"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "b62804fc-2dc0-413d-bbbd-a9e6f130c109"
+    ],
+    "skill_ids": [
+      "frontend_responsive_design"
+    ],
+    "competency_ids": [
+      "TC03"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "Room cards occupy one column at narrow widths and two columns at wider widths",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s1_t3": [
+      {
+        "artifact_id": "fbf1f762-decf-4777-b231-2711c983953d",
+        "version_id": "b62804fc-2dc0-413d-bbbd-a9e6f130c109",
+        "version": 2,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T15:38:24.128338+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "24d6f62d-388d-4b26-80bd-868ec705fbf7",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "9ac7f069-b15c-405a-8d4e-9e8eb73968ea",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T21:41:52.263742+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 381,
+      "sha256": "5bccf635018fd1898f70606a99ecc7fa1db3848db8164c8faa785f7c4a7e9d88"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "Changing the availability filter updates the displayed list without changing the fixture",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: Changing the availability filter updates the displayed list without changing the fixture in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for implement application state management"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "source_code",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

@@ -1,0 +1,626 @@
+{
+  "protocol": "historical development cases, provisional reference labels; not holdout",
+  "prompt_sha256": "60678be48bf83634d553fef62a6b2019f25e37e7023b295cecb79b0f3df9b028",
+  "requests": [
+    {
+      "case": "FE-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2069,
+        "candidatesTokenCount": 393
+      },
+      "latency_ms": 2116.2
+    },
+    {
+      "case": "FE-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2069,
+        "candidatesTokenCount": 377
+      },
+      "latency_ms": 2288.4
+    },
+    {
+      "case": "FE-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2069,
+        "candidatesTokenCount": 443
+      },
+      "latency_ms": 2331.4
+    },
+    {
+      "case": "FE-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2073,
+        "candidatesTokenCount": 442
+      },
+      "latency_ms": 2270.1
+    },
+    {
+      "case": "BE-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2167,
+        "candidatesTokenCount": 477
+      },
+      "latency_ms": 2301.0
+    },
+    {
+      "case": "BE-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2167,
+        "candidatesTokenCount": 548
+      },
+      "latency_ms": 2280.0
+    },
+    {
+      "case": "BE-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2173,
+        "candidatesTokenCount": 485
+      },
+      "latency_ms": 2205.6
+    },
+    {
+      "case": "BE-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 1328.1
+    },
+    {
+      "case": "BE-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2167,
+        "candidatesTokenCount": 490
+      },
+      "latency_ms": 2185.0
+    },
+    {
+      "case": "FS-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "latency_ms": 1020.5
+    },
+    {
+      "case": "FS-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2111,
+        "candidatesTokenCount": 409
+      },
+      "latency_ms": 2073.6
+    },
+    {
+      "case": "FS-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2111,
+        "candidatesTokenCount": 412
+      },
+      "latency_ms": 2015.3
+    },
+    {
+      "case": "FS-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2111,
+        "candidatesTokenCount": 494
+      },
+      "latency_ms": 2378.3
+    },
+    {
+      "case": "DA-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2064,
+        "candidatesTokenCount": 486
+      },
+      "latency_ms": 2135.8
+    },
+    {
+      "case": "DA-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2064,
+        "candidatesTokenCount": 479
+      },
+      "latency_ms": 2109.7
+    },
+    {
+      "case": "DA-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2064,
+        "candidatesTokenCount": 469
+      },
+      "latency_ms": 2040.1
+    },
+    {
+      "case": "MO-01",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2063,
+        "candidatesTokenCount": 132
+      },
+      "latency_ms": 1877.7
+    },
+    {
+      "case": "MO-01",
+      "repeat": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2063,
+        "candidatesTokenCount": 132
+      },
+      "latency_ms": 1739.2
+    },
+    {
+      "case": "MO-01",
+      "repeat": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2063,
+        "candidatesTokenCount": 128
+      },
+      "latency_ms": 1295.3
+    },
+    {
+      "case": "BE-02",
+      "repeat": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 429,
+      "latency_ms": 212.5
+    }
+  ],
+  "observations": [
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "repeat": 1,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "artifacts": [
+          {
+            "path": "document",
+            "logical_path": "document",
+            "category": "documentation",
+            "criterion_id": "mandatory",
+            "capabilities": [
+              "Native button implementation for menu control"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "repeat": 2,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "result": {
+        "outcome": "APPROVED",
+        "score": 100,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        },
+        "artifacts": [
+          {
+            "path": "document",
+            "logical_path": "document",
+            "category": "documentation",
+            "criterion_id": "mandatory",
+            "capabilities": [
+              "Native button implementation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "FE-01",
+      "role": "frontend_developer",
+      "repeat": 3,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "failure": "invalid_evaluation"
+    },
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "repeat": 1,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 60,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "repeat": 2,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 65,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "BE-01",
+      "role": "backend_developer",
+      "repeat": 3,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 60,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "repeat": 1,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 50,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "passed"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "repeat": 2,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 50,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "passed"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "FS-01",
+      "role": "full_stack_developer",
+      "repeat": 3,
+      "reference": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 25,
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CHANGES_REQUESTED",
+        "score": 50,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "unmet",
+          "improvement": "unmet"
+        },
+        "artifacts": []
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "repeat": 1,
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 85,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        },
+        "artifacts": [
+          {
+            "path": "document",
+            "logical_path": "document",
+            "category": "documentation",
+            "criterion_id": "mandatory",
+            "capabilities": [
+              "Explain how missing values stay distinct from measured zero."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "repeat": 2,
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 85,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        },
+        "artifacts": [
+          {
+            "path": "document",
+            "logical_path": "document",
+            "category": "documentation",
+            "criterion_id": "mandatory",
+            "capabilities": [
+              "Explain how missing values stay distinct from measured zero."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "DA-01",
+      "role": "data_analyst",
+      "repeat": 3,
+      "reference": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 70,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        }
+      },
+      "result": {
+        "outcome": "CONDITIONALLY_APPROVED",
+        "score": 85,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "unmet"
+        },
+        "artifacts": [
+          {
+            "path": "document",
+            "logical_path": "document",
+            "category": "documentation",
+            "criterion_id": "mandatory",
+            "capabilities": [
+              "Explain how missing values stay distinct from measured zero."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "repeat": 1,
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {},
+        "artifacts": []
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "repeat": 2,
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {},
+        "artifacts": []
+      }
+    },
+    {
+      "case": "MO-01",
+      "role": "mobile_app_developer",
+      "repeat": 3,
+      "reference": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "criteria": {}
+      },
+      "result": {
+        "outcome": "UNRELATED",
+        "score": null,
+        "model": "gemini-3.5-flash-lite",
+        "criteria": {},
+        "artifacts": []
+      }
+    },
+    {
+      "case": "BE-02",
+      "role": "backend_developer",
+      "repeat": 1,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "failure": "provider_authentication_failed"
+    },
+    {
+      "case": "BE-02",
+      "role": "backend_developer",
+      "repeat": 2,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "failure": "not_run_after_transport_stop"
+    },
+    {
+      "case": "BE-02",
+      "role": "backend_developer",
+      "repeat": 3,
+      "reference": {
+        "outcome": "APPROVED",
+        "score": 95,
+        "criteria": {
+          "mandatory": "passed",
+          "improvement": "passed"
+        }
+      },
+      "failure": "not_run_after_transport_stop"
+    }
+  ]
+}

@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/client";
 import InternshipSubmission from "../components/InternshipSubmission";
 import InternshipWorkplace from "../components/InternshipWorkplace";
 import InternshipDefence from "../components/InternshipDefence";
 import InternshipFinal from "../components/InternshipFinal";
 import InternshipTiming from "../components/InternshipTiming";
+import ProjectBriefing, { BriefingContent } from "../components/ProjectBriefing";
+import InternshipWorkspaceShell from "../components/InternshipWorkspaceShell";
+import InternshipWorkspacePerformance from "../components/InternshipWorkspacePerformance";
+import { workspaceSection, workspaceUrl } from "../lib/internshipWorkspaceRoutes";
+import { profilePath, studentPath } from "../lib/phaseOne";
+import InternshipPreparation from "../components/InternshipPreparation";
+import useVersionedWorkspace from "../hooks/useVersionedWorkspace";
 import { useAuth } from "../context/AuthContext";
 
 const base = "/api/internships-v2";
@@ -13,75 +20,30 @@ const operationTimeout = { timeout: 215_000 };
 const humanize = value => value?.replaceAll("_", " ").toLowerCase();
 const failureText = code => code === "provider_authentication_failed"
   ? "The AI provider rejected the configured credentials. Your progress is saved."
-  : "Generation could not finish. Your progress is saved.";
+  : ["provider_unavailable", "provider_timeout", "provider_network_error", "provider_rate_limited", "provider_quota_exhausted"].includes(code)
+    ? "Assignment preparation is temporarily unavailable."
+    : null;
 
-function Outline({ blueprint }) {
-  return <>
-    <p>{blueprint.workplace_context}</p>
-    <p>{blueprint.scenario}</p>
-    <div className="grid gap-4 md:grid-cols-2">
-      <div><h3 className="font-semibold">Objectives</h3>
-        <ul className="list-disc pl-5">{blueprint.objectives.map((item, index) => <li key={index}>{item}</li>)}</ul>
-      </div>
-      <div><h3 className="font-semibold">Scope</h3>
-        <ul className="list-disc pl-5">{blueprint.scope_boundaries.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        <p className="mt-2">Out of scope · {blueprint.out_of_scope.join(", ")}</p>
-      </div>
+function AssignmentRecovery({ assigned, preparing, blocked, run, workspaceId }) {
+  if (preparing || assigned?.status === "generating") return <div role="status" className="flex items-center gap-3">
+    <span aria-hidden="true" className="size-4 motion-safe:animate-spin rounded-full border-2 border-current border-r-transparent" />
+    Generating and independently verifying the task…
+  </div>;
+  if (assigned?.status !== "generation_failed") return null;
+  const detail = failureText(assigned.failure_code);
+  return <div className="space-y-3">
+    <div role="alert">
+      <h3 className="font-semibold">Unable to prepare your assignment</h3>
+      {detail && <p>{detail}</p>}
+      <p>{blocked ?? "Your internship and progress are saved. Retry assignment preparation to continue."}</p>
     </div>
-    <ol className="grid gap-3 sm:grid-cols-2">
-      {blueprint.milestones.map(milestone => <li className="rounded border border-current/20 p-3" key={milestone.sprint_number}>
-        <strong>Sprint {milestone.sprint_number}</strong><p>{milestone.description}</p>
-      </li>)}
-    </ol>
-    <p>Deliverables · {[...new Set(blueprint.slots.flatMap(slot => slot.artifact_categories))].map(humanize).join(", ")}</p>
-  </>;
+    {!blocked && <button className="btn-primary" onClick={() => run("/task/retry")}>Retry task generation</button>}
+    {blocked && workspaceId && <Link className="underline" to={workspaceUrl(workspaceId, "overview")}>Open internship overview</Link>}
+  </div>;
 }
 
-function BlueprintReview({ candidates, eligibility, busy, run, onConfirm }) {
-  const [selection, setSelection] = useState(null);
-  const [confirmation, setConfirmation] = useState(null);
-  const original = candidates[0];
-  const alternative = candidates.find(item => item.original_id);
-  const selected = candidates.find(item => item.id === selection && item.status === "verified")
-    ?? candidates.find(item => item.status === "verified");
-  const waiting = candidates.find(item => item.status === "generating");
-  return <section className="card space-y-4 p-5 sm:p-7">
-    <h2 className="text-xl font-bold">Project blueprint</h2>
-    <p>{humanize(eligibility.role_id)} · {humanize(eligibility.initial_difficulty)} · 28 planned days</p>
-    {!original && <button className="btn-primary" disabled={busy} onClick={() => run("/blueprints/prepare")}>Generate blueprint</button>}
-    {(waiting || busy) && <p role="status">Checking blueprint and internship status…</p>}
-    {candidates.filter(item => item.status === "failed").map(item => <div key={item.id}>
-      <p role="alert">{failureText(item.failure_code)}</p>
-      <button className="btn-secondary" disabled={busy} onClick={() => run(`/blueprints/${item.id}/retry`)}>
-        Retry {item.original_id ? "alternative blueprint" : "blueprint"}
-      </button>
-    </div>)}
-    {alternative?.status === "verified" && <fieldset className="flex flex-wrap gap-4">
-      <legend className="font-semibold">Select a project</legend>
-      {[original, alternative].map(item => <label key={item.id} className="flex items-center gap-2">
-        <input type="radio" name="project" checked={selected?.id === item.id}
-          onChange={() => { setSelection(item.id); setConfirmation(null); }} />{item.blueprint.title}
-      </label>)}
-    </fieldset>}
-    {selected && <>
-      <h3 className="text-2xl font-bold">{selected.blueprint.title}</h3>
-      <p>Confirmed stack · {selected.blueprint.technology_ids.map(humanize).join(", ")}</p>
-      <Outline blueprint={selected.blueprint} />
-      {!alternative && <button className="btn-secondary mr-2" disabled={busy}
-        onClick={() => run(`/blueprints/${original.id}/alternative`)}>Generate one alternative</button>}
-      {confirmation !== selected.id
-        ? <button className="btn-primary" disabled={busy} onClick={() => setConfirmation(selected.id)}>Review start</button>
-        : <div className="space-y-2">
-          <p>Starting locks this blueprint and technology stack for the internship.</p>
-          <button className="btn-primary mr-2" disabled={busy} onClick={() => onConfirm(selected.id)}>Confirm and start internship</button>
-          <button className="btn-secondary" disabled={busy} onClick={() => setConfirmation(null)}>Keep reviewing</button>
-        </div>}
-    </>}
-  </section>;
-}
-
-function TaskPanel({ workspace, assigned, busy, run }) {
-  const path = `/workspaces/${workspace.id}/task`;
+function TaskPanel({ workspace, assigned, busy, run, canWork, recovery }) {
+  const path = "/task";
   const task = assigned?.task;
   return <section className="card space-y-4 p-5 sm:p-7">
     <h2 className="text-xl font-bold">Current task</h2>
@@ -89,15 +51,12 @@ function TaskPanel({ workspace, assigned, busy, run }) {
       ? "All sprint reviews are complete. The final internship report is pending."
       : "The next sprint stays locked until the sprint review is finalized."}</p>}
     {workspace.status === "paused" && <p role="status">This internship is paused.</p>}
-    {assigned?.status === "generating" && <p role="status">Generating and independently verifying the task…</p>}
-    {assigned?.status === "generation_failed" && <p role="alert">{failureText(assigned.failure_code)}</p>}
-    {workspace.status === "active" && assigned?.status === "generation_failed" &&
-      <button className="btn-primary" disabled={busy} onClick={() => run(path + "/retry")}>Retry task generation</button>}
-    {workspace.status === "active" && assigned?.status === "eligible" &&
+    {recovery}
+    {canWork && assigned?.status === "eligible" &&
       <button className="btn-primary" disabled={busy} onClick={() => run(path + "/prepare")}>Prepare task</button>}
     {task && <>
       <div><h3 className="text-2xl font-bold">{task.title}</h3>
-        <p>{humanize(task.difficulty)} · {task.expected_hours.join("–")} planned hours · {task.submission_format === "zip" ? "ZIP archive" : "Document"}</p>
+        <p>Current task difficulty · {humanize(task.difficulty)} · {task.expected_hours.join("–")} planned hours · {task.submission_format === "zip" ? "ZIP archive" : "Document"}</p>
       </div>
       <p>{task.workplace_context}</p><p>{task.objective}</p>
       <h4 className="font-semibold">Requirements</h4>
@@ -112,10 +71,10 @@ function TaskPanel({ workspace, assigned, busy, run }) {
         <ul className="list-disc pl-5">{Object.values(assigned.dependencies).flat().map(item =>
           <li key={item.version_id}>{item.logical_path} · version {item.version}</li>)}</ul>
       </div>}
-      {assigned.status === "available" && workspace.status === "active" && <button className="btn-primary" disabled={busy}
+      {assigned.status === "available" && canWork && <button className="btn-primary" disabled={busy}
         onClick={() => run(`${path}/${assigned.task_id}/start`)}>Start task</button>}
       {assigned.adaptation && <p>{assigned.adaptation.reason}</p>}
-      {assigned.status === "started" && <p role="status">Task in progress.</p>}
+      {workspace.status === "active" && assigned.status === "started" && <p role="status">Task in progress.</p>}
     </>}
   </section>;
 }
@@ -145,150 +104,442 @@ function AcceptedArtifact({ workspaceId, artifact }) {
   </li>;
 }
 
-function Workspace({ workspace, task, artifacts, submittedTasks, busy, run, refresh }) {
+const slotLabels = { accepted: "fully approved", conditional_pass: "conditionally approved",
+  awaiting_evaluation: "awaiting evaluation", revision_required: "revision required" };
+
+function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, statusCheck, lifecycleRevision,
+  run, refresh, transition, section, history, profile }) {
   const [selectedTask, setSelectedTask] = useState(null);
+  const [reviews, setReviews] = useState({});
+  const saveAssessment = useCallback((number, assessment, labels) => {
+    setReviews(current => ({ ...current, [number]: { assessment, labels } }));
+  }, []);
   const workingTask = ["started", "awaiting_evaluation", "revision_required"].includes(task?.status) ? task.task_id : null;
   const evidenceTask = selectedTask ?? workingTask;
+  const [defenceRunning, setDefenceRunning] = useState(false);
+  const terminal = ["completed", "discontinued"].includes(workspace.status);
+  const currentSprint = workspace.sprints.find(sprint => ["active", "review"].includes(sprint.status));
+  const overdue = timing?.sprints.some(sprint => sprint.overdue);
+  const currentSprintOverdue = timing?.sprints.some(sprint => sprint.number === currentSprint?.number && sprint.overdue);
+  const mutable = !statusCheck && !busy;
+  const canWork = workspace.status === "active" && mutable && !overdue;
+  const preparing = busy && ["eligible", "generation_failed"].includes(task?.status);
+  const retryBlock = statusCheck ? "Check your saved internship status before retrying."
+    : workspace.status === "paused" ? "Resume the internship from Overview to retry assignment preparation."
+      : workspace.status !== "active" ? "Assignment preparation is unavailable at this internship stage."
+        : currentSprintOverdue ? "Resolve the overdue sprint from Overview before retrying assignment preparation." : null;
+  const recovering = preparing || ["generating", "generation_failed"].includes(task?.status);
+  const slots = workspace.sprints.flatMap(sprint => sprint.slots);
+  const evidenceSlot = slots.find(slot => slot.id === submittedTasks.find(item => item.task_id === evidenceTask)?.slot_id);
   const evidencePath = base + `/workspaces/${workspace.id}/task/${evidenceTask}`;
+  const finalAvailable = ["sprint_review", "completed"].includes(workspace.status)
+    && workspace.sprints.length > 0 && workspace.sprints.every(sprint => sprint.status === "completed");
+  const technologies = workspace.locked_stack.map(item => item.technology_label ?? humanize(item.technology_id));
   return <>
-    <section className="card space-y-4 p-5 sm:p-7">
-      <div><h2 className="text-2xl font-bold">{workspace.title}</h2>
+    <div className="iw-panel" hidden={section !== "overview"}>
+      <section className="card space-y-3 p-5">
+        <h2 className="text-2xl font-bold">{workspace.title}</h2>
         <p>{humanize(workspace.status)} · {workspace.sprints.reduce((sum, sprint) => sum + sprint.planned_days, 0)} planned days</p>
-      </div>
-      <p>Locked stack · {workspace.locked_stack.map(item => humanize(item.technology_id)).join(", ")}</p>
+        {workspace.initial_difficulty && <p>Initial baseline difficulty · {humanize(workspace.initial_difficulty)}</p>}
+        <p>{slots.filter(slot => slot.status === "accepted").length} of {slots.length} core tasks fully approved
+          · {slots.filter(slot => slot.status === "conditional_pass").length} conditionally approved</p>
+        <p>Locked stack · {technologies.join(", ")}</p>
+        {currentSprint && !terminal && <p>Current sprint · {currentSprint.name}</p>}
+        <Link className="underline" to={workspaceUrl(workspace.id, "brief")}>View accepted project brief</Link>
+      </section>
+      <InternshipTiming workspace={workspace} timing={timing} statusCheck={statusCheck} transition={transition} busy={busy} defenceRunning={defenceRunning} />
+      {!terminal && <section className="card space-y-3 p-5">
+        <h2 className="text-lg font-semibold">Current assignment</h2>
+        {task?.task && <p>{task.task.title} · Current task difficulty · {humanize(task.task.difficulty)}</p>}
+        {section === "overview" && recovering &&
+          <AssignmentRecovery assigned={task} preparing={preparing} blocked={retryBlock} run={run} />}
+        {!recovering && task?.status && <p role="status">{slotLabels[task.status] ?? humanize(task.status)}</p>}
+        {task?.status === "available" && canWork && <button className="btn-primary"
+          onClick={() => run(`/task/${task.task_id}/start`)}>Start task</button>}
+        <Link className="underline" to={workspaceUrl(workspace.id, "tasks")}>Open tasks</Link>
+      </section>}
+      {finalAvailable && <Link className="underline" to={workspaceUrl(workspace.id, "reviews")}>Open final assessment and report</Link>}
+    </div>
+    {/* Keep working panels mounted so section navigation retains drafts, files and timed operations. */}
+    <div className="iw-panel" hidden={section !== "tasks"}>
       <nav aria-label="Internship sprints" className="grid gap-3 md:grid-cols-2">
         {workspace.sprints.map(sprint => <details className="rounded border border-current/20 p-3" key={sprint.number}>
-          <summary>{sprint.name} · {humanize(sprint.status)}</summary>
+          <summary>{sprint.name} · {sprint.status === "review" ? "Ready for sprint review" : humanize(sprint.status)}</summary>
           <p className="mt-2">{sprint.milestone}</p>
           <ol className="mt-2 list-decimal pl-5">{sprint.slots.map(slot =>
-            <li key={slot.id}>{slot.objective} · {humanize(slot.status)}
+            <li key={slot.id}>{slot.objective} · {slotLabels[slot.status] ?? humanize(slot.status)}
               {slot.pending_improvements?.length > 0 && <ul className="list-disc pl-5">{slot.pending_improvements.map(item =>
                 <li key={item}>Pending improvement · {item}</li>)}</ul>}
             </li>)}</ol>
         </details>)}
       </nav>
-    </section>
-    <InternshipTiming workspace={workspace} refresh={refresh} />
-    {workspace.status !== "completed" && <TaskPanel workspace={workspace} assigned={task} busy={busy} run={run} />}
-    {["sprint_review", "completed"].includes(workspace.status) && workspace.sprints.every(sprint => sprint.status === "completed") &&
-      <InternshipFinal workspace={workspace} refresh={refresh} />}
-    {workspace.sprints.filter(sprint => sprint.status === "review" || sprint.status === "completed").map(sprint =>
-      <InternshipDefence key={sprint.number} workspace={workspace} sprint={sprint} refresh={refresh} />)}
-    <InternshipWorkplace workspace={workspace} task={task} refresh={refresh} />
-    {evidenceTask && <InternshipSubmission key={evidenceTask} path={evidencePath} onEvaluated={() => {
-      setSelectedTask(evidenceTask);
-      refresh().catch(() => {});
-    }} />}
-    {submittedTasks.length > 0 && <section className="card space-y-3 p-5 sm:p-7">
-      <h2 className="text-xl font-bold">Task submission history</h2>
-      {workingTask && selectedTask && selectedTask !== workingTask &&
-        <button className="btn-secondary" onClick={() => setSelectedTask(null)}>Return to current task</button>}
-      <ul className="space-y-2">{submittedTasks.map(item => <li key={item.task_id}>
-        <button className="underline" onClick={() => setSelectedTask(item.task_id)}>
-          Task {item.sequence} · {item.title} · specification {item.specification_revision} · {humanize(item.status)}
-        </button>
-      </li>)}</ul>
-    </section>}
-    {artifacts.length > 0 && <section className="card space-y-3 p-5 sm:p-7">
-      <h2 className="text-xl font-bold">Accepted project artifacts</h2>
-      <ul className="list-disc pl-5">{artifacts.map(item =>
-        <AcceptedArtifact key={item.version_id} workspaceId={workspace.id} artifact={item} />)}</ul>
-    </section>}
+      {!terminal && <TaskPanel workspace={workspace} assigned={task} busy={busy} run={run} canWork={canWork}
+        recovery={section === "tasks" && <AssignmentRecovery assigned={task} preparing={preparing} blocked={retryBlock}
+          run={run} workspaceId={["paused", "active"].includes(workspace.status) && !statusCheck ? workspace.id : null} />} />}
+      {evidenceTask && <InternshipSubmission key={evidenceTask} path={evidencePath}
+        canEdit={canWork} canEvaluate={mutable && workspace.status === "active" &&
+          (evidenceTask === workingTask || evidenceSlot?.status === "conditional_pass")}
+        lifecycleRevision={lifecycleRevision} onReconcile={refresh} onEvaluated={() => {
+        setSelectedTask(evidenceTask);
+        refresh().catch(() => {});
+      }} />}
+      {submittedTasks.length > 0 && <section className="card space-y-3 p-5 sm:p-7">
+        <h2 className="text-xl font-bold">Task submission history</h2>
+        {workingTask && selectedTask && selectedTask !== workingTask &&
+          <button className="btn-secondary" onClick={() => setSelectedTask(null)}>Return to current task</button>}
+        <ul className="space-y-2">{submittedTasks.map(item => <li key={item.task_id}>
+          <button className="underline" onClick={() => setSelectedTask(item.task_id)}>
+            Task {item.sequence} · {item.title} · specification {item.specification_revision} · {humanize(item.status)}
+          </button>
+        </li>)}</ul>
+      </section>}
+      {artifacts.length > 0 && <section className="card space-y-3 p-5 sm:p-7">
+        <h2 className="text-xl font-bold">Accepted project artifacts</h2>
+        <ul className="list-disc pl-5">{artifacts.map(item =>
+          <AcceptedArtifact key={item.version_id} workspaceId={workspace.id} artifact={item} />)}</ul>
+      </section>}
+    </div>
+    <div className="iw-panel" hidden={section !== "workplace"}>
+      <InternshipWorkplace workspace={workspace} task={task} refresh={refresh} mutable={mutable}
+        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} />
+    </div>
+    <div className="iw-panel" hidden={section !== "reviews"}>
+      <section className="card space-y-2 p-5">
+        <h2 className="text-lg font-semibold">Sprint progression</h2>
+        <ol>{workspace.sprints.map(sprint => <li key={sprint.number}>Sprint {sprint.number} · {sprint.name} · {humanize(sprint.status)}</li>)}</ol>
+        {!terminal && currentSprint?.status === "active" &&
+          <p>Sprint review opens after all core tasks are fully approved and required workplace actions are resolved.</p>}
+      </section>
+      {workspace.sprints.filter(sprint => sprint.status === "review" || sprint.status === "completed").map(sprint =>
+        <InternshipDefence key={sprint.number} workspace={workspace} sprint={sprint} refresh={refresh} mutable={mutable}
+          overdue={overdue} lifecycleRevision={lifecycleRevision} onAssessment={saveAssessment}
+          onRunning={sprint.status === "review" ? setDefenceRunning : undefined} />)}
+      {finalAvailable && <InternshipFinal workspace={workspace} refresh={refresh} canGenerate={mutable && workspace.status === "sprint_review"} />}
+    </div>
+    {section === "performance" && <div className="iw-panel">
+      <InternshipWorkspacePerformance reviews={reviews} waiting={workspace.sprints.some(sprint => sprint.status === "completed")} />
+    </div>}
+    {section === "brief" && <article className="project-briefing">
+      <header className="onboarding-intro"><h2>{workspace.title}</h2><p>Accepted project · {profile?.revision.role_label}</p></header>
+      {workspace.blueprint
+        ? <BriefingContent blueprint={workspace.blueprint} technologies={technologies} sprints={workspace.sprints.map(sprint => ({
+          ...sprint, slots: sprint.slots.map(slot => ({
+            artifact_categories: workspace.blueprint.slots.find(plan => plan.slot_id === slot.framework_slot_id)?.artifact_categories ?? [],
+          })),
+        }))} />
+        : <p>The accepted project brief is unavailable.</p>}
+    </article>}
+    {section === "history" && <InternshipHistory history={history} workspaceId={workspace.id} />}
+    {section === "profile" && <WorkspaceProfile technicalProfile={profile} terminal={terminal} />}
   </>;
+}
+
+function WorkspaceProfile({ technicalProfile, terminal }) {
+  const { auth } = useAuth();
+  const [personal, setPersonal] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get(studentPath, { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setPersonal(data);
+    }).catch(() => { if (!controller.signal.aborted) setUnavailable(true); });
+    return () => controller.abort();
+  }, []);
+  return <section className="card space-y-3 p-5">
+    <h2 className="text-lg font-semibold">{personal?.full_name || auth.fullName || "Student profile"}</h2>
+    {auth.email && <p>{auth.email}</p>}
+    {!personal && !unavailable && <p role="status">Loading saved profile…</p>}
+    {unavailable && <p role="alert">Your saved profile is currently unavailable.</p>}
+    <dl className="space-y-2">
+      {personal?.college && <div><dt>College</dt><dd>{personal.college}</dd></div>}
+      {personal?.degree && <div><dt>Degree</dt><dd>{personal.degree}</dd></div>}
+      {technicalProfile && <div><dt>Internship role</dt><dd>{technicalProfile.revision.role_label}</dd></div>}
+    </dl>
+    {terminal
+      ? <Link to="/" className="underline">Student onboarding</Link>
+      : <p>Technical profile editing is restricted while an internship is in progress.</p>}
+  </section>;
 }
 
 export default function Internships() {
   const { auth } = useAuth();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const workspaceId = params.get("workspace");
+  if (!auth) return <Navigate to="/" replace />;
+  return workspaceId ? <OpenedWorkspace key={`${auth.studentId}:${workspaceId}`} workspaceId={workspaceId} />
+    : <StudentInternships key={auth.studentId} />;
+}
+
+function InternshipHistory({ history, workspaceId }) {
+  if (!history.length) return null;
+  return <section className="card space-y-3 p-5">
+    <h2 className="text-xl font-bold">Internship history</h2>
+    <ul className="space-y-2">{history.map(item => <li key={item.id}>
+      <Link className="underline" aria-current={workspaceId === item.id ? "page" : undefined}
+        to={workspaceUrl(item.id, "overview")}>{item.title}</Link> · {humanize(item.status)}
+    </li>)}</ul>
+  </section>;
+}
+
+function OpenedWorkspace({ workspaceId }) {
+  const [params, setParams] = useSearchParams();
+  const rawSection = params.get("section");
+  const section = workspaceSection(rawSection);
+  const [history, setHistory] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const { data, error, notice, busy, statusCheck, lifecycleRevision, refresh, transition, runTask } = useVersionedWorkspace(workspaceId);
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get(base + "/history", { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setHistory(data);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const revisionId = data?.workspace.profile_revision_id;
+  useEffect(() => {
+    if (!revisionId) return undefined;
+    const controller = new AbortController();
+    apiClient.get(profilePath + "/history", { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted) setProfile(data.find(item => item.revision.id === revisionId) ?? null);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [revisionId]);
+  useEffect(() => {
+    if (rawSection && rawSection !== section) {
+      setParams(current => {
+        const next = new URLSearchParams(current);
+        next.set("section", section);
+        return next;
+      }, { replace: true });
+    }
+  }, [rawSection, section, setParams]);
+  const records = data ? history.map(item => item.id === workspaceId ? { ...item, status: data.workspace.status } : item) : history;
+  if (!data) return <main className="mx-auto max-w-5xl space-y-5 p-4">
+    <h1 className="text-3xl font-bold">Internship workspace</h1>
+    {error ? <><p role="alert">{error}</p><button className="btn-secondary" onClick={() => refresh().catch(() => {})}>Reload internship</button>
+      <Link className="underline" to="/internships">My Internships</Link></> : <p role="status">Loading internships…</p>}
+  </main>;
+  return <InternshipWorkspaceShell workspace={data.workspace} role={profile?.revision.role_label} section={section}>
+    {error && <p role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {section !== "overview" && statusCheck === "unresolved" && <div role="alert" className="iw-state">
+      <p>The saved internship status could not be verified.</p>
+      <button className="btn-secondary" onClick={() => transition()}>Retry status check</button>
+    </div>}
+    {section !== "overview" && statusCheck === "checking" && <p role="status">Checking saved internship status…</p>}
+    <Workspace {...data} busy={busy} statusCheck={statusCheck} lifecycleRevision={lifecycleRevision}
+      run={runTask} refresh={refresh} transition={transition} section={section} history={records} profile={profile} />
+  </InternshipWorkspaceShell>;
+}
+
+function StudentInternships() {
+  const { auth } = useAuth();
+  const [, setParams] = useSearchParams();
   const [history, setHistory] = useState([]);
   const [eligibility, setEligibility] = useState(null);
   const [candidates, setCandidates] = useState([]);
-  const [workspace, setWorkspace] = useState(null);
-  const [task, setTask] = useState(null);
-  const [artifacts, setArtifacts] = useState([]);
-  const [submittedTasks, setSubmittedTasks] = useState([]);
   const [blocker, setBlocker] = useState(null);
   const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const [generationBusy, setGenerationBusy] = useState(false);
+  const [generationUncertain, setGenerationUncertain] = useState(false);
+  const [setupUnavailable, setSetupUnavailable] = useState(false);
+  const preparationOperation = useRef(false);
+  const briefingOperation = useRef(false);
+  const [briefingPhase, setBriefingPhase] = useState(null);
 
   const refresh = useCallback(async () => {
     if (!auth) return;
     const response = await apiClient.get(base + "/history");
     setHistory(response.data);
-    if (workspaceId) {
-      const path = base + "/workspaces/" + workspaceId;
-      const [current, assigned, accepted, submitted] = await Promise.all([
-        apiClient.get(path), apiClient.get(path + "/task"), apiClient.get(path + "/artifacts"),
-        apiClient.get(path + "/submitted-tasks"),
-      ]);
-      setWorkspace(current.data);
-      setTask(assigned.data);
-      setArtifacts(accepted.data);
-      setSubmittedTasks(submitted.data);
-      return;
-    }
-    setWorkspace(null);
-    setTask(null);
     try {
       const current = await apiClient.get(base + "/eligibility");
+      const { data: available } = await apiClient.get(base + "/blueprints");
       setEligibility(current.data);
       setBlocker(null);
-      setCandidates((await apiClient.get(base + "/blueprints")).data);
+      setCandidates(available);
+      setSetupUnavailable(false);
+      return { available };
     } catch (failure) {
       if (failure.status !== 409) throw failure;
       setEligibility(null);
+      setCandidates([]);
       setBlocker(failure.code);
+      if (failure.code === "ACTIVE_INTERNSHIP") {
+        const { data: current } = await apiClient.get(base + "/current");
+        if (current?.id) {
+          setParams({ workspace: current.id }, { replace: true });
+          return { workspace: current };
+        }
+      }
+      setSetupUnavailable(false);
+      return { blocker: failure.code };
     }
-  }, [auth, workspaceId]);
+  }, [auth, setParams]);
 
   useEffect(() => {
-    refresh().catch(failure => setError(failure.message)).finally(() => setLoaded(true));
+    refresh().catch(() => setSetupUnavailable(true)).finally(() => setLoaded(true));
   }, [refresh]);
 
-  const watching = task?.status === "generating" || candidates.some(item => item.status === "generating");
+  const watching = candidates.some(item => item.status === "generating");
   useEffect(() => {
-    if (!watching || busy) return undefined;
-    const interval = setInterval(() => refresh().catch(failure => setError(failure.message)), 2500);
+    if (!watching || generationBusy || briefingPhase || setupUnavailable) return undefined;
+    const interval = setInterval(() => refresh().catch(() => setSetupUnavailable(true)), 2500);
     return () => clearInterval(interval);
-  }, [watching, busy, refresh]);
+  }, [watching, generationBusy, briefingPhase, setupUnavailable, refresh]);
 
-  async function run(path, open = false) {
-    setBusy(true);
-    setError(null);
+  async function checkPreparation() {
+    if (preparationOperation.current) return;
+    preparationOperation.current = true;
+    setSetupUnavailable(false);
+    setGenerationUncertain(false);
+    setLoaded(false);
     try {
-      const response = await apiClient.post(base + path, {}, operationTimeout);
-      if (open) setParams({ workspace: response.data.id });
-      else await refresh();
-    } catch (failure) {
-      setError(failure.code === "STALE_BLUEPRINT" ? "Your profile changed. Generate a blueprint for your current profile." : failure.message);
-      await refresh().catch(() => {});
+      await refresh();
+    } catch {
+      setSetupUnavailable(true);
     } finally {
-      setBusy(false);
+      setLoaded(true);
+      preparationOperation.current = false;
     }
   }
 
-  return <main className="mx-auto max-w-5xl space-y-5 p-4 text-text sm:p-8">
-    <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-bold">Your internships</h1><Link className="btn-secondary" to="/">Student onboarding</Link>
-    </header>
-    {!auth && <p>Sign in from student onboarding to continue.</p>}
-    {error && <p role="alert">{error}</p>}
-    {auth && !loaded && <p role="status">Loading internships…</p>}
-    {auth && !workspaceId && blocker && <p role="status">{blocker === "ACTIVE_INTERNSHIP"
-      ? "Resume your active internship from your history."
-      : "Finalize your current profile and baseline assessment to generate a blueprint."}</p>}
-    {auth && !workspaceId && eligibility && <BlueprintReview candidates={candidates} eligibility={eligibility}
-      busy={busy} run={run} onConfirm={id => run(`/blueprints/${id}/confirm`, true)} />}
-    {auth && workspaceId === workspace?.id && <Workspace key={workspaceId} workspace={workspace} task={task} artifacts={artifacts}
-      submittedTasks={submittedTasks} busy={busy} run={run} refresh={refresh} />}
-    {auth && history.length > 0 && <section className="card space-y-3 p-5">
-      <h2 className="text-xl font-bold">Internship history</h2>
-      <ul className="space-y-2">{history.map(item => <li key={item.id}>
-        <Link className="underline" aria-current={workspaceId === item.id ? "page" : undefined}
-          to={`/internships?workspace=${item.id}`}>{item.title}</Link> · {humanize(item.status)}
-      </li>)}</ul>
-    </section>}
-  </main>;
+  async function generateProject(candidateId) {
+    if (preparationOperation.current || !eligibility) return;
+    preparationOperation.current = true;
+    setGenerationBusy(true);
+    setGenerationUncertain(false);
+    try {
+      const path = candidateId ? `/blueprints/${candidateId}/retry` : "/blueprints/prepare";
+      let failure;
+      try {
+        await apiClient.post(base + path, {}, operationTimeout);
+      } catch (requestFailure) {
+        // A lost response may still have reserved or published the candidate.
+        failure = requestFailure;
+      }
+      try {
+        const current = await refresh();
+        if (!current?.workspace && !current?.blocker && !current?.available?.length && failure?.code !== "STALE_BLUEPRINT") {
+          setGenerationUncertain(true);
+        }
+      } catch {
+        setGenerationUncertain(true);
+      }
+    } finally {
+      setGenerationBusy(false);
+      preparationOperation.current = false;
+    }
+  }
+
+  async function updateBriefing(path) {
+    if (briefingOperation.current) return;
+    briefingOperation.current = true;
+    setBriefingPhase(path ? "alternative" : "projectStatus");
+    setError(null);
+    try {
+      let interrupted = false;
+      if (path) {
+        try {
+          await apiClient.post(base + path, {}, operationTimeout);
+        } catch {
+          // Read the current round before making the alternative action available again.
+          interrupted = true;
+        }
+      }
+      const current = await refresh();
+      if (interrupted && current?.available?.length && !current.available.some(item => item.original_id)) {
+        setError("An alternative project was not found. Your original project is still available.");
+      }
+    } catch {
+      setSetupUnavailable(true);
+    } finally {
+      briefingOperation.current = false;
+      setBriefingPhase(null);
+    }
+  }
+
+  async function reconcileConfirmation(candidateId) {
+    const { data: existing } = await apiClient.get(base + "/current");
+    if (existing?.id) {
+      setParams({ workspace: existing.id });
+      setPendingConfirmation(null);
+      return;
+    }
+    // History also covers confirmation followed by a workspace leaving its active state.
+    const { data: records } = await apiClient.get(base + "/history");
+    const accepted = records.find(item => item.blueprint_id === candidateId);
+    if (accepted) {
+      setParams({ workspace: accepted.id });
+      setPendingConfirmation(null);
+      return;
+    }
+    const state = await refresh();
+    if (state?.workspace) {
+      setPendingConfirmation(null);
+      return;
+    }
+    if (state?.blocker === "ACTIVE_INTERNSHIP") {
+      const { data: current } = await apiClient.get(base + "/current");
+      if (!current?.id) throw new Error("Workspace status remains unresolved.");
+      setParams({ workspace: current.id });
+      setPendingConfirmation(null);
+      return;
+    }
+    setPendingConfirmation(null);
+    setError(state?.available?.some(item => item.id === candidateId && item.status === "verified")
+      ? "No internship was found. Review the verified project and try again."
+      : "The selected project is no longer available to confirm. Check your current blueprint setup.");
+  }
+
+  async function checkConfirmation(candidateId) {
+    setBriefingPhase("reconciliation");
+    setError(null);
+    try {
+      await reconcileConfirmation(candidateId);
+    } catch {
+      setPendingConfirmation(candidateId);
+    }
+  }
+
+  async function confirm(candidateId) {
+    if (briefingOperation.current) return;
+    briefingOperation.current = true;
+    setBriefingPhase(candidateId ? "confirmation" : "reconciliation");
+    setError(null);
+    try {
+      if (candidateId) {
+        try {
+          const { data } = await apiClient.post(base + `/blueprints/${candidateId}/confirm`, {}, operationTimeout);
+          if (data?.id && data.blueprint_id === candidateId) {
+            setParams({ workspace: data.id });
+            return;
+          }
+        } catch {
+          // The server may have committed the internship before the response was lost.
+        }
+      }
+      await checkConfirmation(candidateId ?? pendingConfirmation);
+    } finally {
+      briefingOperation.current = false;
+      setBriefingPhase(null);
+    }
+  }
+
+  const verified = candidates.some(item => item.status === "verified" && item.blueprint);
+  if ((eligibility && verified) || pendingConfirmation) {
+    return <ProjectBriefing key={eligibility?.skill_snapshot_id} candidates={candidates} eligibility={eligibility}
+      phase={briefingPhase} unavailable={setupUnavailable} confirmationUnresolved={Boolean(pendingConfirmation)}
+      notice={error} onAlternative={updateBriefing} onConfirm={confirm}
+      onCheckConfirmation={() => confirm()} onCheckProjects={() => updateBriefing()}>
+      <InternshipHistory history={history} />
+    </ProjectBriefing>;
+  }
+  return <InternshipPreparation eligibility={eligibility} candidate={candidates.find(item => !item.original_id)}
+      busy={generationBusy} loading={!loaded} blocked={blocker} unavailable={setupUnavailable}
+      uncertain={generationUncertain} onCheck={checkPreparation} onGenerate={() => generateProject()} onRetry={generateProject}>
+      {error && <p role="alert">{error}</p>}
+      {loaded && !generationBusy && <InternshipHistory history={history} />}
+    </InternshipPreparation>;
 }

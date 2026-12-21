@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -21,8 +21,11 @@ from app.schemas.technology_stacks import NormalizedTechnology
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_artifacts import ArtifactReference, MissingArtifactDependency, resolve_dependencies
 from app.services.internship_blueprint_lifecycle import owned_candidate
-from app.services.internship_framework import DIFFICULTIES, FRAMEWORKS, TaskSlot
-from app.services.internship_task_generation import GENERATION_TIMEOUT, TASK_VERSION, TaskGenerationFailure, generate_verified_task
+from app.services.internship_framework import DIFFICULTIES, FRAMEWORKS, FRAMEWORK_VERSION, TaskSlot
+from app.services.internship_task_generation import (
+    GENERATION_TIMEOUT, TASK_VERSION, AdaptiveTask, AdaptiveTaskWithEvent, TaskGenerationFailure, generate_verified_task,
+)
+from app.services.internship_verification import REVIEW_CONTRACT, checkpoint, recover
 from app.services.internship_workspace import owned_workspace
 from app.services.internship_workplace_events import planned_prompt, prepare_event
 from app.services.onboarding_access import lock_student
@@ -113,7 +116,7 @@ def _mark_failed(slot: InternshipSlot, operation: InternshipTaskOperation, code:
     slot.status = "generation_failed"
     operation.status = "failed"
     operation.failure_code = code
-    operation.attempts = list(attempts)
+    operation.attempts = [*attempts, *[entry for entry in operation.attempts if "checkpoint" in entry]]
     operation.finished_at = now()
 
 
@@ -232,8 +235,11 @@ def _context(
             InternshipDefence.sprint_number == slot.sprint_number - 1,
             InternshipDefence.status == "reviewed",
         ))
+    from app.services.simulation_capabilities import CAPABILITIES
+
     return {
         "blueprint": blueprint.model_dump(mode="json", exclude={"slots"}),
+        "simulation_capabilities": CAPABILITIES,
         "role_id": framework.role_id, "sprint": blueprint.milestones[slot.sprint_number - 1].model_dump(),
         "slot": asdict(definition), "plan": plan.model_dump(), "difficulty": difficulty,
         "allowed_difficulties": allowed, "adaptation_evidence": adaptation,
@@ -275,6 +281,7 @@ async def generate_current(
         return None
     _reconcile(db, slot)
     correction = None
+    previous_operation = None
     eligible = slot.status == "eligible" or (retry and slot.status == "generation_failed")
     if authorization:
         existing = db.scalar(select(InternshipProgressionEvent).where(
@@ -313,6 +320,22 @@ async def generate_current(
 
     guard_action(db, workspace, slot.sprint_number)
     context, dependencies, version = _context(db, workspace, slot, slot.assigned_difficulty, correction=correction)
+    candidate = owned_candidate(db, student, workspace.blueprint_id)
+    binding = {
+        "student": student, "workspace": workspace.id, "slot": slot.id,
+        "blueprint": candidate.id, "blueprint_version": candidate.blueprint_version,
+        "profile": candidate.profile_revision_id, "skills": candidate.skill_snapshot_id,
+        "stack": candidate.confirmed_stack_id, "framework": candidate.framework_version,
+        "active_framework_contract": FRAMEWORK_VERSION,
+        "task_contract": TASK_VERSION, "review_contract": REVIEW_CONTRACT, "specification_number": version,
+        "task_schema": [model.model_json_schema() for model in (GeneratedTask, AdaptiveTask, AdaptiveTaskWithEvent)],
+        "correction": correction.id if correction else None,
+        "context": context,
+    }
+    restored = recovery = None
+    if previous_operation:
+        entry = next((item["checkpoint"] for item in reversed(previous_operation.attempts) if "checkpoint" in item), None)
+        restored, recovery = recover(entry, binding, previous_operation.id, now())
     db.flush()
     slot.status = "generating"
     operation = InternshipTaskOperation(
@@ -321,19 +344,37 @@ async def generate_current(
     )
     db.add(operation)
     db.flush()
-    operation_id, slot_id = operation.id, slot.id
+    operation_id, slot_id, expires = operation.id, slot.id, operation.lease_until
     record(db, workspace_id, "delay_start", operation=str(operation_id), lease_until=operation.lease_until.isoformat())
     db.commit()
 
     from app.services.internship_telemetry import mark_published, observe
 
+    saved = None
+
+    def save_checkpoint(proposal):
+        nonlocal saved
+        if saved == proposal:
+            return
+        saved = proposal
+        entries = [{"checkpoint": checkpoint(proposal, binding, operation_id, now(), expires)}] if proposal else []
+        db.execute(update(InternshipTaskOperation).where(
+            InternshipTaskOperation.id == operation_id, InternshipTaskOperation.status == "generating",
+            InternshipTaskOperation.lease_until > now(),
+        ).values(attempts=entries))
+        db.commit()
+
     async with observe(db, workspace_id, operation_id, "task_generation") as telemetry:
         failure = verified = None
         try:
-            verified = await generate_verified_task(context)
+            verified = await generate_verified_task(context, restored=restored, save_checkpoint=save_checkpoint,
+                                                    recovery=recovery)
         except TaskGenerationFailure as exc:
             failure = exc
         telemetry.outcome = failure.code if failure else "validated"
+        attempts = failure.attempts if failure else verified.attempts
+        if attempts:
+            attempts[-1]["operation_provider_requests"] = len(telemetry.requests)
 
     lock_student(db, student, require_active_student=True, allow_suspended=True)
     workspace = owned_workspace(db, student, workspace_id)

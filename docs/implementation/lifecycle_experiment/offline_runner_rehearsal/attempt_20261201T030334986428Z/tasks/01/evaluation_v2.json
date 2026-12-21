@@ -1,0 +1,66 @@
+{
+  "id": "3af8a558-7ced-4d9d-b18f-191c3365382d",
+  "version": 2,
+  "format": "zip",
+  "submitted_at": "2026-12-01T11:37:36.960903+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 350,
+      "sha256": "c21897fd7a506dbd05d522cda23017a2bd1d0c398e2686009034bb635c82d6f3"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": true,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "The local entry point loads an application shell with the reservations heading",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: The local entry point loads an application shell with the reservations heading in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for set up the frontend project"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "project_readme",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

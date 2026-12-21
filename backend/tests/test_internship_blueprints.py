@@ -2,21 +2,31 @@
 
 import asyncio
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.services import baseline_generation, internship_blueprint, internship_task_generation
+from app.services import baseline_generation, baseline_lifecycle, internship_blueprint, internship_task_generation
+from app.services.baseline_allocation import allocate_calibrated
+from app.services.baseline_handoff import require_internship_eligibility
 from app.services.ai.ai_service import GeminiAuthenticationError
 from app.services.internship_artifacts import (
     ArtifactEvidence, MissingArtifactDependency, resolve_dependencies,
 )
-from app.models import InternshipTaskSpec, InternshipWorkspace
+from app.models import InternshipBlueprint, InternshipTaskSpec, InternshipWorkspace
+from app.models.internship_timing import InternshipAIRequest
+from app.models.internship_task import InternshipTaskOperation
+from app.api.routes import internships
+from app.services import internship_blueprint_lifecycle
 from app.services.internship_framework import Dependency
 from app.services.internship_progression import EvaluationResult, FinalizedSprintReview, apply_evaluation, apply_sprint_review
 from app.services.internship_tasks import TaskCorrectionAuthorization, evaluation_context, generate_current
+from app.services.simulation_capabilities import PERSONALIZED_ASSESSMENT, PERSONALIZED_SCORING
 from app.services.technology_catalogue import ANALYTICS
 from test_baseline_generation import Provider
 from test_phase1_baseline_e2e import BASE, finalize_profile
@@ -31,6 +41,8 @@ class BlueprintProvider:
         self.calls = []
         self.fail_authentication = False
         self.reject_verification = False
+        self.invalid_skill_placement = None
+        self.bad_first_placement = False
         self.assert_no_transactions = True
 
     async def generate_json(self, prompt, system_prompt):
@@ -47,7 +59,9 @@ class BlueprintProvider:
                 "feasibility": "INCONCLUSIVE" if self.reject_verification else "FEASIBLE",
                 "findings": [
                     {"criterion": criterion, "verdict": verdict, "severity": "none",
-                     "reference": "Project", "issue": "No issue", "correction": "No correction"}
+                     "reference": "Project", "issue": "No issue",
+                     "correction": "Use bundled examples for the bookings module."
+                     if self.reject_verification else "No correction"}
                     for criterion in request["criteria"]
                 ],
             }
@@ -90,6 +104,20 @@ class BlueprintProvider:
             }
             for sprint in role["sprints"] for slot in sprint["slots"]
         ]
+        if self.invalid_skill_placement:
+            assert request["correction"]["detail"] == self.invalid_skill_placement
+            self.invalid_skill_placement = None
+        elif self.bad_first_placement and len(self.calls) == 1:
+            target = next(slot for slot in slots if any(
+                allowed and slot["slot_id"] not in allowed for allowed in context["fixed_skill_opportunities"].values()
+            ))
+            skill_id, allowed = next((key, ids) for key, ids in context["fixed_skill_opportunities"].items()
+                                     if ids and target["slot_id"] not in ids)
+            target["skill_ids"].append(skill_id)
+            self.invalid_skill_placement = {
+                "slot_id": target["slot_id"], "skill_id": skill_id, "permitted_slot_ids": allowed,
+                "rule": "Use only the skill IDs in this slot's allowed_skill_ids.",
+            }
         return {
             "title": "Library reservations" if not request["alternative_to"] else "Workshop bookings",
             "workplace_context": "Simulated community organization",
@@ -119,6 +147,111 @@ class BlueprintProvider:
         }
 
 
+@pytest.mark.skipif(os.getenv("LIVE_INTERNSHIP_GEMINI") != "1", reason="Requires an explicit live Gemini run")
+def test_live_gemini_backend_developer_workspace(api, postgres, monkeypatch):
+    client, _ = api
+    headers, _ = account(client)
+    finalize_profile(client, headers, "backend_developer", "python_backend")
+    assert internship_blueprint.get_ai_service().provider_name == "gemini"
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    baseline = checked(client.post(BASE + "/prepare", headers=headers))
+    assessment = BASE + "/" + baseline["id"]
+    questions = checked(client.post(assessment + "/start", headers=headers))["questions"]
+    advanced = [question for question in questions if question["complexity"] == "ANALYTICAL"]
+    selected = [question for question in questions if question["complexity"] != "ANALYTICAL"]
+    selected += advanced[:(3 * len(advanced) - 1) // 5]
+    for question in selected:
+        checked(client.put(assessment + "/answers/" + question["id"], headers=headers,
+                           json={"option_id": "A", "expected_saved_at": None}))
+    assert checked(client.post(assessment + "/submit", headers=headers))["score"]["initial_difficulty"] == "INTERMEDIATE"
+    base = "/api/internships-v2"
+
+    def report_transports(kind, predicate):
+        with Session(postgres) as db:
+            requests = db.scalars(select(InternshipAIRequest).where(predicate).order_by(InternshipAIRequest.started_at))
+            print(kind, [(item.operation, item.http_status, item.outcome, item.latency_ms) for item in requests])
+
+    candidate = checked(client.post(base + "/blueprints/prepare", headers=headers))
+    report_transports("Blueprint provider calls", InternshipAIRequest.reference_id == UUID(candidate["id"]))
+    assert candidate["status"] == "verified", candidate["failure_code"]
+    workspace = checked(client.post(base + "/blueprints/" + candidate["id"] + "/confirm", headers=headers))
+    assert workspace["initial_difficulty"] == "INTERMEDIATE"
+    assert {item["technology_id"] for item in workspace["locked_stack"]} == {"python", "fastapi", "postgresql"}
+    report_transports("Assignment provider calls", InternshipAIRequest.workspace_id == UUID(workspace["id"]))
+    task_path = base + "/workspaces/" + workspace["id"] + "/task"
+    assignment = checked(client.get(task_path, headers=headers))
+    assert assignment["status"] == "available", assignment["failure_code"]
+    assert assignment["task"]["difficulty"] == "INTERMEDIATE"
+    started = checked(client.post(task_path + "/" + assignment["task_id"] + "/start", headers=headers))
+    assert started["status"] == "started"
+
+
+def test_blueprint_and_task_resume_only_independent_review(api, postgres, monkeypatch):
+    client, sessions = api
+    student, _ = account(client)
+    outsider, _ = account(client)
+    finalize_profile(client, student, "backend_developer", "python_backend")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    baseline = checked(client.post(BASE + "/prepare", headers=student))
+    assessment = BASE + "/" + baseline["id"]
+    checked(client.post(assessment + "/start", headers=student))
+    checked(client.post(assessment + "/submit", headers=student))
+
+    def recovering_provider(content_key):
+        provider = BlueprintProvider(sessions)
+        generate = provider.generate_json
+        reviews = []
+
+        async def respond(prompt, system_prompt):
+            proposal = await generate(prompt, system_prompt)
+            request = provider.calls[-1]
+            if content_key in request:
+                reviews.append(request[content_key])
+                if len(reviews) == 1:
+                    raise httpx.ReadTimeout("synthetic provider failure")
+                assert request[content_key] == reviews[0]
+            return proposal
+
+        monkeypatch.setattr(provider, "generate_json", respond)
+        return provider
+
+    blueprint_provider = recovering_provider("blueprint")
+    task_provider = recovering_provider("task")
+    task_provider.assert_no_transactions = False
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: blueprint_provider)
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: task_provider)
+    base = "/api/internships-v2"
+    candidate = checked(client.post(base + "/blueprints/prepare", headers=student))
+    path = base + "/blueprints/" + candidate["id"]
+    assert candidate["status"] == "failed" and candidate["blueprint"] is None
+    assert candidate["failure_code"] == "provider_timeout"
+    checked(client.post(path + "/retry", headers=outsider), 404)
+    checked(client.post(path + "/confirm", headers=student), 409)
+    with Session(postgres) as db:
+        row = db.get(InternshipBlueprint, UUID(candidate["id"]))
+        assert row.content is None and row.generation_metadata[-1]["checkpoint"]["proposal"]
+    candidate = checked(client.post(path + "/retry", headers=student))
+    assert candidate["status"] == "verified"
+    assert len(blueprint_provider.calls) == 3
+    workspace = checked(client.post(path + "/confirm", headers=student))
+    task_path = base + "/workspaces/" + workspace["id"] + "/task"
+    failed = checked(client.get(task_path, headers=student))
+    assert failed["status"] == "generation_failed" and failed["task"] is None and failed["task_id"] is None
+    checked(client.post(task_path + "/retry", headers=outsider), 404)
+    with Session(postgres) as db:
+        operation = db.scalar(select(InternshipTaskOperation).where(
+            InternshipTaskOperation.slot_id == UUID(failed["slot_id"]),
+        ))
+        assert operation.attempts[-1]["checkpoint"]["proposal"]
+        assert db.scalar(select(InternshipTaskSpec).where(InternshipTaskSpec.slot_id == UUID(failed["slot_id"]))) is None
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda _: checked(client.post(task_path + "/retry", headers=student)), range(2)))
+    published = checked(client.get(task_path, headers=student))
+    assert published["status"] == "available" and published["slot_id"] == failed["slot_id"]
+    assert len(task_provider.calls) == 3
+    assert checked(client.post(task_path + "/retry", headers=student)) == published
+
+
 @pytest.mark.parametrize("role", [
     "frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer",
 ])
@@ -139,6 +272,7 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
                                json={"option_id": "A", "expected_saved_at": None}))
     checked(client.post(BASE + "/" + baseline["id"] + "/submit", headers=student))
     provider = BlueprintProvider(sessions)
+    provider.bad_first_placement = role == "full_stack_developer"
     monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
     task_provider = BlueprintProvider(sessions)
     monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: task_provider)
@@ -155,6 +289,15 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
         assert rejected["status"] == "failed"
         assert rejected["failure_code"] == "verification_inconclusive"
         assert rejected["blueprint"] is None and len(provider.calls) == 7
+        correction = provider.calls[3]["correction"]
+        assert "resources" in correction["rejected_criteria"]
+        assert correction["rejected_candidate"] == provider.calls[2]["blueprint"]
+        assert {"criterion": "resources", "reference": "Project",
+                "correction": "Use bundled examples for the bookings module."} in correction["reviewer_corrections"]
+        for first_sprint, corrected_sprint in zip(
+            provider.calls[1]["context"]["role"]["sprints"], provider.calls[3]["context"]["role"]["sprints"], strict=True,
+        ):
+            assert first_sprint == corrected_sprint
         provider.reject_verification = False
         provider.calls.clear()
         candidate = checked(client.post(scope + "/" + failed["id"] + "/retry", headers=student))
@@ -162,14 +305,18 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     else:
         candidate = checked(client.post(scope + "/prepare", headers=student))
     assert candidate["status"] == "verified" and len(candidate["blueprint"]["slots"]) == 20
-    assert len(provider.calls) == 2
-    assert "blueprint" not in provider.calls[0] and "blueprint" in provider.calls[1]
+    expected_provider_calls = 3 if role == "full_stack_developer" else 2
+    assert len(provider.calls) == expected_provider_calls
+    assert "blueprint" not in provider.calls[0] and "blueprint" in provider.calls[-1]
+    performance = provider.calls[0]["context"]["baseline_performance"]
+    assert performance["scoring_version"] == "3.0.0" and performance["skill_observations"]
+    assert all(skill["self_rating"] is not None for skill in provider.calls[0]["context"]["skills"])
     assert "verification_metadata" not in candidate
     path = scope + "/" + candidate["id"]
     checked(client.get(path, headers=outsider), 404)
     assert checked(client.get(path, headers=student)) == candidate
     assert checked(client.post(scope + "/prepare", headers=student)) == candidate
-    assert len(provider.calls) == 2
+    assert len(provider.calls) == expected_provider_calls
     if role == "frontend_developer":
         alternative = checked(client.post(path + "/alternative", headers=student))
         assert alternative["original_id"] == candidate["id"]
@@ -208,12 +355,80 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     elif role == "data_analyst":
         assert task["status"] == "generation_failed" and task["failure_code"] == "verification_rejected"
         assert task["task"] is None and len(task_provider.calls) == 6
+        first_correction = task_provider.calls[2]["correction"]
+        assert first_correction["code"] == "verification_rejected"
+        assert first_correction["rejected_task"] == task_provider.calls[1]["task"]
+        assert first_correction["findings"][0]["criterion"] == internship_task_generation.CRITERIA[0]
+        assert first_correction["findings"][0]["correction"] == "Use bundled examples for the bookings module."
+        assert task_provider.calls[2]["context"] == task_provider.calls[0]["context"]
         task_provider.reject_verification = False
         task = checked(client.post(task_path + "/retry", headers=student))
         assert len(task_provider.calls) == 8
     else:
         assert len(task_provider.calls) == 2
     assert task["status"] == "available" and task["task"]["difficulty"] == expected_difficulty
+    if role == "backend_developer":
+        context = task_provider.calls[0]["context"]
+        replay = BlueprintProvider([])
+        respond = replay.generate_json
+
+        async def incorrect_reference_then_correct(prompt, system_prompt):
+            proposal = await respond(prompt, system_prompt)
+            if len(replay.calls) == 1:
+                proposal["technology_ids"] = ["incorrect-technology"]
+            return proposal
+
+        monkeypatch.setattr(replay, "generate_json", incorrect_reference_then_correct)
+        with monkeypatch.context() as isolated:
+            isolated.setattr(internship_task_generation, "get_ai_service", lambda: replay)
+            verified = asyncio.run(internship_task_generation.generate_verified_task(context))
+        feedback = replay.calls[1]["correction"]
+        assert feedback["stage"] == "deterministic_validation"
+        assert feedback["field"] == "technology_ids"
+        assert feedback["expected"] == context["technology_ids"]
+        assert feedback["rejected_task"]["technology_ids"] == ["incorrect-technology"]
+        assert replay.calls[1]["context"] == context
+        assert [attempt["result"] for attempt in verified.attempts] == ["invalid_task", "approved"]
+        replay.calls.clear()
+
+        async def incomplete_review_then_correct(prompt, system_prompt):
+            proposal = await respond(prompt, system_prompt)
+            if len(replay.calls) == 2:
+                findings = proposal["findings"]
+                findings[-2]["criterion"] = findings[0]["criterion"]
+                findings[-1]["criterion"] = "unknown fixture criterion"
+            return proposal
+
+        monkeypatch.setattr(replay, "generate_json", incomplete_review_then_correct)
+        with monkeypatch.context() as isolated:
+            isolated.setattr(internship_task_generation, "get_ai_service", lambda: replay)
+            verified = asyncio.run(internship_task_generation.generate_verified_task(context))
+        assert len(replay.calls) == 3
+        incomplete = verified.attempts[0]
+        assert incomplete["result"] == "invalid_verification"
+        assert incomplete["missing_criteria"] == list(internship_task_generation.CRITERIA[-2:])
+        assert incomplete["duplicate_criteria"] == [internship_task_generation.CRITERIA[0]]
+        assert incomplete["unknown_criterion_count"] == 1
+        assert replay.calls[2]["review_response_feedback"]["missing_criteria"] == incomplete["missing_criteria"]
+        assert replay.calls[1]["task"] == replay.calls[2]["task"]
+        assert verified.attempts[0]["proposal_digest"] == verified.attempts[1]["proposal_digest"]
+        replay.calls.clear()
+
+        async def invalid_twice_then_correct(prompt, system_prompt):
+            proposal = await respond(prompt, system_prompt)
+            if len(replay.calls) == 2:
+                raise internship_task_generation.MalformedAIJSONError("fixture invalid JSON")
+            if len(replay.calls) == 3:
+                proposal["findings"][0].pop("reference")
+            return proposal
+
+        monkeypatch.setattr(replay, "generate_json", invalid_twice_then_correct)
+        with monkeypatch.context() as isolated:
+            isolated.setattr(internship_task_generation, "get_ai_service", lambda: replay)
+            verified = asyncio.run(internship_task_generation.generate_verified_task(context))
+        assert [attempt["result"] for attempt in verified.attempts] == ["invalid_verification", "invalid_verification", "approved"]
+        assert len(replay.calls) == 4
+        assert all(call["task"] == replay.calls[1]["task"] for call in replay.calls[1:])
     if expected_difficulty == "ADVANCED":
         assert "independently testable" in candidate["blueprint"]["scope_boundaries"][0]
         assert "Document a cross-layer consistency check" in task["task"]["constraints"]
@@ -337,3 +552,116 @@ def test_superseded_profile_blocks_confirmation(api, monkeypatch):
     assert response["detail"]["code"] == "STALE_BLUEPRINT"
     assert len(provider.calls) == 2
     assert checked(client.get("/api/internships-v2/history", headers=student)) == []
+
+
+@pytest.mark.parametrize("binding", ["framework_version", "blueprint_version", "alternative_only"])
+def test_stale_round_recovers_without_repeating_baseline(api, postgres, monkeypatch, binding):
+    client, sessions = api
+    student, _ = account(client)
+    finalize_profile(client, student, "backend_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    attempt = checked(client.post(BASE + "/prepare", headers=student))
+    checked(client.post(f'{BASE}/{attempt["id"]}/start', headers=student))
+    checked(client.post(f'{BASE}/{attempt["id"]}/submit', headers=student))
+    provider = BlueprintProvider(sessions)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
+    base = "/api/internships-v2"
+    scope = base + "/blueprints"
+    original = checked(client.post(scope + "/prepare", headers=student))
+    alternative = checked(client.post(f'{scope}/{original["id"]}/alternative', headers=student))
+    with Session(postgres) as db:
+        stale_id = alternative["id"] if binding == "alternative_only" else original["id"]
+        row = db.get(InternshipBlueprint, UUID(stale_id))
+        setattr(row, "framework_version" if binding == "alternative_only" else binding, "old")
+        db.commit()
+        diagnostics = row.generation_metadata
+    assert checked(client.get(scope, headers=student)) == []
+    for candidate in (original, alternative):
+        path = f'{scope}/{candidate["id"]}'
+        for operation in ("confirm", "retry", "alternative"):
+            assert checked(client.post(f"{path}/{operation}", headers=student), 409)["detail"]["code"] == "STALE_BLUEPRINT"
+        assert checked(client.get(path, headers=student))["blueprint"] == candidate["blueprint"]
+    provider.assert_no_transactions = False
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        prepared = list(pool.map(lambda _: checked(client.post(scope + "/prepare", headers=student)), range(2)))
+    fresh = checked(client.get(f'{scope}/{prepared[0]["id"]}', headers=student))
+    assert {item["id"] for item in prepared} == {fresh["id"]}
+    assert fresh["status"] == "verified" and len(provider.calls) == 6
+    assert checked(client.get(scope, headers=student)) == [fresh]
+    assert checked(client.get(base + "/eligibility", headers=student))["baseline_attempt_id"] == attempt["id"]
+    with Session(postgres) as db:
+        assert db.get(InternshipBlueprint, UUID(stale_id)).generation_metadata == diagnostics
+        assert db.get(InternshipBlueprint, UUID(fresh["id"])).round_number == 2
+
+
+def test_workspace_survives_interrupted_confirmation_response(api, monkeypatch):
+    client, sessions = api
+    student, _ = account(client)
+    finalize_profile(client, student, "backend_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    attempt = checked(client.post(BASE + "/prepare", headers=student))
+    checked(client.post(f'{BASE}/{attempt["id"]}/start', headers=student))
+    checked(client.post(f'{BASE}/{attempt["id"]}/submit', headers=student))
+    provider = BlueprintProvider(sessions)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
+    base = "/api/internships-v2"
+    original = checked(client.post(base + "/blueprints/prepare", headers=student))
+    path = f'{base}/blueprints/{original["id"]}'
+    alternative = checked(client.post(path + "/alternative", headers=student))
+
+    async def interrupted(*args):
+        raise RuntimeError("Simulated interruption after workspace commit")
+
+    with monkeypatch.context() as interruption:
+        interruption.setattr(internships, "generate_current", interrupted)
+        with pytest.raises(RuntimeError, match="Simulated interruption"):
+            client.post(path + "/confirm", headers=student)
+    workspace = checked(client.get(base + "/current", headers=student))
+    assert workspace["blueprint_id"] == original["id"]
+    assert workspace["blueprint"] == original["blueprint"]
+    monkeypatch.setattr(internship_blueprint_lifecycle, "BLUEPRINT_VERSION", "upgraded")
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: BlueprintProvider(sessions))
+    assert checked(client.post(path + "/confirm", headers=student))["id"] == workspace["id"]
+    checked(client.post(f'{base}/blueprints/{alternative["id"]}/confirm', headers=student), 409)
+    assert [item["id"] for item in checked(client.get(base + "/history", headers=student))] == [workspace["id"]]
+
+
+def test_historical_failed_candidate_can_retry_and_preserve_static_evidence(api, postgres, monkeypatch):
+    client, sessions = api
+    student, student_id = account(client)
+    finalize_profile(client, student, "full_stack_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    with monkeypatch.context() as historical:
+        historical.setattr(baseline_lifecycle, "allocate_personalized", allocate_calibrated)
+        historical.setattr(baseline_lifecycle, "WEIGHTED_ASSESSMENT", PERSONALIZED_ASSESSMENT)
+        historical.setattr(baseline_lifecycle, "WEIGHTED_SCORING", PERSONALIZED_SCORING)
+        attempt = checked(client.post(BASE + "/prepare", headers=student))
+    checked(client.post(f'{BASE}/{attempt["id"]}/start', headers=student))
+    scored = checked(client.post(f'{BASE}/{attempt["id"]}/submit', headers=student))
+    assert (scored["assessment_version"], scored["scoring_version"]) == ("baseline-v2.2", "2.0.0")
+    assert scored["score"]["initial_difficulty"] == "BEGINNER"
+    provider = BlueprintProvider(sessions)
+    provider.fail_authentication = True
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
+    scope = "/api/internships-v2/blueprints"
+    candidate = checked(client.post(scope + "/prepare", headers=student))
+    assert candidate["status"] == "failed"
+    # Mirror the preserved row from the development audit in the disposable database.
+    with Session(postgres) as db:
+        row = db.get(InternshipBlueprint, UUID(candidate["id"]))
+        row.failure_code = "invalid_skill_opportunity"
+        db.commit()
+        context = internship_blueprint.build_context(require_internship_eligibility(db, student_id))
+    assert checked(client.get(scope, headers=student))[0]["failure_code"] == "invalid_skill_opportunity"
+    provider.fail_authentication = False
+    recovered = checked(client.post(f'{scope}/{candidate["id"]}/retry', headers=student))
+    assert recovered["id"] == candidate["id"] and recovered["status"] == "verified"
+    assert context.input["baseline_performance"]["technical_proficiency_percentage"] is None
+    blueprint = internship_blueprint.Blueprint.model_validate(recovered["blueprint"])
+    internship_blueprint.validate_blueprint(context, blueprint.model_copy(update={
+        "out_of_scope": ["Optional future work: deploy to the cloud. Use the bundled local example for assessment."],
+    }))
+    with pytest.raises(internship_blueprint.BlueprintFailure, match="unsupported_runtime_requirement"):
+        internship_blueprint.validate_blueprint(context, blueprint.model_copy(update={
+            "functional_requirements": ["Deploy the application to the cloud."],
+        }))

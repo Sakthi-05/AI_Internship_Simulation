@@ -4,6 +4,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from threading import Event
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
@@ -13,20 +14,152 @@ from sqlalchemy.orm import Session
 from app.models import AssessmentAttempt
 from app.services import baseline_generation, baseline_lifecycle, baseline_scoring
 from app.services.baseline_handoff import require_internship_eligibility
+from app.schemas.stack_first_onboarding import GoalReview
+from app.services.technical_domain_catalog import get_role
+from app.services.technology_catalogue import templates_for_role
 from test_baseline_generation import Provider
-from test_technical_onboarding import (
-    account, api, checked, complete_ratings, confirmation, postgres, prepare, validate,
-)
+from test_technical_onboarding import PROFILE, account, api, checked, postgres
 
 
 BASE = "/api/baseline-v2"
 
 
-def finalize_profile(client, headers, role):
-    draft, _, candidate = prepare(client, headers, role)
-    assert validate(client, headers, draft, candidate)["outcome"] == "ACCEPTED"
-    projection = complete_ratings(client, headers, draft, candidate)
-    return checked(client.post(draft + "/finalize", headers=headers, json=confirmation(projection)))
+def test_browser_countdown_against_disposable_backend(api, monkeypatch):
+    import json
+    import os
+    from pathlib import Path
+    import socket
+    import subprocess
+    from threading import Thread
+
+    import uvicorn
+    from app.main import app
+
+    if not os.getenv("M1_BASE_URL"):
+        pytest.skip("Set M1_BASE_URL to the running frontend to exercise the real browser countdown")
+    client, _ = api
+    headers, student = account(client)
+    email = checked(client.get("/api/auth/me", headers=headers))["email"]
+    finalize_profile(client, headers, "backend_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    ready = checked(client.post(BASE + "/prepare", headers=headers))
+    path = f'{BASE}/{ready["id"]}'
+    active = checked(client.post(path + "/start", headers=headers))
+    checked(client.put(f'{path}/answers/{active["questions"][0]["id"]}', headers=headers,
+                       json={"option_id": "A", "expected_saved_at": None}))
+    deadline = datetime.fromisoformat(active["deadline_at"])
+    # Move the test server's clock near the persisted deadline, keeping its production duration.
+    offset = deadline - datetime.now(timezone.utc) - timedelta(seconds=15)
+    monkeypatch.setattr(baseline_lifecycle, "now", lambda: datetime.now(timezone.utc) + offset)
+    frontend = Path(__file__).resolve().parents[2] / "frontend"
+    launcher = frontend / "node_modules" / "@playwright" / "test" / "cli.js"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+        server = uvicorn.Server(uvicorn.Config(app, lifespan="off", log_level="error"))
+        thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            subprocess.run(
+                ["node", str(launcher), "test", "--config=playwright.module1.config.js",
+                 "baseline-examination.spec.js", "-g", "disposable backend countdown", "--timeout=45000"],
+                cwd=frontend, env=os.environ | {
+                    "BASELINE_LIVE_TEST_URL": f"http://127.0.0.1:{port}",
+                    "BASELINE_LIVE_TEST_EMAIL": email,
+                    "BASELINE_LIVE_TEST_AUTH": json.dumps({
+                        "token": headers["Authorization"].split()[1], "studentId": student, "role": "student",
+                    }),
+                }, check=True, timeout=60,
+            )
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+    result = checked(client.get(path + "/result", headers=headers))
+    assert result["submission_reason"] == "expired"
+    assert result["score"]["raw"]["unanswered"] == 23
+    assert checked(client.get("/api/students/me/technical-profile-v2/configuration", headers=headers))[
+        "pending_baseline_result_id"
+    ] is None
+
+
+@pytest.mark.parametrize("answered", [0, 1, 24])
+def test_natural_expiry_scores_only_saved_answers(api, monkeypatch, answered):
+    client, _ = api
+    headers, _ = account(client)
+    finalize_profile(client, headers, "backend_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    ready = checked(client.post(BASE + "/prepare", headers=headers))
+    path = f'{BASE}/{ready["id"]}'
+    active = checked(client.post(path + "/start", headers=headers))
+    for question in active["questions"][:answered]:
+        checked(client.put(f'{path}/answers/{question["id"]}', headers=headers,
+                           json={"option_id": "A", "expected_saved_at": None}))
+    cutoff = datetime.fromisoformat(active["deadline_at"])
+    monkeypatch.setattr(baseline_lifecycle, "now", lambda: cutoff)
+    status = checked(client.get(BASE + "/status", headers=headers))
+    assert status["attempt"]["status"] == "finalized" and status["attempt"]["questions"] == []
+    checked(client.put(f'{path}/answers/{active["questions"][0]["id"]}', headers=headers,
+                       json={"option_id": "B", "expected_saved_at": None}), 409)
+    result = checked(client.get(path + "/result", headers=headers))
+    assert result["submission_reason"] == "expired"
+    assert result["score"]["raw"]["unanswered"] == 24 - answered
+    review = result["score"]["review"]
+    assert result["score"]["weighted_earned"] == sum(
+        question["weight"] for question in review if question["selected_option_id"] == question["correct_option_id"]
+    )
+    assert checked(client.post(path + "/submit", headers=headers)) == result
+
+
+def test_preexisting_calibrated_attempt_starts_and_keeps_its_methodology(api, monkeypatch):
+    from app.services.baseline_allocation import allocate_calibrated
+    from app.services.simulation_capabilities import PERSONALIZED_ASSESSMENT, PERSONALIZED_SCORING
+
+    client, _ = api
+    headers, _ = account(client)
+    finalize_profile(client, headers, "backend_developer")
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    with monkeypatch.context() as historical:
+        historical.setattr(baseline_lifecycle, "allocate_personalized", allocate_calibrated)
+        historical.setattr(baseline_lifecycle, "WEIGHTED_ASSESSMENT", PERSONALIZED_ASSESSMENT)
+        historical.setattr(baseline_lifecycle, "WEIGHTED_SCORING", PERSONALIZED_SCORING)
+        ready = checked(client.post(BASE + "/prepare", headers=headers))
+
+    path = BASE + "/" + ready["id"]
+    started = checked(client.post(path + "/start", headers=headers))
+    assert started["assessment_version"] == "baseline-v2.2"
+    assert "calibration" in started["instructions"]
+    for question in started["questions"][:12]:
+        checked(client.put(path + "/answers/" + question["id"], headers=headers,
+                           json={"option_id": "A", "expected_saved_at": None}))
+    result = checked(client.post(path + "/submit", headers=headers))
+    assert result["scoring_version"] == "2.0.0"
+    assert result["score"]["initial_difficulty"] == "ADVANCED"
+    assert result["score"]["raw"]["unanswered"] == 12
+    assert checked(client.get(path + "/result", headers=headers)) == result
+    assert checked(client.get("/api/internships-v2/eligibility", headers=headers))["initial_difficulty"] == "ADVANCED"
+
+
+def finalize_profile(client, headers, role, template_id=None):
+    from app.services import stack_first_onboarding
+
+    async def approve(goal):
+        return GoalReview(status="approved", feedback="Synthetic fixture goal approved")
+
+    with patch.object(stack_first_onboarding, "career_review", approve):
+        checked(client.post(PROFILE + "/career-goal/validate", headers=headers))
+    config = PROFILE + "/configuration"
+    selected_domain = checked(client.put(config + "/domain", headers=headers, json={"domain_id": get_role(role).domain_id}))
+    stack = checked(client.post(config + "/stack", headers=headers, json={
+        "template_id": template_id or templates_for_role(role)[0].id, "expected_version": selected_domain["expected_version"],
+    }))
+    binding = {key: stack[key] for key in ("candidate_id", "validation_id", "expected_version")}
+    checked(client.post(config + "/stack/confirm", headers=headers, json=binding))
+    rated = checked(client.put(config + "/ratings", headers=headers, json=binding | {
+        "ratings": [{"skill_id": skill["id"], "rating": 1} for skill in stack["skills"]],
+    }))
+    return checked(client.post(config + "/finalize", headers=headers, json=binding | {
+        "expected_version": rated["expected_version"],
+    }))
 
 
 @pytest.mark.parametrize("role", [
@@ -100,12 +233,9 @@ def test_five_role_baseline_workflows(api, postgres, role, monkeypatch):
         expected = "BEGINNER"
     else:
         if role == "backend_developer":
-            budgets = {"FOUNDATIONAL": 7, "APPLICATION": 4, "ANALYTICAL": 1}
-            selected = []
-            for question in questions:
-                if budgets[question["complexity"]]:
-                    selected.append(question)
-                    budgets[question["complexity"]] -= 1
+            advanced = [question for question in questions if question["complexity"] == "ANALYTICAL"]
+            selected = [question for question in questions if question["complexity"] != "ANALYTICAL"]
+            selected += advanced[:(3 * len(advanced) - 1) // 5]
             expected = "INTERMEDIATE"
         else:
             selected = questions
@@ -130,6 +260,13 @@ def test_five_role_baseline_workflows(api, postgres, role, monkeypatch):
     eligibility = checked(client.get(internships + "/eligibility", headers=headers))
     assert eligibility["baseline_attempt_id"] == result["attempt_id"]
     assert eligibility["initial_difficulty"] == expected
+    configuration = "/api/students/me/technical-profile-v2/configuration"
+    assert checked(client.get(configuration, headers=headers))["pending_baseline_result_id"] == ready["id"]
+    checked(client.post(path + "/result/continue", headers=other), 404)
+    for _ in range(2):
+        assert client.post(path + "/result/continue", headers=headers).status_code == 204
+    assert checked(client.get(configuration, headers=headers))["pending_baseline_result_id"] is None
+    assert checked(client.get(path + "/result", headers=headers)) == result
     checked(client.get(internships + "/eligibility", headers=other), 409)
     checked(client.get(internships + "/eligibility"), 401)
     assert any(item["id"] == ready["id"] for item in checked(client.get(BASE + "/history", headers=headers)))

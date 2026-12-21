@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.onboarding_access import check_legacy_access
+from app.services.onboarding_access import check_legacy_access, require_current_creation_route
 from app.core.security import CurrentUser, get_current_user
 from app.models.enums import CompanyType, DifficultyLevel, ScenarioStatus, SimulationStatus
 from app.models.company import Company
@@ -70,6 +70,7 @@ async def generate_internship_simulation(
                         user.student_id, payload.generation_request_id, existing.id)
             return _generation_response(db, existing)
 
+    require_current_creation_route(db, user.student_id)
     check_legacy_access(db, user.student_id)
     role, technology_stack, difficulty, company_type, focus, scores = _resolve_generation_inputs(db, payload)
 

@@ -206,10 +206,9 @@ class TestFutureTaskLocking:
         data = _create_simulation_via_db(client, auth_headers)
         sim_id = data["simulation_id"]
 
-        _start_and_get_current_task(client, auth_headers, sim_id)
-
-        fake_task_id = str(uuid.uuid4())
-        resp = client.post(f"/api/simulations/{sim_id}/tasks/{fake_task_id}/complete", headers=auth_headers)
+        current = _start_and_get_current_task(client, auth_headers, sim_id)
+        future_task_id = next(task_id for task_id in data["task_ids"] if task_id != current)
+        resp = client.post(f"/api/simulations/{sim_id}/tasks/{future_task_id}/complete", headers=auth_headers)
         assert resp.status_code == 403
         assert "locked" in resp.json()["detail"].lower()
 

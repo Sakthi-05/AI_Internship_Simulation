@@ -1,0 +1,156 @@
+{
+  "id": "dfc979c6-e950-4ff2-a7f5-1e138e61c307",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T08:16:48.952355+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 1470,
+      "sha256": "3020f38b6e15f3f56b77ff226b5b7e082c76e260971d418052b7e9b30ba6d847"
+    },
+    {
+      "path": "VERIFICATION.md",
+      "bytes": 478,
+      "sha256": "02cbaa3abd07a5f57c163bfb60cafbeebf1f6942b0c03fddc2c4bce67431fd79"
+    },
+    {
+      "path": "index.html",
+      "bytes": 261,
+      "sha256": "62dd7e0c0ab80592a0e556f3ed7f14c409e6b627fa9eddb560d7d0526d8ddb8e"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 29977,
+      "sha256": "3c0b9197cc100348b951ca13b7c0b1111e117412b4dd96209d3cafaf0ecb7f9b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 280,
+      "sha256": "4bd4c5822a976fc72a98a219b68769594f600e3165ef60a1fc3cce9f0c8af653"
+    },
+    {
+      "path": "src/assets/mark.svg",
+      "bytes": 226,
+      "sha256": "4f01bc518c3be5b47ae9c42f4bc1e8b8f52a3108db54f0147398154f50947dbb"
+    },
+    {
+      "path": "src/components/App.jsx",
+      "bytes": 454,
+      "sha256": "45fc4a73236ab174610754084a7d6560d1e76372487a4f1afac658569b9eff8a"
+    },
+    {
+      "path": "src/main.jsx",
+      "bytes": 246,
+      "sha256": "d7b8593758990778c7fcc9acc8877bbfb5f906939973c2b8bcb7a5bd118da98e"
+    },
+    {
+      "path": "src/styles/app.css",
+      "bytes": 270,
+      "sha256": "9fcb9f4ed407f7a84059a5cdec356bbaba44487c3dd0790dd7f796179f000c23"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 100,
+    "justification": "The submission fully satisfies all criteria for the React project setup task. It provides a clean, modular directory layout with separated components, styles, and static assets, a well-configured Vite and React development environment with valid package files, comprehensive and explicit local instructions in the README, and a functional React application shell rendering placeholder UI correctly.",
+    "findings": [
+      {
+        "criterion_id": "CRIT-1",
+        "status": "passed",
+        "explanation": "The project directory structure separates components, styles, and static assets clearly under src/.",
+        "evidence": [
+          {
+            "path": "src/components/App.jsx",
+            "excerpt": "import React from 'react';\r\nimport mark from '../assets/mark.svg';"
+          },
+          {
+            "path": "src/styles/app.css",
+            "excerpt": "body { margin: 0; background: #f1f5f6; color: #20333a; font-family: system-ui, sans-serif; }"
+          },
+          {
+            "path": "src/assets/mark.svg",
+            "excerpt": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\"><rect x=\"4\" y=\"8\" width=\"40\" height=\"32\" rx=\"4\" fill=\"#31736b\"/><path d=\"M12 17h24M12 24h24M12 31h16\" stroke=\"white\" stroke-width=\"3\"/></svg>"
+          }
+        ]
+      },
+      {
+        "criterion_id": "CRIT-2",
+        "status": "passed",
+        "explanation": "Package configuration files and dependencies are correctly set up for Vite and React.",
+        "evidence": [
+          {
+            "path": "package.json",
+            "excerpt": "{\"name\":\"pilot-reservation-shell\",\"version\":\"1.0.0\",\"private\":true,\"type\":\"module\",\"scripts\":{\"dev\":\"vite --host 127.0.0.1\",\"build\":\"vite build\",\"preview\":\"vite preview --host 127.0.0.1\"},\"dependencies\":{\"react\":\"19.2.8\",\"react-dom\":\"19.2.8\"},\"devDependencies\":{\"vite\":\"8.2.0\"}}"
+          }
+        ]
+      },
+      {
+        "criterion_id": "CRIT-3",
+        "status": "passed",
+        "explanation": "The project README includes explicit, detailed instructions for local installation, execution, and verification.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "# Room reservations — local frontend shell\r\n\r\nThis React application provides a local, synthetic-data-only project shell; it does not implement reservation workflows yet. It uses HTML, CSS, JavaScript, React and Vite. No cloud account is required.\r\n\r\n## Requirements and setup\r\n\r\nUse Node.js 24 and npm 11. From the project root, run `npm install` to install the exact direct dependency versions declared in package.json. Then run `npm run dev`, open the loopback URL shown by Vite, and check that the page displays the Room reservations heading and the project-status section. Stop the server with Ctrl+C."
+          }
+        ]
+      },
+      {
+        "criterion_id": "CRIT-4",
+        "status": "passed",
+        "explanation": "A working root React component renders the basic welcome layout shell and project status.",
+        "evidence": [
+          {
+            "path": "src/components/App.jsx",
+            "excerpt": "export default function App() {\r\n  return <main className=\"shell\"><img src={mark} alt=\"\" width=\"48\" height=\"48\" />\r\n    <h1>Room reservations</h1>\r\n    <p>The local project shell is ready. Reservation features will be added in later tasks.</p>\r\n    <section aria-labelledby=\"status\"><h2 id=\"status\">Project status</h2><p>Using synthetic local data only.</p></section>\r\n  </main>;\r\n}"
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Clean and modular directory structure separating source files, components, styles, and assets.",
+      "Comprehensive documentation covering setup, build, and run procedures.",
+      "Fully functional package definition and local build configuration using Vite and React."
+    ],
+    "defects": [],
+    "feedback": [
+      "Project structure and setup documentation are exemplary."
+    ],
+    "limitations": "No external constraints or limitations observed; the repository shell conforms entirely to requirements.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "project_readme",
+        "criterion_id": "CRIT-3",
+        "capabilities": [
+          "Provides clear local setup and execution instructions"
+        ]
+      },
+      {
+        "path": "package.json",
+        "logical_path": "package.json",
+        "category": "source_code",
+        "criterion_id": "CRIT-2",
+        "capabilities": [
+          "Declares project dependencies and build scripts"
+        ]
+      },
+      {
+        "path": "src/components/App.jsx",
+        "logical_path": "src/components/App.jsx",
+        "category": "source_code",
+        "criterion_id": "CRIT-4",
+        "capabilities": [
+          "Renders basic welcome application shell"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

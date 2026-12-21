@@ -1,0 +1,5 @@
+# Document the frontend handoff
+Setup reproduced with troubleshooting.
+Expected: The handoff describes local fixtures, verification steps and remaining limitations.
+Observed: The handoff describes local fixtures, verification steps and remaining limitations in the supplied fixture description.
+Troubleshooting: Compare the expected and observed fixture rows.

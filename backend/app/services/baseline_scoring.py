@@ -6,10 +6,11 @@ from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
 from pydantic import BaseModel
+from app.services.simulation_capabilities import PERSONALIZED_ASSESSMENT, PERSONALIZED_SCORING, WEIGHTED_ASSESSMENT, WEIGHTED_SCORING
 
 from app.models import AssessmentAnswer, AssessmentAttempt
-from app.schemas.baseline_snapshot import Complexity, PrivateBaselineSnapshot
-from app.services.baseline_allocation import AllocationPlan, SCORING_VERSION, WITH_OPTIONAL, WITHOUT_OPTIONAL, plan_fingerprint
+from app.schemas.baseline_snapshot import Complexity, DIFFICULTY_MARKS, PrivateBaselineSnapshot
+from app.services.baseline_allocation import ASSESSMENT_VERSION, AllocationPlan, SCORING_VERSION, WITH_OPTIONAL, WITHOUT_OPTIONAL, plan_fingerprint
 from app.services.technical_skill_catalogue import SkillImportance
 
 
@@ -18,6 +19,7 @@ class Breakdown(BaseModel):
     correct: int
     incorrect: int
     unanswered: int
+    accuracy_percentage: Decimal | None = None
 
 
 class QuestionReview(BaseModel):
@@ -41,6 +43,9 @@ class SkillObservation(BaseModel):
     correct: int
     observation: str
     explanations: list[str]
+    weighted_earned: int | None = None
+    weighted_maximum: int | None = None
+    weighted_percentage: Decimal | None = None
 
 
 class BaselineScore(BaseModel):
@@ -82,6 +87,15 @@ def classify(foundational: int, application: int, analytical: int, earned: int, 
     return "BEGINNER"
 
 
+def classify_weighted(earned: int, maximum: int, intermediate: Breakdown, advanced: Breakdown) -> str:
+    if 5 * earned >= 4 * maximum and advanced.total >= 3 and 5 * advanced.correct >= 3 * advanced.total:
+        return "ADVANCED"
+    higher_total = intermediate.total + advanced.total
+    if 2 * earned >= maximum and higher_total >= 3 and 2 * (intermediate.correct + advanced.correct) >= higher_total:
+        return "INTERMEDIATE"
+    return "BEGINNER"
+
+
 def _breakdown(reviews: list[QuestionReview]) -> Breakdown:
     correct = sum(row.correct for row in reviews)
     unanswered = sum(row.selected_option_id is None for row in reviews)
@@ -91,7 +105,9 @@ def _breakdown(reviews: list[QuestionReview]) -> Breakdown:
 def score_snapshot(snapshot: PrivateBaselineSnapshot, selections: dict[str, str | None]) -> BaselineScore:
     pairs = Counter((row.complexity, row.importance) for row in snapshot.questions)
     matrix = WITH_OPTIONAL if any(row.importance == SkillImportance.OPTIONAL for row in snapshot.questions) else WITHOUT_OPTIONAL
-    if tuple(tuple(pairs[complexity, tier] for tier in SkillImportance) for complexity in Complexity) != matrix:
+    personalized = snapshot.snapshot_version == PERSONALIZED_ASSESSMENT
+    weighted = snapshot.snapshot_version == WEIGHTED_ASSESSMENT
+    if not (personalized or weighted) and tuple(tuple(pairs[complexity, tier] for tier in SkillImportance) for complexity in Complexity) != matrix:
         raise ValueError("Question snapshot has an invalid assessment matrix")
     if set(selections) - {row.question_id for row in snapshot.questions}:
         raise ValueError("Saved selections reference an unknown question")
@@ -108,7 +124,7 @@ def score_snapshot(snapshot: PrivateBaselineSnapshot, selections: dict[str, str 
             importance=question.importance, weight=question.weight, earned_weight=question.weight if correct else 0,
         ))
     maximum = sum(row.weight for row in review)
-    if maximum != (62 if matrix == WITH_OPTIONAL else 65):
+    if not (personalized or weighted) and maximum != (62 if matrix == WITH_OPTIONAL else 65):
         raise ValueError("Question snapshot has an invalid weighted maximum")
     earned = sum(row.earned_weight for row in review)
     raw = _breakdown(review)
@@ -120,14 +136,46 @@ def score_snapshot(snapshot: PrivateBaselineSnapshot, selections: dict[str, str 
         "INTERMEDIATE": "Met all Intermediate complexity thresholds and did not meet every Advanced threshold.",
         "BEGINNER": "One or more Intermediate complexity thresholds were unmet.",
     }
+    if weighted:
+        if any(item.total < 3 for item in complexity.values()):
+            raise ValueError("Weighted assessment lacks minimum difficulty coverage")
+        for item in complexity.values():
+            item.accuracy_percentage = percentage(item.correct, item.total)
+        difficulty = classify_weighted(earned, maximum, complexity[Complexity.APPLICATION], complexity[Complexity.ANALYTICAL])
+        explanations = {
+            "ADVANCED": "Met the 80% proficiency and 60% Advanced accuracy thresholds.",
+            "INTERMEDIATE": "Met the 50% proficiency and 50% combined Intermediate and Advanced accuracy thresholds.",
+            "BEGINNER": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet.",
+        }
+    if personalized:
+        from app.services.baseline_allocation import CALIBRATION_LEVELS
+
+        calibration = snapshot.questions[:len(CALIBRATION_LEVELS)]
+        if tuple(question.target_level for question in calibration) != CALIBRATION_LEVELS:
+            raise ValueError("Invalid calibration coverage")
+        correct = Counter(row.complexity for row in review[:len(calibration)] if row.correct)
+        foundation, application, analytical = (correct[key] for key in Complexity)
+        difficulty = (
+            "ADVANCED" if foundation >= 5 and application >= 3 and analytical >= 2
+            else "INTERMEDIATE" if foundation >= 4 and application >= 2 and analytical >= 1
+            else "BEGINNER"
+        )
+        explanations[difficulty] = (
+            f"Fixed-level calibration yielded {foundation}/6 foundational, {application}/4 application, "
+            f"and {analytical}/2 analytical answers correct, establishing {difficulty.title()}."
+        )
     observations = []
     for skill in dict.fromkeys(row.primary_skill_id for row in review):
         rows = [row for row in review if row.primary_skill_id == skill]
         stats = _breakdown(rows)
+        skill_earned = sum(row.earned_weight for row in rows)
+        skill_maximum = sum(row.weight for row in rows)
         observations.append(SkillObservation(
             skill_id=skill, assigned=stats.total, correct=stats.correct,
             observation=f"{stats.correct} of {stats.total} primary theoretical questions correct.",
             explanations=[row.explanation for row in rows if row.selected_option_id is not None and not row.correct],
+            **({"weighted_earned": skill_earned, "weighted_maximum": skill_maximum,
+                "weighted_percentage": percentage(skill_earned, skill_maximum)} if weighted else {}),
         ))
     return BaselineScore(
         raw=raw, raw_percentage=percentage(raw.correct, raw.total), weighted_earned=earned,
@@ -141,19 +189,26 @@ def score_snapshot(snapshot: PrivateBaselineSnapshot, selections: dict[str, str 
 def finalize_attempt(db, attempt: AssessmentAttempt, answers: list[AssessmentAnswer], instant: datetime) -> None:
     if attempt.status == "finalized":
         return
-    if attempt.status != "submitted" or attempt.scoring_spec_version != SCORING_VERSION:
+    weighted = attempt.assessment_spec_version == WEIGHTED_ASSESSMENT
+    expected_scoring = {ASSESSMENT_VERSION: SCORING_VERSION, PERSONALIZED_ASSESSMENT: PERSONALIZED_SCORING,
+                        WEIGHTED_ASSESSMENT: WEIGHTED_SCORING}.get(attempt.assessment_spec_version)
+    if attempt.status != "submitted" or attempt.scoring_spec_version != expected_scoring:
         raise ValueError("Attempt is not ready for the current scoring policy")
     snapshot = PrivateBaselineSnapshot.model_validate(attempt.assessment_snapshot)
     plan = AllocationPlan.model_validate(attempt.generation_metadata["plan"])
-    if plan.snapshot_id != attempt.skill_snapshot_id or plan.fingerprint != plan_fingerprint(plan) or len(plan.slots) != 24:
+    if (plan.snapshot_id != attempt.skill_snapshot_id or plan.fingerprint != plan_fingerprint(plan) or len(plan.slots) != 24
+            or plan.assessment_version != snapshot.snapshot_version or plan.assessment_version != attempt.assessment_spec_version):
         raise ValueError("Attempt allocation binding is invalid")
     for slot, question in zip(plan.slots, snapshot.questions, strict=True):
-        if (str(slot.slot_id), slot.order, slot.complexity, slot.skill.skill_id, slot.skill.importance, slot.skill.assessment_weight) != (
+        weight = DIFFICULTY_MARKS[slot.complexity] if weighted else slot.skill.assessment_weight
+        if (str(slot.slot_id), slot.order, slot.complexity, slot.skill.skill_id, slot.skill.importance, weight) != (
             question.allocation_slot_id, question.display_order, question.complexity,
             question.primary_skill_id, question.importance, question.weight,
-        ) or question.verification_metadata.get("verdict") != "APPROVED":
+        ) or slot.target_level != question.target_level or question.verification_metadata.get("verdict") != "APPROVED":
             raise ValueError("Question does not match its verified allocation slot")
     score = score_snapshot(snapshot, {row.snapshot_question_id: row.selected_option_id for row in answers})
+    if score.weighted_maximum != plan.weighted_maximum:
+        raise ValueError("Attempt weighted maximum does not match the plan")
     attempt.raw_correct_count, attempt.raw_question_count = score.raw.correct, score.raw.total
     attempt.weighted_earned, attempt.weighted_maximum = score.weighted_earned, score.weighted_maximum
     attempt.weighted_percentage = score.weighted_percentage

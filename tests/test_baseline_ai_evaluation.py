@@ -22,7 +22,8 @@ def test_provider_evaluation_is_returned_and_persisted(db, mock_student, baselin
     assert len(evaluation["answers"]) == len(attempt["questions"])
     short = next(item for item in evaluation["answers"] if item["question_type"] == "short_answer")
     assert short["score"] == 82
-    assert "validation" in short["explanation"]
+    assert short["explanation"] == "The response addresses the technical prompt."
+    assert "validation" in short["feedback"]
     assert latest_result(db, mock_student["student_id"])["evaluation"] == evaluation
 
 

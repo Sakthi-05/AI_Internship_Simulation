@@ -1,0 +1,58 @@
+{
+  "id": "55f80762-dbd8-482c-8fa8-10bb62612e30",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T14:18:53.637214+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 449,
+      "sha256": "57a6afd4c8c0f10bf459e6ce314f6ac1f2b8dea4ee4a22ff75fd0bde4085cc22"
+    },
+    {
+      "path": "index.html",
+      "bytes": 261,
+      "sha256": "62dd7e0c0ab80592a0e556f3ed7f14c409e6b627fa9eddb560d7d0526d8ddb8e"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 29977,
+      "sha256": "3c0b9197cc100348b951ca13b7c0b1111e117412b4dd96209d3cafaf0ecb7f9b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 280,
+      "sha256": "4bd4c5822a976fc72a98a219b68769594f600e3165ef60a1fc3cce9f0c8af653"
+    },
+    {
+      "path": "src/components/Button.jsx",
+      "bytes": 310,
+      "sha256": "2a9f01739f010e191cbe5df4860ff82d2cab801dc33df583f7c22ba87e8c94a6"
+    },
+    {
+      "path": "src/components/Card.jsx",
+      "bytes": 230,
+      "sha256": "7aec5ad05483a01fef2d52b6038a8a10d5ec2c6902bd34a45c3e977173094ade"
+    },
+    {
+      "path": "src/components/PageLayout.jsx",
+      "bytes": 501,
+      "sha256": "ef454b0ca8af835dea68785339361aefa5ee8982923009d799484edc1832d43f"
+    },
+    {
+      "path": "src/main.jsx",
+      "bytes": 229,
+      "sha256": "2b6e73cc833aa1ee946e8897abab1c82921e531f070c4f2be4d5371ff6859194"
+    },
+    {
+      "path": "src/styles/layout.css",
+      "bytes": 589,
+      "sha256": "0f45bc0b4061d135a6bb4acfd1a1b7ef49af3d93f1df1a933fa129f69833191e"
+    }
+  ],
+  "status": "failed",
+  "failure_code": "provider_unavailable",
+  "outcome": null,
+  "evaluation": null,
+  "excluded": false
+}

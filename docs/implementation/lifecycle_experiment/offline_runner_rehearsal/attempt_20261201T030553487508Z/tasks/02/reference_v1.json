@@ -1,0 +1,15 @@
+{
+  "label": "provisional_automated_reference_not_independent_human",
+  "submission_version": 1,
+  "task_specification_sha256": "9e6b6551218f79db1f4bdb5377532405e7699278ab805b5d042196b7d4b6d654",
+  "artifact_sha256": "0ecd95e344651132a3b6cf2f5d72e21eae83b18b161caefb720d65aa80964e66",
+  "criteria": {
+    "c1": {
+      "status": "passed"
+    },
+    "c2": {
+      "status": "passed"
+    }
+  },
+  "expected_outcome": "APPROVED"
+}

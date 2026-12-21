@@ -1,0 +1,8 @@
+id,phase,start_utc,clock_start,status,elapsed_ms,request_count,failure,reconciliation
+f6a9273c-7569-48a1-8071-0c994d9106c9,profile,2026-12-01T02:40:21.663661+00:00,2026-12-01T02:39:47.838193+00:00,completed,853.8,0,,
+5685f993-1628-4da2-83fa-4fafe5aa2b93,baseline_generation_and_submission,2026-12-01T02:40:36.283019+00:00,2026-12-01T02:39:48.838193+00:00,failed,22422.4,2,"HTTP 409 {""error"":""INTEGRITY_ERROR"",""message"":""Data integrity violation - duplicate or constraint violation"",""details"":{}}","Canonical baseline ready, snapshot present and not started; no Gemini replay."
+ae96b012-ba5d-4581-828e-753ea345b1f2,baseline_recovery_and_submission,2026-12-01T02:42:18.467949+00:00,2026-12-01T02:44:19.465195+00:00,completed,405.9,0,,
+5775cfa7-97ba-401d-b297-39230ea19f6d,blueprint_generation_and_confirmation,2026-12-01T02:42:30.494630+00:00,2026-12-01T02:44:31.490590+00:00,completed,27712.1,4,,
+af022c1e-d498-4da4-9244-d7d2e227aacd,task_preparation,2026-12-01T02:43:25.030343+00:00,2026-12-01T02:45:26.026166+00:00,completed,372.1,0,,
+b8ad4d8e-0b92-4db6-8093-8898ee989d85,submission_evaluation,2026-12-01T02:46:48.498142+00:00,2026-12-01T04:48:47.520214+00:00,failed,12854.3,2,Evaluation did not complete: provider_unavailable,Canonical evaluation failed without outcome; same submission eligible for retry.
+1f6f1c8d-e276-4c6b-9cd9-d64f5598e03b,submission_evaluation_recovery,2026-12-01T02:48:21.287368+00:00,2026-12-01T04:48:48.520214+00:00,failed,2709.5,1,Evaluation retry did not complete: provider_authentication_failed,

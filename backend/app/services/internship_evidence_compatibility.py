@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 
 
 CODE = frozenset({".html", ".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".py", ".java", ".kt",
-                  ".swift", ".cs", ".go", ".rb", ".rs", ".php", ".sql", ".css"})
+                  ".swift", ".cs", ".go", ".rb", ".rs", ".php", ".sql", ".css", ".r", ".dart"})
 UI_CUE = re.compile(r"<[a-z][^>]*>|\b(?:innerText|textContent|createElement)\b", re.I)
 EMPTY_MESSAGE = re.compile(r"\b(?:no\s+(?!\d)\w+|nothing|empty|unavailable|not found)\b", re.I)
 CALCULATION = re.compile(r"\d\s*[+*/÷=−–-]\s*\d|\b(?:median|mean|sum|count|result)\s*(?:is|=|:)\s*-?\d", re.I)
@@ -32,7 +32,7 @@ def criterion_evidence_requirement(criterion):
 def compatible_criterion_evidence(requirement, references, deliverable_format):
     if requirement == "visible_empty_state" and deliverable_format == "zip":
         code = [ref.excerpt for ref in references if artifact_kind(ref.path) == "implementation"]
-        return any(UI_CUE.search(excerpt) for excerpt in code) and any(EMPTY_MESSAGE.search(excerpt) for excerpt in code)
+        return any(UI_CUE.search(excerpt) and EMPTY_MESSAGE.search(excerpt) for excerpt in code)
     if requirement == "worked_calculation":
         return any(CALCULATION.search(ref.excerpt) and not INTENTION.search(ref.excerpt) for ref in references)
     if requirement == "verification_result":

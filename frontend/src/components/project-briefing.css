@@ -1,0 +1,38 @@
+.onboarding-main:has(> .project-briefing) { max-width: 880px; }
+.project-briefing { display: grid; gap: 18px; overflow-wrap: anywhere; }
+.project-briefing .onboarding-intro { margin: 0; }
+.project-briefing .onboarding-intro p { margin-top: 8px; color: var(--royal-text-secondary); }
+.project-briefing .onboarding-step-label { margin: 0; }
+.project-briefing h2 { font-size: 18px; font-weight: 700; }
+.project-briefing h3 { font-weight: 650; }
+.briefing-verified { display: inline-flex; align-items: center; gap: 6px; color: var(--royal-primary); font-weight: 650; margin-top: 6px; }
+.briefing-section { display: grid; gap: 8px; border-top: 1px solid var(--royal-border); padding-top: 16px; }
+.briefing-list { list-style: disc; padding-inline-start: 20px; display: grid; gap: 4px; }
+.briefing-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: var(--royal-background); padding: 14px; border-radius: 8px; }
+.briefing-facts dd { font-size: 16px; font-weight: 700; color: var(--royal-primary); }
+.briefing-technologies { display: flex; flex-wrap: wrap; gap: 6px; }
+.briefing-technologies li { max-width: 100%; color: var(--royal-primary); background: var(--royal-background); border-radius: 6px; padding: 3px 9px; }
+.briefing-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.briefing-selector legend { margin-bottom: 8px; font-weight: 650; }
+.briefing-selector label, .briefing-acceptance label { display: flex; align-items: flex-start; gap: 10px; }
+.briefing-selector label { border: 1px solid var(--royal-border); border-radius: 8px; padding: 10px; cursor: pointer; }
+.briefing-selector label:has(:checked) { border-color: var(--royal-primary); background: var(--royal-background); }
+.briefing-selector label span { display: grid; min-width: 0; }
+.project-briefing input { flex: none; margin-top: 3px; accent-color: var(--royal-primary); width: 17px; height: 17px; }
+.briefing-alternative:empty { display: none; }
+.briefing-alternative button { margin-top: 8px; }
+.briefing-roadmap { border-inline-start: 1px solid var(--royal-accent); margin: 6px 0 0 14px; }
+.briefing-roadmap li { position: relative; padding: 0 0 14px 25px; }
+.briefing-sprint-number { position: absolute; inset-inline-start: -14px; top: 2px; width: 28px; height: 28px; border: 1px solid var(--royal-accent); border-radius: 50%; display: grid; place-items: center; color: var(--royal-primary); background: white; font-weight: 650; }
+.briefing-roadmap summary { cursor: pointer; min-height: 44px; padding: 4px 0; }
+.briefing-meta { display: block; color: var(--royal-text-secondary); }
+.briefing-roadmap details p { margin-top: 8px; }
+.briefing-acceptance { border: 1px solid var(--royal-border); border-radius: 8px; padding: 16px; display: grid; justify-items: start; gap: 10px; }
+.briefing-acceptance button { margin-top: 0; }
+.project-briefing button:disabled { opacity: 1; color: var(--royal-text); background: var(--royal-background); cursor: default; }
+.briefing-alternative [role="status"], .briefing-progress { display: flex; gap: 8px; align-items: center; }
+.project-briefing .onboarding-spinner { flex: none; border-top-color: var(--royal-primary); }
+@media (max-width: 520px) {
+  .briefing-selector { grid-template-columns: minmax(0, 1fr); }
+  .briefing-facts { gap: 6px; padding: 10px; }
+}

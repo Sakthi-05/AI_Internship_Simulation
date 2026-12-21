@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../api/client";
 
 const timeout = { timeout: 220_000 };
@@ -84,7 +84,7 @@ function EventResponse({ path, event, active, busy, run }) {
   </div>;
 }
 
-export default function InternshipWorkplace({ workspace, task, refresh }) {
+export default function InternshipWorkplace({ workspace, task, refresh, mutable, lifecycleRevision, currentSprint }) {
   const base = `/api/internships-v2/workspaces/${workspace.id}/workplace`;
   const [chat, setChat] = useState(null);
   const [inbox, setInbox] = useState(null);
@@ -93,23 +93,39 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const request = useRef(null);
 
   const reload = useCallback(async () => {
-    const [chatResult, inboxResult] = await Promise.all([
-      apiClient.get(base + "/chat", { params: { slot_id: chatSlot || undefined } }), apiClient.get(base + "/events"),
-    ]);
-    setChat(chatResult.data);
-    setInbox(inboxResult.data);
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    const options = { signal: controller.signal };
+    try {
+      const [chatResult, inboxResult] = await Promise.all([
+        apiClient.get(base + "/chat", { ...options, params: { slot_id: chatSlot || undefined } }),
+        apiClient.get(base + "/events", options),
+      ]);
+      if (controller.signal.aborted) return;
+      setChat(chatResult.data);
+      setInbox(inboxResult.data);
+    } catch (failure) {
+      if (!controller.signal.aborted) throw failure;
+    } finally {
+      if (request.current === controller) request.current = null;
+    }
   }, [base, chatSlot]);
 
   useEffect(() => {
     reload().catch(failure => setError(failure.message));
-  }, [reload, task?.task_id, task?.status, workspace.status]);
+    return () => request.current?.abort();
+  }, [reload, task?.task_id, task?.status, workspace.status, lifecycleRevision]);
 
   const pending = chat?.messages.some(item => item.status === "pending") || inbox?.events.some(item => item.status === "pending");
   useEffect(() => {
     if (!pending || busy) return undefined;
-    const id = setInterval(() => reload().catch(failure => setError(failure.message)), 3000);
+    const id = setInterval(() => {
+      if (!request.current) reload().catch(failure => setError(failure.message));
+    }, 3000);
     return () => clearInterval(id);
   }, [pending, busy, reload]);
 
@@ -123,6 +139,7 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
     } catch (failure) {
       setError(failure.message);
       await reload().catch(() => {});
+      await refresh?.().catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -134,8 +151,10 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
     }, timeout);
     setMessage("");
   });
-  const responsibilities = inbox?.events.filter(event => ["delivered", "deferred"].includes(event.status)
-    && event.specification?.mode !== "informational").length ?? 0;
+  const active = mutable && workspace.status === "active";
+  const responsibilities = inbox?.events.filter(event => event.sprint_number === currentSprint
+    && event.specification && ["delivered", "deferred"].includes(event.status)
+    && event.specification.mode !== "informational").length ?? 0;
 
   return <section className="card space-y-5 p-5 sm:p-7">
     <h2 className="text-xl font-bold">Virtual workplace</h2>
@@ -157,7 +176,7 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
           </select>
         </label>
         <p>{chat.agents.find(item => item.id === agent)?.responsibility}</p>
-        {chat.can_send && <div className="space-y-2">
+        {active && chat.can_send && <div className="space-y-2">
           <label className="block">Message to colleague
             <textarea className="block w-full rounded border border-current/20 p-2" rows={3} maxLength={2000}
               value={message} onChange={event => setMessage(event.target.value)} />
@@ -170,7 +189,7 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
           {item.status === "pending" && <p role="status">Waiting for the colleague…</p>}
           {item.status === "failed" && <>
             <p role="alert">{label(item.failure_code)}</p>
-            <button className="btn-secondary" disabled={busy || pending || !chat.can_send || !chat.remaining}
+            <button className="btn-secondary" disabled={!active || busy || pending || !chat.can_send || !chat.remaining}
               onClick={() => run(() => apiClient.post(base + "/chat", {
                 task_id: chat.task_id, agent_id: item.agent_id, request_id: item.request_id, message: item.message,
               }, { ...timeout, params: { retry: true } }))}>Retry message</button>
@@ -180,7 +199,7 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
     </section>
     <section className="space-y-3">
       <h3 className="font-semibold">Workplace inbox</h3>
-      {inbox?.eligible && <button className="btn-secondary" disabled={busy}
+      {active && inbox?.eligible && <button className="btn-secondary" disabled={busy}
         onClick={() => run(() => apiClient.post(base + "/events/prepare", {}, timeout))}>Check for a workplace event</button>}
       {responsibilities > 0 && <p role="status">{responsibilities} outstanding workplace action{responsibilities === 1 ? "" : "s"} must be resolved before sprint review.</p>}
       {inbox?.events.map(event => {
@@ -195,9 +214,9 @@ export default function InternshipWorkplace({ workspace, task, refresh }) {
               {(event.acknowledgement_late || event.resolution_late) && " Recorded as late."}</p>}
             {spec.change && <ul className="list-disc pl-5">{spec.change.criteria.map(item => <li key={item.id}>{item.description}</li>)}</ul>}
             {spec.mode !== "informational" && <EventResponse path={path} event={event}
-              active={workspace.status === "active"} busy={busy} run={run} />}
+              active={active && event.sprint_number === currentSprint} busy={busy} run={run} />}
           </>}
-          {event.status === "failed" && <button className="btn-secondary" disabled={busy || workspace.status !== "active"}
+          {event.status === "failed" && <button className="btn-secondary" disabled={busy || !active || event.sprint_number !== currentSprint}
             onClick={() => run(() => apiClient.post(path + "/retry", {}, timeout))}>Retry workplace event</button>}
         </article>;
       })}

@@ -1,0 +1,102 @@
+{
+  "slot_id": "4034bd80-34f5-4ca5-a57d-478e81fd7676",
+  "framework_slot_id": "frontend_s2_t2",
+  "sequence": 7,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "d24a6836-0ca5-4607-9a7d-11b0fc509775",
+  "version": 1,
+  "assigned_at": "2026-12-01T16:11:52.333742Z",
+  "started_at": "2026-12-01T16:11:52.339742Z",
+  "task": {
+    "title": "Handle forms and user input",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Handle forms and user input",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A form with validation and actionable feedback"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for handle forms and user input.",
+    "implementation_outcomes": [
+      "A form with validation and actionable feedback"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "3b048585-4680-4803-86d8-7d99873db2d7"
+    ],
+    "skill_ids": [
+      "frontend_form_handling",
+      "frontend_developer_stack_javascript"
+    ],
+    "competency_ids": [
+      "TC03"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The reservation form rejects a missing room identifier and keeps the entered date",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s2_t1": [
+      {
+        "artifact_id": "b81c0e21-020e-44ee-804d-60a0a319f5cb",
+        "version_id": "3b048585-4680-4803-86d8-7d99873db2d7",
+        "version": 2,
+        "category": "source_code",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T21:41:52.274742+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "a50997f2-2177-4391-8797-adc75732c0d2",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="388.8pt" viewBox="0 0 720 388.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-30T19:39:53.175627</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 388.8 
+L 720 388.8 
+L 720 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 224.919072 318.22071 
+C 255.165338 310.765677 281.656123 292.480404 299.352177 266.843245 
+C 317.04823 241.206086 324.75148 209.952726 320.996587 179.028385 
+C 317.241688 148.104043 302.282859 119.60237 278.965645 98.945123 
+C 255.648434 78.287875 225.551466 66.8736 194.399994 66.8736 
+L 194.399996 114.058368 
+C 214.025424 114.058368 232.986513 121.249361 247.676356 134.263427 
+C 262.366201 147.277493 271.790263 165.233547 274.15585 184.715882 
+C 276.521432 204.198218 271.668385 223.887834 260.519871 240.039244 
+C 249.371358 256.190654 232.682163 267.710376 213.627015 272.407047 
+z
+" style="fill: #729f91; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 105.321353 103.142243 
+C 85.298947 122.686543 72.254602 148.287528 68.211808 175.973843 
+C 64.169014 203.66016 69.348228 231.922174 82.946014 256.375733 
+C 96.5438 280.829291 117.818711 300.141033 143.47049 311.315218 
+C 169.122272 322.489403 197.752192 324.916744 224.919072 318.22071 
+L 213.627015 272.407047 
+C 196.511881 276.625549 178.475031 275.096324 162.314409 268.056587 
+C 146.153788 261.016851 132.750594 248.850453 124.183989 233.444712 
+C 115.617384 218.03897 112.354479 200.233901 114.901439 182.791521 
+C 117.448399 165.349143 125.666337 149.220522 138.280452 136.907613 
+z
+" style="fill: #d9ad61; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 135.135504 81.480996 
+C 129.675496 84.346635 124.430494 87.604518 119.441833 91.228997 
+C 114.453173 94.853476 109.733974 98.834997 105.321353 103.142243 
+L 138.280452 136.907613 
+C 141.060404 134.194048 144.033499 131.68569 147.176355 129.402268 
+C 150.319211 127.118846 153.623562 125.06638 157.063368 123.261027 
+z
+" style="fill: #dc8750; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 194.400002 66.8736 
+C 184.114797 66.8736 173.86726 68.11788 163.880924 70.57929 
+C 153.894589 73.040699 144.242598 76.701223 135.135504 81.480996 
+L 157.063368 123.261027 
+C 162.800837 120.249771 168.881591 117.943641 175.172982 116.392953 
+C 181.464374 114.842265 187.920322 114.058368 194.400001 114.058368 
+z
+" style="fill: #a9adb4; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2"/>
+   <g id="text_1">
+    <text style="fill: #202b34; font: 500 12px 'DejaVu Sans'; text-anchor: middle" x="296.943237" y="185.260247" transform="rotate(-0 296.943237 185.260247)">46.2%</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #202b34; font: 500 12px 'DejaVu Sans'; text-anchor: middle" x="104.122257" y="247.911569" transform="rotate(-0 104.122257 247.911569)">41.5%</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #202b34; font: 500 12px 'DejaVu Sans'; text-anchor: middle" x="169.679549" y="97.416473" transform="rotate(-0 169.679549 97.416473)">7.7%</text>
+   </g>
+   <g id="text_4">
+    <text style="fill: #253544; font: 700 33px 'DejaVu Sans'; text-anchor: middle" x="194.4" y="188.20277" transform="rotate(-0 194.4 188.20277)">65</text>
+   </g>
+   <g id="text_5">
+    <text style="fill: #4d5c68; font: 11px 'DejaVu Sans'" transform="translate(165.451953 213.604397)">attempted</text>
+    <text style="fill: #4d5c68; font: 11px 'DejaVu Sans'" transform="translate(165.127109 227.175732)">operations</text>
+   </g>
+  </g>
+  <g id="legend_1">
+   <g id="patch_6">
+    <path d="M 378.6 128.902148 
+L 390.675 128.902148 
+L 390.675 118.822148 
+L 378.6 118.822148 
+z
+" style="fill: #729f91"/>
+   </g>
+   <g id="text_6">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="127.432148" transform="rotate(-0 399.075 127.432148)">Validated completion: 30 (46.2%)</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 378.6 152.29582 
+L 390.675 152.29582 
+L 390.675 142.21582 
+L 378.6 142.21582 
+z
+" style="fill: #d9ad61"/>
+   </g>
+   <g id="text_7">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="150.82582" transform="rotate(-0 399.075 150.82582)">Grounding rejection: 27 (41.5%)</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 378.6 175.689492 
+L 390.675 175.689492 
+L 390.675 165.609492 
+L 378.6 165.609492 
+z
+" style="fill: #dc8750"/>
+   </g>
+   <g id="text_8">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="174.219492" transform="rotate(-0 399.075 174.219492)">Other structured validation rejection: 3 (4.6%)</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 378.6 199.083164 
+L 390.675 199.083164 
+L 390.675 189.003164 
+L 378.6 189.003164 
+z
+" style="fill: #bfc4c7"/>
+   </g>
+   <g id="text_9">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="197.613164" transform="rotate(-0 399.075 197.613164)">Blocked before AI invocation: 0 (0.0%)</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 378.6 222.476836 
+L 390.675 222.476836 
+L 390.675 212.396836 
+L 378.6 212.396836 
+z
+" style="fill: #c96d67"/>
+   </g>
+   <g id="text_10">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="221.006836" transform="rotate(-0 399.075 221.006836)">Confirmed provider or network failure: 0 (0.0%)</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 378.6 245.870508 
+L 390.675 245.870508 
+L 390.675 235.790508 
+L 378.6 235.790508 
+z
+" style="fill: #929ca2"/>
+   </g>
+   <g id="text_11">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="244.400508" transform="rotate(-0 399.075 244.400508)">Incomplete or interrupted: 0 (0.0%)</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 378.6 269.26418 
+L 390.675 269.26418 
+L 390.675 259.18418 
+L 378.6 259.18418 
+z
+" style="fill: #a9adb4"/>
+   </g>
+   <g id="text_12">
+    <text style="font: 10.5px 'DejaVu Sans'; text-anchor: start" x="399.075" y="267.79418" transform="rotate(-0 399.075 267.79418)">Failure cause indeterminate: 5 (7.7%)</text>
+   </g>
+  </g>
+ </g>
+</svg>

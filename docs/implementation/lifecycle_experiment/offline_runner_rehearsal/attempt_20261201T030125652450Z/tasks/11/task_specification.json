@@ -1,0 +1,93 @@
+{
+  "slot_id": "8ecd27f7-aea9-4b9e-b96a-f665f6b5827b",
+  "framework_slot_id": "frontend_s3_t1",
+  "sequence": 11,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "3aaa0718-ed1f-4f5c-b8d0-621e0c3ae91b",
+  "version": 1,
+  "assigned_at": "2026-12-01T23:05:27.844839Z",
+  "started_at": "2026-12-01T23:05:27.844839Z",
+  "task": {
+    "title": "Handle failures and loading",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Handle failures and loading",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Clear loading, failure and recovery behavior"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for handle failures and loading.",
+    "implementation_outcomes": [
+      "Clear loading, failure and recovery behavior"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "2531a988-2f5a-4c22-b0df-20c484d39bbd"
+    ],
+    "skill_ids": [
+      "frontend_api_integration"
+    ],
+    "competency_ids": [
+      "TC07"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "A pending request shows loading and a rejected request shows retry",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s2_t5": [
+      {
+        "artifact_id": "aa4222db-fae6-4154-868f-f90d8cb7d4a8",
+        "version_id": "2531a988-2f5a-4c22-b0df-20c484d39bbd",
+        "version": 4,
+        "category": "source_code",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T04:35:27.844839+05:30"
+      }
+    ]
+  },
+  "adaptation": null
+}

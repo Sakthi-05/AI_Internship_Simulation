@@ -1,4 +1,5 @@
 """Demo loop: review evidence, difficulty, branch, and a single decline warning."""
+import asyncio
 import uuid
 
 import pytest
@@ -14,6 +15,8 @@ from app.models.simulation import Simulation
 from app.models.simulation_interaction import SimulationInteraction
 from app.services.ai.review_service import _apply_review_to_competencies
 from app.services.assessment_service import start_attempt, submit_attempt
+from app.services.technical_domain_catalog import get_technical_domain
+from app.services.technical_profile_service import save_technical_domain_ratings
 from app.services.intelligence_service import (
     adaptive_expected_seconds,
     apply_adaptive_decision,
@@ -85,10 +88,18 @@ def _world(student_id: str):
     return db, simulation.id, profile.id
 
 
+def _save_familiarity(db, student_id):
+    domain = get_technical_domain("software_development")
+    save_technical_domain_ratings(db, student_id, domain.id, [
+        {"technology_id": item.id, "self_rating": 3} for item in domain.technologies
+    ])
+
+
 def test_assessment_returns_every_active_question_and_scores_profile(baseline_evaluator):
     db = SessionLocal()
     student_id = f"assess-{uuid.uuid4().hex[:8]}"
     try:
+        _save_familiarity(db, student_id)
         started = start_attempt(db, student_id)
         db.commit()
         assert started["status"] == "in_progress"
@@ -298,12 +309,13 @@ async def test_full_flow_reaches_next_adaptive_situation(baseline_evaluator):
     student_id = f"loop-{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
     try:
+        _save_familiarity(db, student_id)
         started = start_attempt(db, student_id)
         answers = [
             {"question_id": question["id"], "response": "B" if question["question_type"] == "mcq" else "I reproduced the failure, checked the impact, and tested the next step."}
             for question in started["questions"]
         ]
-        submit_attempt(db, student_id, uuid.UUID(started["id"]), answers)
+        await asyncio.to_thread(submit_attempt, db, student_id, uuid.UUID(started["id"]), answers)
         db.commit()
         db.close()
         db, simulation_id, profile_id = _world(student_id)

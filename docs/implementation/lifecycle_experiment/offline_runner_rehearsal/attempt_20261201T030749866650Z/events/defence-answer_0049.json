@@ -1,0 +1,173 @@
+{
+  "id": "a5d7ad14-52d0-4515-a2ef-900f3a06d9e8",
+  "status": "started",
+  "sprint": 2,
+  "started_at": "2026-12-02T00:11:52.542742+00:00",
+  "deadline_at": "2026-12-02T00:41:52.542742+00:00",
+  "finalized_at": null,
+  "server_time": "2026-12-02T00:11:52.546742+00:00",
+  "failure_code": null,
+  "answer_revision": 1,
+  "answers": {
+    "task:1": "My static check was: changing the availability filter updates the displayed list without changing the fixture. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Implement application state management"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Handle forms and user input"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Integrate an API"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Render dynamic data"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Build an integrated frontend feature"
+    }
+  ],
+  "assessment": null,
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Implement application state management",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Implement application state management\nSetup reproduced with troubleshooting.\nExpected: Changing the availability filter updates the displayed list without changing the fixture.\nObserved: Changing the availability filter updates the displayed list without changing the fixture in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "5bccf635018fd1898f70606a99ecc7fa1db3848db8164c8faa785f7c4a7e9d88",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "3b048585-4680-4803-86d8-7d99873db2d7",
+          "response_id": null,
+          "submission_id": "9ac7f069-b15c-405a-8d4e-9e8eb73968ea"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Handle forms and user input",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Handle forms and user input\nSetup reproduced with troubleshooting.\nExpected: The reservation form rejects a missing room identifier and keeps the entered date.\nObserved: The reservation form rejects a missing room identifier and keeps the entered date in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "b671683b8c989db1a60bdf30a455ea0b4db994fffab90be34134c4dcc88db2aa",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "d163e998-3dba-4fbf-b10f-fa4fae47fa2e",
+          "response_id": null,
+          "submission_id": "d35eb3d7-d728-4460-a8f2-9d723da257d3"
+        },
+        {
+          "hash": "8c2df5d09a926eda0c4d26d5a87c0c568ea1994779006e870aef13235dfc82e7",
+          "path": "README.md",
+          "event_id": "02430142-df4e-4a57-9fb8-965a7ce06771",
+          "version_id": "83b5ff66-7fe6-4635-ad84-dcf68e720e5a",
+          "response_id": "04abd7c7-b78a-4ac5-8f95-36b56b0af35e",
+          "submission_id": "04abd7c7-b78a-4ac5-8f95-36b56b0af35e"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Integrate an API",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Integrate an API\nSetup reproduced with troubleshooting.\nExpected: The summary client reads the count field from the local reservations interface.\nObserved: The summary client reads the count field from the local reservations interface in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "17894c19e0f62c9709bbfa743f86884102a2c65a3514b8159d9f9292a576b04c",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "18c9429f-15c1-4f78-a96e-ccb162afc222",
+          "response_id": null,
+          "submission_id": "73d53f2e-6d07-48aa-839f-499df146c49c"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Render dynamic data",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Render dynamic data\nSetup reproduced with troubleshooting.\nExpected: The room cards display the availability value from each fixture row.\nObserved: The room cards display the availability value from each fixture row in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "cd4a7bd889e8b27b998cf1c8e9300fcdf5756d530e933de933f8a640014f82b2",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "5be8edd1-472f-442f-a0fa-5ae540fc75d3",
+          "response_id": null,
+          "submission_id": "57300638-6486-4ccb-81f7-74cd0470dbbe"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Build an integrated frontend feature",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Build an integrated frontend feature\nSetup reproduced with troubleshooting.\nExpected: Submitting the form updates the visible reservation summary once.\nObserved: Submitting the form updates the visible reservation summary once in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "625d70747680affda32b502d9c583d7c8776cc2f44450b943bc6c9cc446da3cb",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "63286c98-d97a-4c66-81a2-73ff9ad4382a",
+          "response_id": null,
+          "submission_id": "2f71fcc8-d084-4a22-af13-bdd3f32dc8f6"
+        }
+      ]
+    }
+  ]
+}

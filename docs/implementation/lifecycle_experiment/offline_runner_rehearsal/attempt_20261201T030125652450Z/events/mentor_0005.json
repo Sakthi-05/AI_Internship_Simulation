@@ -1,0 +1,11 @@
+{
+  "id": "00e3b9ef-54eb-49c8-a9a7-7100a3bcf128",
+  "request_id": "a22c81be-f513-4cc3-a881-ecc0884427cd",
+  "agent_id": "technical_lead",
+  "message": "How should I check local setup?",
+  "status": "completed",
+  "reply": "Compare the inputs with the task requirements.",
+  "refused": false,
+  "failure_code": null,
+  "created_at": "2026-12-01T10:33:27.844839+05:30"
+}

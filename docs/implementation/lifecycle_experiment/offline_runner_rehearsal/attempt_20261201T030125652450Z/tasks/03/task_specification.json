@@ -1,0 +1,103 @@
+{
+  "slot_id": "598b3913-7bd5-42f1-a12a-10db979f7f45",
+  "framework_slot_id": "frontend_s1_t3",
+  "sequence": 3,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "91f77d0e-f1a9-4b64-9570-b0ffe1240d7b",
+  "version": 1,
+  "assigned_at": "2026-12-01T07:05:27.844839Z",
+  "started_at": "2026-12-01T07:05:27.844839Z",
+  "task": {
+    "title": "Implement reusable UI components",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Implement reusable UI components",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Components with clear responsibilities and interfaces"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for implement reusable ui components.",
+    "implementation_outcomes": [
+      "Components with clear responsibilities and interfaces"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "a10fcbf3-1589-427d-921d-6d619ab36375"
+    ],
+    "skill_ids": [
+      "frontend_component_architecture",
+      "frontend_ui_implementation",
+      "frontend_developer_stack_react"
+    ],
+    "competency_ids": [
+      "TC01"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The room card accepts a room label and availability flag with no shared mutable state",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s1_t2": [
+      {
+        "artifact_id": "eb00b9dd-1594-4247-ac2a-f5207682ed72",
+        "version_id": "a10fcbf3-1589-427d-921d-6d619ab36375",
+        "version": 1,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T12:35:27.844839+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "d55ca330-cf9a-4534-a463-bf5a26b812ef",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

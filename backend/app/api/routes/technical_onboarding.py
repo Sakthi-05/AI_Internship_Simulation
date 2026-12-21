@@ -59,8 +59,7 @@ def revision_history(db: Session = Depends(get_db), student: str = Depends(requi
 
 @router.post(PROFILE + "/drafts", response_model=RevisionView)
 def create_draft(payload: DraftSelection, db: Session = Depends(get_db), student: str = Depends(require_student)):
-    with _write(db):
-        return RevisionView.model_validate(service.create_draft(db, student, payload))
+    raise HTTPException(409, {"code": "STACK_FIRST_REQUIRED", "message": "Use the technical configuration endpoint."})
 
 
 @router.get(DRAFT, response_model=DraftView)
@@ -152,8 +151,7 @@ def applicable_skills(revision_id: UUID, candidate_id: UUID | None = None,
 
 @router.post(DRAFT + "/finalize", response_model=FinalizedView)
 def finalize(revision_id: UUID, payload: Confirmation, db: Session = Depends(get_db), student: str = Depends(require_student)):
-    with _write(db):
-        return service.finalize(db, student, revision_id, payload)
+    raise HTTPException(409, {"code": "STACK_FIRST_REQUIRED", "message": "Finalize the approved stack-first configuration."})
 
 
 @router.post(DRAFT + "/abandon", response_model=RevisionView)

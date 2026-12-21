@@ -1,0 +1,101 @@
+{
+  "slot_id": "5247cb8d-7ff0-4fc8-ab44-e1258e96c0ae",
+  "framework_slot_id": "frontend_s3_t2",
+  "sequence": 12,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "2ded17e0-6d39-46d0-b1fc-68750e056b8b",
+  "version": 1,
+  "assigned_at": "2026-12-02T01:05:27.844839Z",
+  "started_at": "2026-12-02T01:05:27.844839Z",
+  "task": {
+    "title": "Improve accessibility",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Improve accessibility",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Keyboard-accessible controls and accessible labels"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for improve accessibility.",
+    "implementation_outcomes": [
+      "Keyboard-accessible controls and accessible labels"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "7c7e2ea5-9727-435f-99aa-f118a6508c03"
+    ],
+    "skill_ids": [
+      "frontend_web_accessibility"
+    ],
+    "competency_ids": [
+      "TC03"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The filter is reachable by keyboard and the error is linked to its input",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s3_t1": [
+      {
+        "artifact_id": "eb00b9dd-1594-4247-ac2a-f5207682ed72",
+        "version_id": "7c7e2ea5-9727-435f-99aa-f118a6508c03",
+        "version": 7,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T06:35:27.844839+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "6f6f83aa-82d4-4ebd-96fa-83f5f0cf9350",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

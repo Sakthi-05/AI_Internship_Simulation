@@ -130,7 +130,7 @@ function Report({ result }) {
   </>;
 }
 
-export default function InternshipFinal({ workspace, refresh }) {
+export default function InternshipFinal({ workspace, refresh, canGenerate }) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -183,7 +183,7 @@ export default function InternshipFinal({ workspace, refresh }) {
         ? `${gap.label ?? label(gap.competency)} · ${gap.strength} evidence, ${gap.observations} of ${gap.required_observations} observations${gap.substantial_required && !gap.substantial_available ? ", substantial demonstration missing" : ""}`
         : label(gap.code)}</li>)}</ul>}
     {result?.status === "failed" && <p role="alert">The {result.stage} could not finish. Your evidence is saved.</p>}
-    {["ready", "failed"].includes(result?.status) && <button className="btn-primary" disabled={busy} onClick={generate}>
+    {canGenerate && ["ready", "failed"].includes(result?.status) && <button className="btn-primary" disabled={busy} onClick={generate}>
       {result.status === "ready" ? "Generate final report" : result.stage === "report" ? "Retry PDF" : "Retry final evaluation"}
     </button>}
     {result?.status === "completed" && <>

@@ -1,0 +1,175 @@
+{
+  "id": "1d95fe94-a5f4-4463-b7f7-5f689b1d9a4a",
+  "status": "started",
+  "sprint": 3,
+  "started_at": "2026-12-02T10:07:36.960903+00:00",
+  "deadline_at": "2026-12-02T10:37:36.960903+00:00",
+  "finalized_at": null,
+  "server_time": "2026-12-02T10:07:36.960903+00:00",
+  "failure_code": null,
+  "answer_revision": 3,
+  "answers": {
+    "task:1": "My static check was: a pending request shows loading and a rejected request shows retry. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:2": "My static check was: the filter is reachable by keyboard and the error is linked to its input. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:3": "My static check was: an occupied room no longer appears in the available-only filter. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Handle failures and loading"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Improve accessibility"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Resolve a frontend defect"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Test frontend behavior"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Refine maintainability and performance"
+    }
+  ],
+  "assessment": null,
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Handle failures and loading",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Handle failures and loading\nSetup reproduced with troubleshooting.\nExpected: A pending request shows loading and a rejected request shows retry.\nObserved: A pending request shows loading and a rejected request shows retry in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "1ed20acdc9ebb9f22d9de32de020015483a479591b0905aa0a110b02b032cca2",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "5ea52c5e-f773-4d3c-b25f-18fe7728da2d",
+          "response_id": null,
+          "submission_id": "37adfb7e-144f-40f6-8710-22aac0701cc3"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Improve accessibility",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Improve accessibility\nSetup reproduced with troubleshooting.\nExpected: The filter is reachable by keyboard and the error is linked to its input.\nObserved: The filter is reachable by keyboard and the error is linked to its input in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "ef985da46d9eb012dea77769c5e5aa9be94c758c1e748297601428fbd3168db5",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "ebbffa3a-3a04-4072-a54f-df713aeb134e",
+          "response_id": null,
+          "submission_id": "104f401d-80ab-429b-a470-77cf968d2fa1"
+        },
+        {
+          "hash": "8c2df5d09a926eda0c4d26d5a87c0c568ea1994779006e870aef13235dfc82e7",
+          "path": "README.md",
+          "event_id": "d843e300-711d-46f6-b3d9-c21d6571a3cc",
+          "version_id": "79a76883-3ba6-440a-b62e-3ccd26dcea36",
+          "response_id": "f3336583-c1f6-4cd5-affa-5a045a105cfb",
+          "submission_id": "f3336583-c1f6-4cd5-affa-5a045a105cfb"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Resolve a frontend defect",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Resolve a frontend defect\nSetup reproduced with troubleshooting.\nExpected: An occupied room no longer appears in the available-only filter.\nObserved: An occupied room no longer appears in the available-only filter in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "19fb43d7ebbcc7750b7470aaf113eb32fa9967358a15b80046e132f0f1047b59",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "2879914c-0b2c-45b7-9724-7940a3651d0c",
+          "response_id": null,
+          "submission_id": "5280542e-02c4-4f02-87f6-974461489aa4"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Test frontend behavior",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Test frontend behavior\nSetup reproduced with troubleshooting.\nExpected: The documented test covers both an available and occupied room.\nObserved: The documented test covers both an available and occupied room in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "1ab106969d4249b12c6d14c359c970a1d36702f19e6b82e0a943b3c522d93106",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "ddca5c69-0322-423f-bc6e-5c04a5c1a60f",
+          "response_id": null,
+          "submission_id": "7ec5c38c-b58e-4764-8e50-0df3ae50887c"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Refine maintainability and performance",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Refine maintainability and performance\nSetup reproduced with troubleshooting.\nExpected: The derived availability list is recalculated only when its inputs change.\nObserved: The derived availability list is recalculated only when its inputs change in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "bb4d84055e8d3aae4bcde9679aa4460425bbc13bc69a145242b0dc45629511a3",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "0eb6ecad-9d97-4ee6-a50d-40c7175c85a5",
+          "response_id": null,
+          "submission_id": "db379bc4-565b-4577-9350-ced31801bae7"
+        }
+      ]
+    }
+  ]
+}

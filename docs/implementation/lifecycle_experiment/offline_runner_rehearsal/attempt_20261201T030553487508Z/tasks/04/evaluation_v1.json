@@ -1,0 +1,66 @@
+{
+  "id": "97853ca9-2c3a-49af-8e22-503400297678",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-01T17:39:55.662963+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 349,
+      "sha256": "bb5d7cc3f4aa76d4cbb65b6ddf1dedd24cb34c0a9473a489f6a06b9d1fc64599"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "Room cards occupy one column at narrow widths and two columns at wider widths",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: Room cards occupy one column at narrow widths and two columns at wider widths in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for implement responsive layouts"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "ui_component",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

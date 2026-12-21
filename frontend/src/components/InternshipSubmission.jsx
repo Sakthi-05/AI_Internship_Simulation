@@ -1,25 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../api/client";
+import { containsInternalDiagnostic, evaluationFailureMessage, historicalEvaluationMessage } from "../lib/submissionErrors";
 
 const timeout = { timeout: 125_000 };
 const readable = value => value?.replaceAll("_", " ").toLowerCase();
 
 function EvaluationHistory({ model }) {
+  const suspicious = model.submissions.filter(item => item.outcome === "UNRELATED" && containsInternalDiagnostic(item.evaluation)).length;
+  const unrelatedCount = Math.max(0, model.unrelated_count - suspicious);
   return <>
-    {model.unrelated_count > 0 && <p role="status">
-      {model.unrelated_count} unrelated submission{model.unrelated_count === 1 ? "" : "s"} recorded. Review the assigned task before revising.
+    {unrelatedCount > 0 && <p role="status">
+      {unrelatedCount} unrelated submission{unrelatedCount === 1 ? "" : "s"} recorded. Review the assigned task before revising.
     </p>}
     {model.submissions.length >= 5 && <p>Review the criteria and feedback before submitting another revision.</p>}
     {model.scores.initial != null && <p>
       Initial {model.scores.initial} · Latest {model.scores.latest} · First accepted {model.scores.first_accepted ?? "Pending"} · Final accepted {model.scores.final_accepted ?? "Pending"}
     </p>}
     <ul className="space-y-3">{model.submissions.map(item => <li className="rounded border border-current/20 p-3" key={item.id}>
-      <h4 className="font-semibold">Version {item.version} · {readable(item.outcome ?? item.status)}</h4>
+      <h4 className="font-semibold">Version {item.version} · {containsInternalDiagnostic(item.evaluation) ? "review required" : readable(item.outcome ?? item.status)}</h4>
+      {containsInternalDiagnostic(item.evaluation) && <p role="alert">{historicalEvaluationMessage}</p>}
       {item.excluded && <p>Historical evidence from a superseded task specification.</p>}
       {item.failure_code && <p role="alert">{item.failure_code === "provider_authentication_failed"
         ? "The evaluation provider rejected its credentials. Your submission is saved."
-        : "Evaluation could not finish. Your submission is saved."}</p>}
-      {item.evaluation && <div className="space-y-2">
+        : evaluationFailureMessage}</p>}
+      {item.evaluation && !containsInternalDiagnostic(item.evaluation) && <div className="space-y-2">
         {item.evaluation.score != null && <p><strong>Correctness {item.evaluation.score}/100</strong></p>}
         <p>{item.evaluation.justification}</p>
         <ul className="list-disc pl-5">{item.evaluation.findings.map(finding => <li key={finding.criterion_id}>
@@ -33,7 +37,7 @@ function EvaluationHistory({ model }) {
   </>;
 }
 
-export default function InternshipSubmission({ path, onEvaluated }) {
+export default function InternshipSubmission({ path, onEvaluated, onReconcile, canEdit, canEvaluate, lifecycleRevision }) {
   const [model, setModel] = useState(null);
   const [document, setDocument] = useState("");
   const [file, setFile] = useState(null);
@@ -45,6 +49,8 @@ export default function InternshipSubmission({ path, onEvaluated }) {
   const requestId = useRef(null);
   const write = useRef(false);
   const [draftFailed, setDraftFailed] = useState(false);
+  const [loadedRevision, setLoadedRevision] = useState(null);
+  const documentLoaded = useRef(false);
 
   const refresh = useCallback(async (loadDocument = false) => {
     const { data } = await apiClient.get(path + "/submissions");
@@ -54,8 +60,16 @@ export default function InternshipSubmission({ path, onEvaluated }) {
   }, [path]);
 
   useEffect(() => {
-    refresh(true).catch(failure => setError(failure.message));
-  }, [refresh]);
+    let current = true;
+    refresh(!documentLoaded.current).then(() => {
+      if (current) {
+        documentLoaded.current = true;
+        setLoadedRevision(lifecycleRevision);
+      }
+    }).catch(failure => { if (current) setError(failure.message); });
+    return () => { current = false; };
+  }, [refresh, lifecycleRevision]);
+  const editable = canEdit && loadedRevision === lifecycleRevision && model?.can_submit;
 
   const latest = model?.submissions[0];
   const polling = latest?.status === "evaluating";
@@ -68,15 +82,16 @@ export default function InternshipSubmission({ path, onEvaluated }) {
   }, [polling, busy, refresh, onEvaluated]);
 
   const seconds = model?.cooldown_until ? Math.max(0, Math.ceil((Date.parse(model.cooldown_until) - clock) / 1000)) : 0;
+  const coolingDown = seconds > 0;
   useEffect(() => {
-    if (!seconds) return undefined;
+    if (!coolingDown) return undefined;
     const id = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [Boolean(seconds)]);
+  }, [coolingDown]);
 
   const dirty = model?.format === "document" && document !== model.draft.document;
   useEffect(() => {
-    if (!dirty || saving || busy || draftFailed || !model?.can_submit) return undefined;
+    if (!dirty || saving || busy || draftFailed || !editable) return undefined;
     const id = setTimeout(async () => {
       if (write.current) return;
       write.current = true;
@@ -88,13 +103,14 @@ export default function InternshipSubmission({ path, onEvaluated }) {
         setDraftFailed(true);
         setError(failure.code === "STALE_DOCUMENT_DRAFT"
           ? "This draft changed in another tab. Load the saved draft before editing again." : failure.message);
+        if ([403, 409].includes(failure.status)) await onReconcile().catch(() => {});
       } finally {
         write.current = false;
         setSaving(false);
       }
     }, 600);
     return () => clearTimeout(id);
-  }, [dirty, saving, busy, draftFailed, model, document, path]);
+  }, [dirty, saving, busy, draftFailed, editable, model, document, path, onReconcile]);
 
   async function evaluate(id, retry = false) {
     const { data } = await apiClient.post(path + "/submissions/" + id + "/evaluate", {}, {
@@ -112,6 +128,7 @@ export default function InternshipSubmission({ path, onEvaluated }) {
     } catch (failure) {
       setError(failure.message);
       await refresh().catch(() => {});
+      if ([403, 409].includes(failure.status)) await onReconcile().catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -137,7 +154,7 @@ export default function InternshipSubmission({ path, onEvaluated }) {
   return <section className="space-y-3 rounded border border-current/15 p-4">
     <h3 className="font-semibold">Practical submission</h3>
     {error && <p role="alert">{error}</p>}
-    {model.can_submit && <>
+    {editable && <>
       {model.format === "document"
         ? <label className="block space-y-2">Document draft
           <textarea className="block w-full rounded border border-current/20 bg-transparent p-2" rows={8} value={document}
@@ -165,7 +182,7 @@ export default function InternshipSubmission({ path, onEvaluated }) {
         </div>}
     </>}
     {busy || polling ? <p role="status">Checking submission and evaluation status…</p> : null}
-    {!latest?.excluded && ["submitted", "failed"].includes(latest?.status) &&
+    {canEvaluate && loadedRevision === lifecycleRevision && !latest?.excluded && ["submitted", "failed"].includes(latest?.status) &&
       <button className="btn-secondary" disabled={busy} onClick={() => action(() => evaluate(latest.id, latest.status === "failed"))}>
         {latest.status === "failed" ? "Retry evaluation" : "Evaluate saved submission"}
       </button>}

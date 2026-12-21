@@ -1,0 +1,115 @@
+.iw-shell {
+  display: grid;
+  grid-template: auto 1fr / 248px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--royal-surface);
+  color: var(--royal-text);
+  font-family: var(--royal-font);
+}
+.iw-shell[data-collapsed="true"] { grid-template-columns: 64px minmax(0, 1fr); }
+.iw-header {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--royal-primary);
+  color: white;
+}
+.iw-toggle, .iw-account {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--royal-radius-control);
+  border: 1px solid var(--royal-accent);
+  padding-inline: 10px;
+  cursor: pointer;
+}
+.iw-account { margin-inline-start: auto; max-width: 40%; }
+.iw-account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iw-account svg { flex: none; }
+.iw-toggle:hover, .iw-account:hover { background: var(--royal-primary-hover); }
+.iw-sidebar {
+  position: sticky;
+  align-self: start;
+  top: 60px;
+  min-height: calc(100dvh - 60px);
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  padding: 16px 12px;
+  background: var(--royal-background);
+  border-inline-end: 1px solid var(--royal-border);
+}
+.iw-summary {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--royal-border);
+  border-radius: var(--royal-radius-panel);
+  background: white;
+  overflow-wrap: anywhere;
+}
+.iw-summary span { color: var(--royal-text-secondary); text-transform: capitalize; font-size: 13px; }
+.iw-group { margin-top: 16px; display: grid; gap: 3px; }
+.iw-group h2 { margin: 0 0 3px 8px; font-size: 13px; font-weight: 700; }
+.iw-group a, .iw-group button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border-radius: var(--royal-radius-control);
+  color: var(--royal-primary);
+  text-align: start;
+  cursor: pointer;
+}
+.iw-group svg { flex: none; }
+.iw-group :is(a,button):hover { background: var(--royal-border); }
+.iw-group a[aria-current="page"] { background: var(--royal-primary); color: white; font-weight: 650; }
+.iw-shell[data-collapsed="true"] .iw-sidebar .iw-summary,
+.iw-shell[data-collapsed="true"] .iw-sidebar .iw-group h2,
+.iw-shell[data-collapsed="true"] .iw-sidebar .iw-group :is(a,button) span { display: none; }
+.iw-shell[data-collapsed="true"] .iw-sidebar { padding-inline: 6px; }
+.iw-shell[data-collapsed="true"] .iw-sidebar .iw-group :is(a,button) { justify-content: center; }
+.iw-main { min-width: 0; background: white; }
+.iw-content { max-width: 1120px; margin: 0 auto; padding: 28px 30px; overflow-wrap: anywhere; }
+.iw-content > h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin-bottom: 16px; }
+.iw-content section[hidden], .iw-panel[hidden] { display: none !important; }
+.iw-panel { display: grid; gap: 16px; }
+.iw-content .card { border-color: var(--royal-border); border-radius: var(--royal-radius-panel); box-shadow: none; }
+.iw-state { padding: 10px 14px; background: var(--royal-background); border-radius: var(--royal-radius-panel); margin-bottom: 16px; }
+.iw-state a { text-decoration: underline; }
+.iw-shell :focus-visible { outline: 2px solid var(--royal-primary); outline-offset: 2px; }
+.iw-header :focus-visible { outline-color: white; }
+.iw-drawer { display: none; }
+@media (max-width: 900px) {
+  .iw-shell, .iw-shell[data-collapsed="true"] { grid-template-columns: minmax(0, 1fr); }
+  .iw-sidebar { display: none; }
+  .iw-content { padding: 20px 16px; }
+  .iw-drawer[open] {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(286px, 86vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--royal-background);
+    color: var(--royal-text);
+  }
+  .iw-drawer::backdrop { background: #101d3866; }
+  .iw-drawer-inner { min-height: 100%; padding: 14px; }
+  .iw-drawer-close { min-height: 44px; margin-bottom: 12px; padding: 0 10px; border: 1px solid var(--royal-accent); border-radius: 6px; cursor: pointer; }
+}
+@media (max-width: 480px) {
+  .iw-header { padding-inline: 12px; gap: 8px; }
+  .iw-header strong { font-size: 14px; }
+  .iw-account span { display: none; }
+}

@@ -23,6 +23,8 @@ import random
 import re
 import time
 from abc import ABC, abstractmethod
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -47,6 +49,62 @@ class AIProviderResponseError(RuntimeError):
 
 class GeminiAuthenticationError(RuntimeError):
     """Gemini rejected the credentials sent with the baseline request."""
+
+
+def generation_provider_failure(error: Exception) -> str:
+    if isinstance(error, GeminiAuthenticationError):
+        return "provider_authentication_failed"
+    if isinstance(error, (TimeoutError, httpx.TimeoutException)):
+        return "provider_timeout"
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        if status == 429:
+            try:
+                details = error.response.json()["error"].get("details", [])
+            except (ValueError, KeyError, AttributeError, TypeError):
+                details = []
+            if isinstance(details, list) and any(
+                isinstance(item, dict) and item.get("reason") in {"QUOTA_EXCEEDED", "QUOTA_LIMIT_EXCEEDED"}
+                for item in details
+            ):
+                return "provider_quota_exhausted"
+            return "provider_rate_limited"
+        if status in (401, 403):
+            return "provider_authentication_failed"
+        if 400 <= status < 500:
+            return "provider_configuration_error"
+    if isinstance(error, httpx.RequestError):
+        return "provider_network_error"
+    if isinstance(error, AIProviderResponseError):
+        return "invalid_provider_response"
+    return "provider_unavailable"
+
+
+def _retry_after(response: httpx.Response | None) -> float:
+    value = response.headers.get("Retry-After") if response is not None else None
+    if not value:
+        return 0
+    if value.isdecimal():
+        return float(value)
+    try:
+        return max(0, (parsedate_to_datetime(value) - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def parse_unique_json_object(raw: str) -> Any:
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise MalformedAIJSONError("Structured response contains duplicate keys")
+            result[key] = value
+        return result
+
+    try:
+        return json.loads(raw, object_pairs_hook=unique_object)
+    except json.JSONDecodeError:
+        raise MalformedAIJSONError("Structured response is not valid JSON") from None
 
 
 def parse_json_response(raw: str) -> Any:
@@ -608,7 +666,6 @@ class GeminiAIService(AIService):
         async with httpx.AsyncClient(timeout=45.0 if uses_native_instructions else self.REQUEST_TIMEOUT_SECONDS) as client:
             last_error: Optional[Exception] = None
             for attempt in range(max_attempts):
-                from datetime import datetime, timezone
                 from app.services.internship_telemetry import transport_result
 
                 started = datetime.now(timezone.utc)
@@ -630,7 +687,7 @@ class GeminiAIService(AIService):
                             f"provider returned no candidate (block_reason={block_reason or 'none'})"
                         )
                     candidate = candidates[0]
-                    if response_schema is not None and isinstance(candidate, dict) and candidate.get("finishReason") == "MAX_TOKENS":
+                    if json_mode and isinstance(candidate, dict) and candidate.get("finishReason") == "MAX_TOKENS":
                         raise MalformedAIJSONError("Structured response reached its output limit")
                     content = candidate.get("content") if isinstance(candidate, dict) else None
                     parts = content.get("parts") if isinstance(content, dict) else None
@@ -643,26 +700,37 @@ class GeminiAIService(AIService):
                         attempt + 1,
                         int((time.perf_counter() - request_started) * 1000),
                     )
-                    transport_result(self.model, started, response, data, "provider_success")
+                    transport_result(self.model, started, response, data, "provider_success",
+                                     attempt=attempt + 1, decision="returned_candidate")
                     return text
                 except Exception as exc:
-                    transport_result(self.model, started, response, data, "provider_failure")
                     last_error = exc
-                    response = getattr(exc, "response", None)
-                    status_code = getattr(response, "status_code", None)
-                    if uses_native_instructions and status_code == 401:
-                        logger.warning("Gemini rejected authentication (HTTP 401)")
-                        raise GeminiAuthenticationError("Gemini rejected the configured credentials") from None
+                    status_code = getattr(getattr(exc, "response", None), "status_code", None)
+                    category = generation_provider_failure(exc)
                     transient = (
                         is_transient_ai_overload(exc)
                         or status_code == 429
                         or (status_code is not None and status_code >= 500)
                         or isinstance(exc, httpx.RequestError)
                     )
-                    if not transient or attempt + 1 >= max_attempts:
+                    guidance = _retry_after(response)
+                    if not transient or category == "provider_quota_exhausted":
+                        decision = "stop_non_transient"
+                    elif attempt + 1 >= max_attempts:
+                        decision = "stop_attempt_budget"
+                    elif guidance > max(self.OVERLOAD_RETRY_DELAYS_SECONDS):
+                        decision = "stop_retry_after_exceeds_budget"
+                    else:
+                        decision = "retry_transport"
+                    transport_result(self.model, started, response, data, "provider_failure",
+                                     attempt=attempt + 1, decision=decision, category=category)
+                    if uses_native_instructions and status_code == 401:
+                        logger.warning("Gemini rejected authentication (HTTP 401)")
+                        raise GeminiAuthenticationError("Gemini rejected the configured credentials") from None
+                    if decision != "retry_transport":
                         raise
-                    status_code = getattr(getattr(exc, "response", None), "status_code", None)
                     delay = self.OVERLOAD_RETRY_DELAYS_SECONDS[min(attempt, len(self.OVERLOAD_RETRY_DELAYS_SECONDS) - 1)]
+                    delay = max(delay, guidance)
                     logger.warning(
                         "Gemini transient request failure model=%s status_code=%s attempt=%d/%d duration_ms=%d; retrying after %.1fs",
                         self.model,
@@ -674,7 +742,8 @@ class GeminiAIService(AIService):
                     )
                     await asyncio.sleep(delay)
                 except asyncio.CancelledError:
-                    transport_result(self.model, started, response, data, "interrupted")
+                    transport_result(self.model, started, response, data, "interrupted",
+                                     attempt=attempt + 1, decision="interrupted")
                     raise
             assert last_error is not None
             raise last_error
@@ -704,7 +773,8 @@ class GeminiAIService(AIService):
             raw = await self._call(prompt, full_system, json_mode=True, response_schema=response_schema)
         private_workflow = _uses_native_instructions(system_prompt)
         try:
-            parsed = parse_json_response(raw)
+            keyed_review = (response_schema or {}).get("properties", {}).get("findings", {}).get("type") == "object"
+            parsed = parse_unique_json_object(raw) if keyed_review else parse_json_response(raw)
             if not private_workflow:
                 _log_provider_json_response(self.model, raw, parsed)
         except MalformedAIJSONError as parse_error:

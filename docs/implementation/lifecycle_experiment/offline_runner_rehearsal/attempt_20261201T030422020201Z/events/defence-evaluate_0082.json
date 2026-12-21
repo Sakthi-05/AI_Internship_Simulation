@@ -1,0 +1,1138 @@
+{
+  "id": "5f6ef1ec-49fa-4a60-a35a-1fab93e9db32",
+  "status": "reviewed",
+  "sprint": 3,
+  "started_at": "2026-12-02T10:08:24.128338+00:00",
+  "deadline_at": "2026-12-02T10:38:24.128338+00:00",
+  "finalized_at": "2026-12-02T10:08:24.128338+00:00",
+  "server_time": "2026-12-02T10:08:24.128338+00:00",
+  "failure_code": null,
+  "answer_revision": 5,
+  "answers": {
+    "task:1": "My static check was: a pending request shows loading and a rejected request shows retry. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:2": "My static check was: the filter is reachable by keyboard and the error is linked to its input. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:3": "My static check was: an occupied room no longer appears in the available-only filter. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:4": "My static check was: the documented test covers both an available and occupied room. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:5": "My static check was: the derived availability list is recalculated only when its inputs change. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Handle failures and loading"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Improve accessibility"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Resolve a frontend defect"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Test frontend behavior"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Refine maintainability and performance"
+    }
+  ],
+  "assessment": {
+    "findings": [
+      {
+        "question_id": "task:1",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:1"
+        ]
+      },
+      {
+        "question_id": "task:2",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:2"
+        ]
+      },
+      {
+        "question_id": "task:3",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:3"
+        ]
+      },
+      {
+        "question_id": "task:4",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:4"
+        ]
+      },
+      {
+        "question_id": "task:5",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:5"
+        ]
+      }
+    ],
+    "review_performance": 81,
+    "sprint_competencies": [
+      {
+        "id": "TC01",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC02",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC03",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Improve accessibility documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:2",
+          "task:4"
+        ]
+      },
+      {
+        "id": "TC04",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Resolve a frontend defect documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Refine maintainability and performance documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "TC07",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Handle failures and loading documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:1"
+        ]
+      },
+      {
+        "id": "TC08",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Provided a feasible alternative when integration is blocked. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:5"
+        ]
+      },
+      {
+        "id": "collaboration",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Proposed a specific reviewer handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:2"
+        ]
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Identified a concrete blocker in the handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:1",
+          "workplace:6"
+        ]
+      },
+      {
+        "id": "frontend_api_integration",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Handle failures and loading documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:1"
+        ]
+      },
+      {
+        "id": "frontend_browser_storage",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_client_side_routing",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_component_architecture",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Refine maintainability and performance documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_developer_stack_javascript",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_developer_stack_react",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_form_handling",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_responsive_design",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_state_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_ui_implementation",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_web_accessibility",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Improve accessibility documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:2"
+        ]
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Defined a verification condition before broader delivery. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:3"
+        ]
+      },
+      {
+        "id": "time_management",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Prioritized a check and stated its reporting boundary. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:4"
+        ]
+      }
+    ],
+    "cumulative_competencies": [
+      {
+        "id": "TC01",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the reservation list is inside main with a labelled filter control. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:2",
+          "s1:task:3"
+        ]
+      },
+      {
+        "id": "TC02",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the landing route links to the room list and preserves the reservations heading. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:5",
+          "s2:task:1"
+        ]
+      },
+      {
+        "id": "TC03",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that room cards occupy one column at narrow widths and two columns at wider widths. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:4",
+          "s2:task:2"
+        ]
+      },
+      {
+        "id": "TC04",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Resolve a frontend defect documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Refine maintainability and performance documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "TC07",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Handle failures and loading documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "s2:task:4",
+          "task:1"
+        ]
+      },
+      {
+        "id": "TC08",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the local entry point loads an application shell with the reservations heading. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:1"
+        ]
+      },
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Provided a feasible alternative when integration is blocked. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "s1:workplace:5",
+          "s2:workplace:6"
+        ]
+      },
+      {
+        "id": "collaboration",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Proposed a specific reviewer handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "s1:workplace:3",
+          "s2:workplace:2"
+        ]
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Identified a concrete blocker in the handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "s1:workplace:2",
+          "s1:workplace:6"
+        ]
+      },
+      {
+        "id": "frontend_api_integration",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Handle failures and loading documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "s2:task:3",
+          "task:1"
+        ]
+      },
+      {
+        "id": "frontend_browser_storage",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that changing the availability filter updates the displayed list without changing the fixture. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s2:task:1"
+        ]
+      },
+      {
+        "id": "frontend_client_side_routing",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the landing route links to the room list and preserves the reservations heading. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:5"
+        ]
+      },
+      {
+        "id": "frontend_component_architecture",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Refine maintainability and performance documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "s1:task:3",
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_developer_stack_javascript",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that changing the availability filter updates the displayed list without changing the fixture. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s2:task:1",
+          "s2:task:2"
+        ]
+      },
+      {
+        "id": "frontend_developer_stack_react",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the room card accepts a room label and availability flag with no shared mutable state. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:3",
+          "s1:task:5"
+        ]
+      },
+      {
+        "id": "frontend_form_handling",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the reservation form rejects a missing room identifier and keeps the entered date. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s2:task:2"
+        ]
+      },
+      {
+        "id": "frontend_responsive_design",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that room cards occupy one column at narrow widths and two columns at wider widths. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:4"
+        ]
+      },
+      {
+        "id": "frontend_state_management",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that changing the availability filter updates the displayed list without changing the fixture. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s2:task:1",
+          "s2:task:5"
+        ]
+      },
+      {
+        "id": "frontend_ui_implementation",
+        "strength": "Adequate",
+        "score": 65,
+        "justification": "Earlier evidence records that the room card accepts a room label and availability flag with no shared mutable state. This is a documented static check, not runtime verification; the adequate score reflects that limit.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": [
+          "s1:task:3",
+          "s2:task:4"
+        ]
+      },
+      {
+        "id": "frontend_web_accessibility",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Improve accessibility documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:2"
+        ]
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Defined a verification condition before broader delivery. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "s1:workplace:4",
+          "s2:workplace:1"
+        ]
+      },
+      {
+        "id": "time_management",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Prioritized a check and stated its reporting boundary. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "s1:workplace:1",
+          "s2:workplace:3"
+        ]
+      }
+    ],
+    "learning": [
+      {
+        "dimension": "feedback_incorporation",
+        "state": "resolved",
+        "observation": "The latest evidence records expected availability and a mismatch procedure.",
+        "evidence_refs": [
+          "task:1"
+        ]
+      }
+    ],
+    "satisfaction": {
+      "category": "Satisfied",
+      "reasons": [
+        "Explicitly acknowledged the requested responsibility."
+      ],
+      "strengths": [
+        "Acknowledged the handoff."
+      ],
+      "expectations": [
+        "Keep future handoffs reproducible."
+      ],
+      "timing_available": true,
+      "evidence_refs": [
+        "workplace:1",
+        "workplace:8"
+      ]
+    },
+    "adaptation": {
+      "difficulty": "INTERMEDIATE",
+      "rationale": "Keep the current complexity.",
+      "technical_focus": [
+        "Improve validation"
+      ],
+      "evidence_refs": [
+        "task:5"
+      ]
+    },
+    "coverage_plan": [
+      {
+        "competency_id": "TC01",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC02",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC03",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC04",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC05",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC06",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC07",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "TC08",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "adaptability",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "collaboration",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "communication",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_api_integration",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_browser_storage",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_client_side_routing",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_component_architecture",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_developer_stack_javascript",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_developer_stack_react",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_form_handling",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_responsive_design",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_state_management",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_ui_implementation",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "frontend_web_accessibility",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "professional_judgment",
+        "recommendation": "Use the next assigned opportunity."
+      },
+      {
+        "competency_id": "time_management",
+        "recommendation": "Use the next assigned opportunity."
+      }
+    ],
+    "feedback": [
+      "Explain how the evidence supports your decisions."
+    ],
+    "coverage": {
+      "collaboration": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_state_management": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "communication": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "professional_judgment": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "TC06": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC04": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC08": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_ui_implementation": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_web_accessibility": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_browser_storage": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC07": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "TC02": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_developer_stack_react": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_responsive_design": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_developer_stack_javascript": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "TC03": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "TC05": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "adaptability": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_component_architecture": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_api_integration": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "time_management": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_form_handling": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC01": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_client_side_routing": {
+        "status": "assessed",
+        "needs_corroboration": true
+      }
+    },
+    "levels": {
+      "sprint": {
+        "TC01": null,
+        "TC02": null,
+        "TC03": "Developing",
+        "TC04": "Developing",
+        "TC05": null,
+        "TC06": "Developing",
+        "TC07": "Developing",
+        "TC08": null,
+        "adaptability": "Developing",
+        "collaboration": "Developing",
+        "communication": "Proficient",
+        "frontend_api_integration": "Developing",
+        "frontend_browser_storage": null,
+        "frontend_client_side_routing": null,
+        "frontend_component_architecture": "Developing",
+        "frontend_developer_stack_javascript": null,
+        "frontend_developer_stack_react": null,
+        "frontend_form_handling": null,
+        "frontend_responsive_design": null,
+        "frontend_state_management": null,
+        "frontend_ui_implementation": null,
+        "frontend_web_accessibility": "Developing",
+        "professional_judgment": "Developing",
+        "time_management": "Developing"
+      },
+      "cumulative": {
+        "TC01": "Developing",
+        "TC02": "Developing",
+        "TC03": "Developing",
+        "TC04": "Developing",
+        "TC05": null,
+        "TC06": "Developing",
+        "TC07": "Developing",
+        "TC08": "Developing",
+        "adaptability": "Developing",
+        "collaboration": "Developing",
+        "communication": "Proficient",
+        "frontend_api_integration": "Developing",
+        "frontend_browser_storage": "Developing",
+        "frontend_client_side_routing": "Developing",
+        "frontend_component_architecture": "Developing",
+        "frontend_developer_stack_javascript": "Developing",
+        "frontend_developer_stack_react": "Developing",
+        "frontend_form_handling": "Developing",
+        "frontend_responsive_design": "Developing",
+        "frontend_state_management": "Developing",
+        "frontend_ui_implementation": "Developing",
+        "frontend_web_accessibility": "Developing",
+        "professional_judgment": "Developing",
+        "time_management": "Developing"
+      }
+    }
+  },
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Handle failures and loading",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Handle failures and loading\nSetup reproduced with troubleshooting.\nExpected: A pending request shows loading and a rejected request shows retry.\nObserved: A pending request shows loading and a rejected request shows retry in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "1ed20acdc9ebb9f22d9de32de020015483a479591b0905aa0a110b02b032cca2",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "ce1a482d-ce2f-4cd2-82eb-309bb6f93248",
+          "response_id": null,
+          "submission_id": "b57ef4c9-b4e9-4b11-abb4-1d0298321842"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Improve accessibility",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Improve accessibility\nSetup reproduced with troubleshooting.\nExpected: The filter is reachable by keyboard and the error is linked to its input.\nObserved: The filter is reachable by keyboard and the error is linked to its input in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "ef985da46d9eb012dea77769c5e5aa9be94c758c1e748297601428fbd3168db5",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "706641ee-8744-4214-acc0-7db3fc6e0771",
+          "response_id": null,
+          "submission_id": "3fc985c3-1506-4b1b-8e49-db4b264d1dfc"
+        },
+        {
+          "hash": "8c2df5d09a926eda0c4d26d5a87c0c568ea1994779006e870aef13235dfc82e7",
+          "path": "README.md",
+          "event_id": "0f25907d-f9cc-484a-ba43-5af4cef2bb22",
+          "version_id": "43e699cc-d5e5-4ff4-89b0-9a27f27a8b1a",
+          "response_id": "7455cd9b-faf8-4563-a8b3-aa36965d5011",
+          "submission_id": "7455cd9b-faf8-4563-a8b3-aa36965d5011"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Resolve a frontend defect",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Resolve a frontend defect\nSetup reproduced with troubleshooting.\nExpected: An occupied room no longer appears in the available-only filter.\nObserved: An occupied room no longer appears in the available-only filter in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "19fb43d7ebbcc7750b7470aaf113eb32fa9967358a15b80046e132f0f1047b59",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "c3e7e08c-2ec2-49df-9878-7c4b85d1daf5",
+          "response_id": null,
+          "submission_id": "e5bdaf51-fbf1-4f28-8aee-0c5b477408c8"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Test frontend behavior",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Test frontend behavior\nSetup reproduced with troubleshooting.\nExpected: The documented test covers both an available and occupied room.\nObserved: The documented test covers both an available and occupied room in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "1ab106969d4249b12c6d14c359c970a1d36702f19e6b82e0a943b3c522d93106",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "6f9b0a85-2651-4417-b21f-19afdbce0cce",
+          "response_id": null,
+          "submission_id": "a1b938ce-2f54-4c16-95dd-3fd4aa02280f"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Refine maintainability and performance",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Refine maintainability and performance\nSetup reproduced with troubleshooting.\nExpected: The derived availability list is recalculated only when its inputs change.\nObserved: The derived availability list is recalculated only when its inputs change in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "bb4d84055e8d3aae4bcde9679aa4460425bbc13bc69a145242b0dc45629511a3",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "822992be-4ca1-4bfa-9dc4-0d6d9938ce76",
+          "response_id": null,
+          "submission_id": "aebcb7dd-b092-4f79-8c02-204a8117d4f5"
+        }
+      ]
+    }
+  ]
+}

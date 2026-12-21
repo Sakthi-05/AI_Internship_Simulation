@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: ["module1-registration.spec.js", "phase2-internships.spec.js"],
+  testMatch: ["authentication.spec.js", "student-profile.spec.js", "domain-stack.spec.js", "skill-ratings.spec.js", "review-profile.spec.js", "baseline-introduction.spec.js", "baseline-examination.spec.js", "baseline-results.spec.js", "module1-registration.spec.js", "phase2-internships.spec.js"],
   timeout: 360_000,
   expect: { timeout: 30_000 },
   reporter: "list",

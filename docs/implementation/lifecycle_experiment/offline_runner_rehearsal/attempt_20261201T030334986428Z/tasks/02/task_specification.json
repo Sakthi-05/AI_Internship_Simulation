@@ -1,0 +1,99 @@
+{
+  "slot_id": "9afc48bf-2bbe-4b6e-941a-5bed67a6e8ae",
+  "framework_slot_id": "frontend_s1_t2",
+  "sequence": 2,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "06bc7f86-c6b1-4e3a-904e-52f5001fc3f2",
+  "version": 1,
+  "assigned_at": "2026-12-01T06:07:36.960903Z",
+  "started_at": "2026-12-01T06:07:36.960903Z",
+  "task": {
+    "title": "Build semantic page structure",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Build semantic page structure",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A page with meaningful landmarks and controls"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for build semantic page structure.",
+    "implementation_outcomes": [
+      "A page with meaningful landmarks and controls"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "4a50fa79-7a52-4b1f-ba51-37c2bc3f802b"
+    ],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC01"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The reservation list is inside main with a labelled filter control",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s1_t1": [
+      {
+        "artifact_id": "6a71581e-6335-4ee1-81ac-ff5a558bf9ec",
+        "version_id": "4a50fa79-7a52-4b1f-ba51-37c2bc3f802b",
+        "version": 1,
+        "category": "project_readme",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T11:37:36.960903+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "fb3b8640-b7b0-4674-a3a4-d6249b93168d",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "BEGINNER",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

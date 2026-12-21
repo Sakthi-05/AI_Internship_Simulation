@@ -152,14 +152,15 @@ def test_static_bank_has_no_standalone_soft_skill_mcqs():
     assert all(item["competency"] not in SOFT_SKILL_COMPETENCIES for item in QUESTION_BANK)
 
 
-def test_future_scenarios_are_reserved_and_do_not_write(db):
+def test_scenario_catalogue_resolution_does_not_write_events(db):
     catalog = {item["key"]: item for item in scenario_catalog()}
-    assert catalog["requirement_change"]["implemented"] is True
-    for key in ("collaboration", "time_management", "prioritization", "ownership", "feedback_response"):
-        assert catalog[key]["implemented"] is False
-        with pytest.raises(WorkplaceScenarioError):
-            start_scenario(key)
-    assert db.execute(select(func.count()).select_from(WorkflowEvent)).scalar_one() >= 0
+    before = db.scalar(select(func.count()).select_from(WorkflowEvent))
+    for key in ("requirement_change", "collaboration", "time_management", "prioritization", "ownership", "feedback_response"):
+        assert catalog[key]["implemented"] is True
+        assert start_scenario(key).key == key
+    with pytest.raises(WorkplaceScenarioError):
+        start_scenario("unknown-scenario")
+    assert db.scalar(select(func.count()).select_from(WorkflowEvent)) == before
 
 
 def test_timer_cannot_issue_a_requirement_change(db):

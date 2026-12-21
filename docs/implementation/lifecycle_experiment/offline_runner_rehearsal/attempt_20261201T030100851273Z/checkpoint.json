@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "role": "frontend_developer",
+  "clock": "2026-12-01T05:05:02.553698+00:00",
+  "phase": "revision_required",
+  "requests": [],
+  "operations": [
+    {
+      "id": "bb2f0d2a-d26f-4a9d-bd62-6c5f26e1e2eb",
+      "phase": "profile",
+      "start_utc": "2026-12-01T03:01:00.854918+00:00",
+      "clock_start": "2026-12-01T03:03:01.851781+00:00",
+      "status": "completed",
+      "elapsed_ms": 854.8,
+      "request_count": 0
+    },
+    {
+      "id": "93bdfd23-f47b-431b-b29a-5946c355c3d4",
+      "phase": "baseline_generation_and_submission",
+      "start_utc": "2026-12-01T03:01:01.713589+00:00",
+      "clock_start": "2026-12-01T03:03:01.851781+00:00",
+      "status": "completed",
+      "elapsed_ms": 271.4,
+      "request_count": 0
+    },
+    {
+      "id": "0b4fbd95-bd65-4e52-a7c5-739bed90a68a",
+      "phase": "blueprint_generation_and_confirmation",
+      "start_utc": "2026-12-01T03:01:01.984467+00:00",
+      "clock_start": "2026-12-01T03:03:01.973532+00:00",
+      "status": "completed",
+      "elapsed_ms": 344.2,
+      "request_count": 0
+    },
+    {
+      "id": "83ddfe41-fdb9-4b1d-8ebd-8cfdaf710a4e",
+      "phase": "task_preparation",
+      "start_utc": "2026-12-01T03:01:02.330487+00:00",
+      "clock_start": "2026-12-01T03:03:02.311003+00:00",
+      "status": "completed",
+      "elapsed_ms": 216.9,
+      "request_count": 0
+    },
+    {
+      "id": "9a4d7b44-5bae-4aed-9e7c-325b8873b287",
+      "phase": "mentor",
+      "start_utc": "2026-12-01T03:01:02.553698+00:00",
+      "clock_start": "2026-12-01T05:03:02.553698+00:00",
+      "status": "completed",
+      "elapsed_ms": 246.9,
+      "request_count": 0
+    },
+    {
+      "id": "386467d8-99a6-4e2d-a2db-cd41429a5d7f",
+      "phase": "submission_evaluation",
+      "start_utc": "2026-12-01T03:01:02.810946+00:00",
+      "clock_start": "2026-12-01T05:03:02.553698+00:00",
+      "status": "completed",
+      "elapsed_ms": 295.9,
+      "request_count": 0
+    },
+    {
+      "id": "4172ade6-94ca-4fc4-85bc-206744546f2f",
+      "phase": "submission_revision",
+      "start_utc": "2026-12-01T03:01:03.113996+00:00",
+      "clock_start": "2026-12-01T05:05:02.553698+00:00",
+      "status": "failed",
+      "failure": "Evaluation did not complete: provider_unavailable",
+      "elapsed_ms": 274.9,
+      "request_count": 0
+    }
+  ],
+  "inflight": "4172ade6-94ca-4fc4-85bc-206744546f2f",
+  "stop": null,
+  "artifacts": [],
+  "model": "offline-controlled-provider",
+  "student_id": "47f69c90-55e8-4578-8e0a-c365f684855e",
+  "profile_id": null,
+  "baseline_id": "c6b9f932-1480-42d5-b3ab-1ce544931831",
+  "baseline_prepare_status": "ready",
+  "baseline_submission": null,
+  "blueprint_id": "03b2ea3a-f939-443f-86b7-0081d65fb055",
+  "blueprint_status": "verified",
+  "workspace_id": "31cfd8f7-1db6-4c30-81fb-40252f5994ff",
+  "current_task": {
+    "task_id": "1899feb1-f2fc-4d81-b332-1653fee42bce",
+    "sequence": 1,
+    "specification_path": "tasks\\01\\task_specification.json",
+    "specification_sha256": "5745300e0256b28f9109d02346e472a3c8fea8626cc25290b1081e57f029b0be",
+    "submissions": [
+      {
+        "version": 1,
+        "request_id": "c9226106-ff6f-4f80-a966-1c3bedda234d",
+        "artifact_sha256": "94bac0deabef39df5c46b23a6b74c66f3372418e7b9aeefaee5513d6bbeac382",
+        "reference_sha256": "89765f99480a958b4eaa54bd75541a01a8f896647e63f09c66826d16bbcbd022",
+        "submission_id": "6d874021-26f5-47f0-9584-8ec2ad5b5bab",
+        "status": "completed",
+        "outcome": "CHANGES_REQUESTED",
+        "failure_code": null
+      }
+    ],
+    "pending_submission": {
+      "version": 2,
+      "request_id": "15344ee8-6daa-444d-a3a9-363698a7c7d6",
+      "artifact_sha256": "3d8ea2be48c8c8993edd1993306635242bc207a5af133d8723fce6fbe157d363",
+      "reference_sha256": "c01bdf3ab0154ddaae9a30432cd291341ed487a586268c1861b716da4df016e1",
+      "submission_id": "7c311e48-aa1f-48e6-ab33-312634557d3f",
+      "status": "failed",
+      "outcome": null,
+      "failure_code": "provider_unavailable"
+    }
+  },
+  "workplace_records": [
+    "events\\mentor_0005.json"
+  ]
+}

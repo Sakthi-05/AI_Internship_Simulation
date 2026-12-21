@@ -1,0 +1,3696 @@
+{
+  "benchmark_version": "revalidation-blinded-1",
+  "benchmark_sha256": "0aa18a84041a0fec6267884c8468e7d970e5b47296c4ac1a52e02c2deb9fdf78",
+  "grading_instructions": [
+    "Use the frozen case specification and evidence; do not access model predictions before locking both reviews.",
+    "For each criterion independently select passed, unmet, or insufficient and record direct evidence excerpts.",
+    "Choose 100 for fully satisfied, 75 for substantial evidence with a minor missing element, 50 for meaningful partial work, 25 for limited direct evidence, or 0 for demonstrably unmet work.",
+    "Use null credit, not zero, when static evidence is insufficient to make a justified assessment.",
+    "Give criterion-specific credit reasoning and describe missing requirements; never infer runtime behavior from static files.",
+    "When any criterion is insufficient, the candidate rubric withholds the overall numeric score pending more evidence.",
+    "Record outcome and holistic score independently for later comparison; unrelated and superficial work remains unscored.",
+    "Use distinct reviewer pseudonyms; lock both independent reviews, retain them and document an adjudicator's resolution of disagreements before any predictions are viewed."
+  ],
+  "cases": [
+    {
+      "case_id": "HG-FS-03",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FE-01",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-MO-01",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FE-03",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-BE-05",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-MO-03",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-MO-04",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-MO-02",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-DA-05",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FS-04",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-DA-01",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-BE-01",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-DA-02",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FS-05",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-MO-05",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-DA-04",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-DA-03",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-BE-04",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-BE-02",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FS-01",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FE-02",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FE-04",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FS-02",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-BE-03",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "HG-FE-05",
+      "partition": "calibration",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FE-01",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FE-02",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FE-03",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-BE-01",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-BE-02",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-BE-03",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FS-01",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FS-02",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-FS-03",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-DA-01",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-DA-02",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-DA-03",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-MO-01",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-MO-02",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    },
+    {
+      "case_id": "NEW-MO-03",
+      "partition": "held_out_unreviewed",
+      "rubric_version": "criterion-equal-v1",
+      "criterion_weights": [
+        {
+          "criterion_id": "required",
+          "weight_units": 1
+        },
+        {
+          "criterion_id": "extension",
+          "weight_units": 1
+        }
+      ],
+      "total_weight_units": 2,
+      "reviewer_a": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "reviewer_b": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null
+      },
+      "adjudication": {
+        "reviewer_pseudonym": null,
+        "criterion_decisions": [
+          {
+            "criterion_id": "required",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          },
+          {
+            "criterion_id": "extension",
+            "status": null,
+            "credit_percent": null,
+            "evidence": [],
+            "explanation": null,
+            "missing": null
+          }
+        ],
+        "outcome": null,
+        "holistic_score": null,
+        "evidence_notes": null,
+        "locked_at": null,
+        "disagreement_rationale": null
+      }
+    }
+  ]
+}

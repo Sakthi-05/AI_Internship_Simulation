@@ -1,0 +1,99 @@
+{
+  "slot_id": "adaf812d-4051-4898-b85f-740d985ef65f",
+  "framework_slot_id": "frontend_s3_t3",
+  "sequence": 13,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "7bd125e1-bb1f-4761-8ed6-7bec4445d9cb",
+  "version": 1,
+  "assigned_at": "2026-12-02T04:09:56.291963Z",
+  "started_at": "2026-12-02T04:09:56.297963Z",
+  "task": {
+    "title": "Resolve a frontend defect",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Resolve a frontend defect",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A documented diagnosis, fix and reproduction check"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for resolve a frontend defect.",
+    "implementation_outcomes": [
+      "A documented diagnosis, fix and reproduction check"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "76954fa0-fbdc-4294-b870-895ba8770565"
+    ],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC04"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "test_artifact"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "An occupied room no longer appears in the available-only filter",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s3_t2": [
+      {
+        "artifact_id": "e042828e-d353-476c-85ef-522714fe36ca",
+        "version_id": "76954fa0-fbdc-4294-b870-895ba8770565",
+        "version": 9,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T09:39:56.271963+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "cd381590-ce3a-49c0-988f-39838f0406c8",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

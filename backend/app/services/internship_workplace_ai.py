@@ -28,6 +28,9 @@ class WorkplaceFailure(Exception):
 
 
 async def request_json(schema: type[Result], context: dict, instructions: str, *, response_schema: dict | None = None) -> tuple[Result, str]:
+    from app.services.simulation_capabilities import CAPABILITIES
+
+    instructions = CAPABILITIES + " " + instructions
     provider = get_ai_service()
     if isinstance(provider, MockAIService):
         raise WorkplaceFailure("provider_unavailable")

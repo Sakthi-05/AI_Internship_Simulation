@@ -7,16 +7,16 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import ApplicableSkillSnapshot, AssessmentAnswer, AssessmentAttempt, ConfirmedTechnologyStack, Simulation
+from app.models import ApplicableSkillSnapshot, AssessmentAnswer, AssessmentAttempt, ConfirmedTechnologyStack
 from app.models.assessment import BASELINE_ACTIVE_STATES
-from app.models.enums import SimulationStatus
 from app.schemas.baseline_assessment import AttemptView, BaselineStatus, PublicQuestion, SaveAnswer, SavedAnswer
 from app.schemas.baseline_snapshot import PrivateBaselineSnapshot
 from app.services.baseline_allocation import (
-    ASSESSMENT_VERSION, SCORING_VERSION, AllocationSkill, allocate_questions,
+    allocate_calibrated, allocate_personalized,
 )
 from app.services.baseline_generation import GENERATION_TIMEOUT, GenerationFailure, generate_verified
-from app.services.onboarding_access import lock_student
+from app.services.onboarding_access import has_active_internship, lock_student
+from app.services.simulation_capabilities import PERSONALIZED_ASSESSMENT, STACK_FIRST, WEIGHTED_ASSESSMENT, WEIGHTED_SCORING
 from app.services.technical_onboarding import active_revision, versions_for
 from app.services.technical_skill_catalogue import SkillCatalogueValidationError
 from app.services.technology_stack_service import catalogue_versions
@@ -84,18 +84,21 @@ def _find_attempt(db: Session, student_id: str, revision_id: UUID | None) -> Ass
 
 
 def _blockers(db: Session, student_id: str, revision) -> tuple[list[str], list[UUID]]:
+    from app.services.stack_first_onboarding import approved_goal, profile_for
+
     blockers = []
     legacy = [row.id for row in legacy_unfinished(db, student_id)]
     if not revision:
         blockers.append("FINALIZED_PROFILE_REQUIRED")
-    elif versions_for(revision) != catalogue_versions().model_dump():
+    elif revision.rating_semantics_version != STACK_FIRST or versions_for(revision) != catalogue_versions().model_dump():
         blockers.append("UPDATED_PROFILE_REQUIRED")
+    if not approved_goal(profile_for(db, student_id)):
+        blockers.append("CAREER_GOAL_APPROVAL_REQUIRED")
+    if active_revision(db, student_id, "draft"):
+        blockers.append("CURRENT_CONFIGURATION_REQUIRED")
     if legacy:
         blockers.append("LEGACY_ACKNOWLEDGEMENT_REQUIRED")
-    if db.scalar(select(Simulation.id).where(
-        Simulation.student_id == student_id,
-        Simulation.status.in_((SimulationStatus.NOT_STARTED, SimulationStatus.IN_PROGRESS)),
-    ).limit(1)):
+    if has_active_internship(db, student_id):
         blockers.append("ACTIVE_INTERNSHIP")
     return blockers, legacy
 
@@ -123,6 +126,7 @@ def attempt_view(db: Session, attempt: AssessmentAttempt) -> AttemptView:
                 id=item.question_id, order=item.display_order, prompt=item.prompt,
                 options=[option.model_dump() for option in item.options],
                 primary_skill_id=item.primary_skill_id, complexity=item.complexity, importance=item.importance,
+                target_level=item.target_level,
             ) for item in snapshot_for(attempt).questions
         ]
         by_id = {row.snapshot_question_id: row for row in saved}
@@ -133,6 +137,12 @@ def attempt_view(db: Session, attempt: AssessmentAttempt) -> AttemptView:
         assessment_version=attempt.assessment_spec_version, started_at=attempt.started_at, deadline_at=attempt.deadline_at,
         server_time=now(), failure_code=(attempt.failure_info or {}).get("code"),
         questions=questions, saved_answers=answers, answered_count=count, unanswered_count=24 - count,
+        **({"instructions": "24 MCQs: 12 personalised and 12 calibration questions. Correct answers earn full weight; "
+                            "incorrect and unanswered answers earn zero. Calibration answers determine initial difficulty."}
+           if attempt.assessment_spec_version == PERSONALIZED_ASSESSMENT else
+           {"instructions": "24 personalised MCQs. Correct answers earn 1, 2 or 3 marks for Beginner, Intermediate or Advanced questions. "
+                            "Incorrect and unanswered questions earn zero."}
+           if attempt.assessment_spec_version == WEIGHTED_ASSESSMENT else {}),
     )
 
 
@@ -193,15 +203,14 @@ async def prepare(db: Session, student_id: str, *, retry_id: UUID | None = None)
     if not snapshot or any(snapshot.catalogue_versions.get(key) != value for key, value in versions.model_dump().items()):
         fail(409, "UPDATED_PROFILE_REQUIRED")
     try:
-        plan = allocate_questions(snapshot.id, revision.role_id, versions, tuple(
-            AllocationSkill.model_validate(item) for item in snapshot.skills
-        ))
+        allocator = allocate_calibrated if attempt and attempt.assessment_spec_version == PERSONALIZED_ASSESSMENT else allocate_personalized
+        plan = allocator(snapshot.id, revision.role_id, versions, snapshot.skills)
     except (SkillCatalogueValidationError, ValueError) as exc:
         raise HTTPException(409, {"code": "INVALID_SKILL_SNAPSHOT", "message": str(exc)}) from exc
     if not attempt:
         attempt = AssessmentAttempt(
             student_id=student_id, record_format=FORMAT, profile_revision_id=revision.id, skill_snapshot_id=snapshot.id,
-            assessment_spec_version=ASSESSMENT_VERSION, scoring_spec_version=SCORING_VERSION,
+            assessment_spec_version=WEIGHTED_ASSESSMENT, scoring_spec_version=WEIGHTED_SCORING,
         )
         db.add(attempt)
     else:
@@ -217,7 +226,7 @@ async def prepare(db: Session, student_id: str, *, retry_id: UUID | None = None)
     domain_id = revision.domain_id
     # Use only canonical normalized choices. Never send preference or account information.
     stack = [
-        {"technology_id": item["technology_id"], "purposes": item["purposes"]}
+        {key: item[key] for key in ("technology_id", "technology_label", "purposes") if key in item}
         for item in confirmed.candidate.normalized_choices
     ]
     db.flush()
@@ -271,13 +280,17 @@ def reconcile(db: Session, student_id: str, attempt_id: UUID, *, submit: bool = 
 
 
 def start(db: Session, student_id: str, attempt_id: UUID) -> AttemptView:
+    lock_student(db, student_id, require_active_student=True)
     attempt = reconcile(db, student_id, attempt_id, hold=True)
     if attempt.status == "ready":
         if (
-            attempt.profile_revision.status != "finalized" or attempt.assessment_spec_version != ASSESSMENT_VERSION
-            or versions_for(attempt.profile_revision) != catalogue_versions().model_dump()
+            attempt.profile_revision.status != "finalized"
+            or attempt.assessment_spec_version not in {PERSONALIZED_ASSESSMENT, WEIGHTED_ASSESSMENT}
         ):
             fail(409, "UPDATED_PROFILE_REQUIRED")
+        blockers, _ = _blockers(db, student_id, attempt.profile_revision)
+        if blockers:
+            raise HTTPException(409, {"code": "BASELINE_BLOCKED", "blockers": blockers})
         attempt.started_at = now()
         attempt.deadline_at = attempt.started_at + DURATION
         attempt.status = "started"

@@ -1,0 +1,165 @@
+{
+  "id": "f62b0062-9bf6-4603-bf11-b16f383c6298",
+  "status": "started",
+  "sprint": 1,
+  "started_at": "2026-12-01T14:08:24.128338+00:00",
+  "deadline_at": "2026-12-01T14:38:24.128338+00:00",
+  "finalized_at": null,
+  "server_time": "2026-12-01T14:08:24.128338+00:00",
+  "failure_code": null,
+  "answer_revision": 1,
+  "answers": {
+    "task:1": "My static check was: the local entry point loads an application shell with the reservations heading. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Set up the frontend project"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Build semantic page structure"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Implement reusable UI components"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Implement responsive layouts"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Integrate navigation and initial views"
+    }
+  ],
+  "assessment": null,
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Set up the frontend project",
+      "initial_correctness": 39,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Set up the frontend project\nSetup reproduced with troubleshooting.\nExpected: The local entry point loads an application shell with the reservations heading.\nObserved: The local entry point loads an application shell with the reservations heading in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "c21897fd7a506dbd05d522cda23017a2bd1d0c398e2686009034bb635c82d6f3",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "ae27f59e-d5ec-4547-9d5e-48001d7572f9",
+          "response_id": null,
+          "submission_id": "30141bf4-8e48-4834-aa72-b4026e85f654"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Build semantic page structure",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Build semantic page structure\nSetup reproduced with troubleshooting.\nExpected: The reservation list is inside main with a labelled filter control.\nObserved: The reservation list is inside main with a labelled filter control in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "4c4e4510dbf86b19de216a252863663777f1c82860d03a6cef3a1c0299765d23",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "6902505d-4f66-476d-abe4-f713a9ad44f2",
+          "response_id": null,
+          "submission_id": "80e036d6-9831-4925-86ca-bba096e1bd7c"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Implement reusable UI components",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Implement reusable UI components\nSetup reproduced with troubleshooting.\nExpected: The room card accepts a room label and availability flag with no shared mutable state.\nObserved: The room card accepts a room label and availability flag with no shared mutable state in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "b02141374b09bd88aed22add3d33d5d7aacfb1348ba4ceae62183b35badf13ab",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "b62804fc-2dc0-413d-bbbd-a9e6f130c109",
+          "response_id": null,
+          "submission_id": "91af9b17-57cb-4b48-99a4-2f80d52be316"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Implement responsive layouts",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Implement responsive layouts\nSetup reproduced with troubleshooting.\nExpected: Room cards occupy one column at narrow widths and two columns at wider widths.\nObserved: Room cards occupy one column at narrow widths and two columns at wider widths in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "bb5d7cc3f4aa76d4cbb65b6ddf1dedd24cb34c0a9473a489f6a06b9d1fc64599",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "421bfef2-2f86-4757-a2c5-2d1f8bfdb662",
+          "response_id": null,
+          "submission_id": "37182fdd-7fae-4485-8722-988537ad1995"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Integrate navigation and initial views",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Integrate navigation and initial views\nSetup reproduced with troubleshooting.\nExpected: The landing route links to the room list and preserves the reservations heading.\nObserved: The landing route links to the room list and preserves the reservations heading in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "2917d3ada4677f1ec8cbda29cf4a2806914772bf1a491705717b73f2bcebb18a",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "ea4439e2-cfcf-448e-bfac-3d22f8a8438f",
+          "response_id": null,
+          "submission_id": "65f15573-5408-4376-9ace-8f161d23bd88"
+        }
+      ]
+    }
+  ]
+}

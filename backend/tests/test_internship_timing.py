@@ -38,9 +38,13 @@ def test_lifecycle_clock(api, postgres, monkeypatch, role):
     monkeypatch.setattr(internship_timing, "now", lambda: at)
     paused = checked(client.post(path, headers=headers, json={"action": "pause"}))
     assert paused["status"] == "paused"
+    assert checked(client.get(workspace, headers=headers))["status"] == "paused"
+    assert checked(client.get("/api/internships-v2/current", headers=headers))["status"] == "paused"
+    assert not checked(client.get(workspace + "/workplace/chat", headers=headers))["can_send"]
     at += timedelta(days=3)
     assert checked(client.get(path, headers=headers))["elapsed_seconds"] == paused["elapsed_seconds"]
     assert checked(client.post(path, headers=headers, json={"action": "resume"}))["status"] == "active"
+    assert checked(client.get(workspace, headers=headers))["status"] == "active"
     at += timedelta(days=8)
     assert checked(client.get(path, headers=headers))["sprints"][0]["overdue"]
     request = {"action": "extension", "reason": "Complete the task evidence and review.",
@@ -64,6 +68,8 @@ def test_lifecycle_clock(api, postgres, monkeypatch, role):
     assert checked(client.get(path, headers=headers))["status"] == "active"
     outcome = checked(client.post(path, headers=headers, json={"action": "discontinue", "reason": "Changing scope"}))
     assert outcome["status"] == "discontinued"
+    assert checked(client.get(workspace, headers=headers))["status"] == "discontinued"
+    assert checked(client.get("/api/internships-v2/current", headers=headers)) is None
     at += timedelta(days=2)
     assert checked(client.get(path, headers=headers))["elapsed_seconds"] == outcome["elapsed_seconds"]
     checked(client.get("/api/internships-v2/eligibility", headers=headers))

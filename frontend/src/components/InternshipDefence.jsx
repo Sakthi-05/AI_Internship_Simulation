@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "../api/client";
 
-export default function InternshipDefence({ workspace, sprint, refresh }) {
+export default function InternshipDefence({ workspace, sprint, refresh, mutable, overdue, lifecycleRevision, onRunning, onAssessment }) {
   const path = `/api/internships-v2/workspaces/${workspace.id}/sprints/${sprint.number}/defence`;
   const [state, setState] = useState(null);
   const [index, setIndex] = useState(0);
@@ -10,9 +10,12 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
   const [clock, setClock] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [loadedScope, setLoadedScope] = useState(null);
   const question = state?.questions[index];
   const saved = state?.answers[question?.id] ?? "";
   const dirty = draft !== saved;
+  const scope = `${workspace.status}:${lifecycleRevision}`;
+  const canAct = mutable && loadedScope === scope && workspace.status === "sprint_review" && sprint.status === "review";
 
   function update(next, loadAnswer = false) {
     setState(next);
@@ -27,11 +30,13 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
     apiClient.get(path).then(({ data }) => {
       if (cancelled) return;
       setState(data);
+      setLoadedScope(scope);
+      setIndex(0);
       setOffset(data ? Date.parse(data.server_time) - Date.now() : 0);
       setDraft(data?.answers[data.questions[0]?.id] ?? "");
     }).catch(failure => { if (!cancelled) setError(failure.message); });
     return () => { cancelled = true; };
-  }, [path]);
+  }, [path, scope]);
 
   useEffect(() => {
     if (state?.status !== "started") return undefined;
@@ -55,13 +60,19 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
 
   const remaining = state?.status === "started"
     ? Math.max(0, Math.ceil((Date.parse(state.deadline_at) - clock - offset) / 1000)) : null;
+  const running = remaining > 0;
+  useEffect(() => {
+    onRunning?.(running);
+    return () => onRunning?.(false);
+  }, [onRunning, running]);
+  const answerWindowOpen = remaining > 0;
   useEffect(() => {
     if (remaining !== 0) return;
     apiClient.get(path).then(({ data }) => setState(data)).catch(failure => setError(failure.message));
   }, [remaining, path]);
 
   useEffect(() => {
-    if (!dirty || busy || error || !question || !remaining || state.status !== "started") return undefined;
+    if (!canAct || !dirty || busy || error || !question || !answerWindowOpen || state.status !== "started") return undefined;
     const timer = setTimeout(async () => {
       setBusy(true);
       try {
@@ -76,7 +87,7 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
       }
     }, 600);
     return () => clearTimeout(timer);
-  }, [dirty, busy, error, question, remaining > 0, state, draft, path]);
+  }, [canAct, dirty, busy, error, question, answerWindowOpen, state, draft, path]);
 
   async function action(name, body = {}) {
     setBusy(true);
@@ -87,22 +98,27 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
       if (data.status === "reviewed") await refresh();
     } catch (failure) {
       setError(failure.message);
+      await refresh().catch(() => {});
     } finally {
       setBusy(false);
     }
   }
 
   const result = state?.assessment;
+  useEffect(() => {
+    if (result) onAssessment?.(sprint.number, result, state.competency_labels);
+  }, [result, onAssessment, sprint.number, state?.competency_labels]);
   return <section className="card space-y-4 p-5">
     <h2 className="text-xl font-bold">Sprint {sprint.number} technical defence</h2>
     {error && <div role="alert"><p>{error}</p><button className="btn-secondary" onClick={async () => {
       try {
         const { data } = await apiClient.get(path);
         update(data, true);
+        setLoadedScope(scope);
         setError("");
       } catch (failure) { setError(failure.message); }
     }}>Reload saved answers</button></div>}
-    {(!state || state.status === "generation_failed") && sprint.status === "review" &&
+    {canAct && (!state || state.status === "generation_failed") &&
       <button className="btn-primary" disabled={busy} onClick={() => action("prepare")}>
         {state ? "Retry question preparation" : "Prepare defence"}
       </button>}
@@ -110,7 +126,7 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
     {state?.failure_code && <p role="status">{state.failure_code.replaceAll("_", " ")}</p>}
     {state?.status === "ready" && <>
       <p>Answer five written questions about your sprint work. The 30-minute timer starts when you select Start defence and continues if you leave this page.</p>
-      <button className="btn-primary" disabled={busy} onClick={() => action("start")}>Start defence</button>
+      {canAct && <button className="btn-primary" disabled={busy || overdue} onClick={() => action("start")}>Start defence</button>}
     </>}
     {state?.status === "started" && question && <>
       <p role="timer">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")} remaining</p>
@@ -119,13 +135,13 @@ export default function InternshipDefence({ workspace, sprint, refresh }) {
           onClick={() => { setIndex(position); setDraft(state.answers[item.id] ?? ""); }}>Question {position + 1}</button>)}</nav>
       <label className="block">{question.text}
         <textarea className="block w-full rounded border p-2" rows={6} value={draft} maxLength={2000}
-          disabled={busy || remaining === 0} onChange={event => setDraft(event.target.value)} />
+          disabled={!canAct || busy || remaining === 0} onChange={event => setDraft(event.target.value)} />
       </label>
       <p role="status">{dirty ? "Saving answer…" : "Saved"}</p>
-      <button className="btn-primary" disabled={busy || dirty || remaining === 0}
-        onClick={() => action("submit", { revision: state.answer_revision })}>Finalize saved answers</button>
+      {canAct && <button className="btn-primary" disabled={busy || dirty || remaining === 0}
+        onClick={() => action("submit", { revision: state.answer_revision })}>Finalize saved answers</button>}
     </>}
-    {["submitted", "evaluation_failed"].includes(state?.status) && <button className="btn-primary" disabled={busy}
+    {canAct && ["submitted", "evaluation_failed"].includes(state?.status) && <button className="btn-primary" disabled={busy || overdue}
       onClick={() => action("evaluate")}>{state.status === "submitted" ? "Evaluate defence" : "Retry evaluation"}</button>}
     {state?.accepted_work.map(item => <details key={item.ref}>
       <summary>{item.title} · Initial {item.initial_correctness ?? "—"} · Accepted {item.accepted_correctness}</summary>

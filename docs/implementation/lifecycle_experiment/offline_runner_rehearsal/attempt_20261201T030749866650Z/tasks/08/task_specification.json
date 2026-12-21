@@ -1,0 +1,102 @@
+{
+  "slot_id": "5f23956d-a230-42f4-9d0a-dea2c680fae7",
+  "framework_slot_id": "frontend_s2_t3",
+  "sequence": 8,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "0534d7ab-6f46-4bee-95a1-bdf871dcb10f",
+  "version": 1,
+  "assigned_at": "2026-12-01T18:11:52.410742Z",
+  "started_at": "2026-12-01T18:11:52.416742Z",
+  "task": {
+    "title": "Integrate an API",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Integrate an API",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "A client feature wired to the documented service contract"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for integrate an api.",
+    "implementation_outcomes": [
+      "A client feature wired to the documented service contract"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "83b5ff66-7fe6-4635-ad84-dcf68e720e5a"
+    ],
+    "skill_ids": [
+      "frontend_api_integration",
+      "frontend_developer_stack_javascript"
+    ],
+    "competency_ids": [
+      "TC02"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "source_code"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The summary client reads the count field from the local reservations interface",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s2_t2": [
+      {
+        "artifact_id": "ce75edf6-dd41-4812-8c46-1e1a44e5ffcf",
+        "version_id": "83b5ff66-7fe6-4635-ad84-dcf68e720e5a",
+        "version": 5,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T23:41:52.390742+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "43cf5b5d-c1ba-4501-aba9-e896ecf2d236",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "slot_id": "2a4367e0-e98f-4c54-86a8-16663e705c2b",
+  "framework_slot_id": "frontend_s4_t5",
+  "sequence": 20,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "b0f4afbb-07fd-4bd2-a745-cb15e0b72f03",
+  "version": 1,
+  "assigned_at": "2026-12-02T18:09:56.681963Z",
+  "started_at": "2026-12-02T18:09:56.687963Z",
+  "task": {
+    "title": "Document the frontend handoff",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Document the frontend handoff",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Instructions for setup, operation and known limitations"
+      }
+    ],
+    "deliverable": "Submit local document evidence for document the frontend handoff.",
+    "implementation_outcomes": [
+      "Instructions for setup, operation and known limitations"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "ba607efd-e857-4cbd-bca8-9ff197ec1d64"
+    ],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC08"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "project_readme"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      2,
+      5
+    ],
+    "submission_format": "document",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "The handoff describes local fixtures, verification steps and remaining limitations",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s4_t4": [
+      {
+        "artifact_id": "e042828e-d353-476c-85ef-522714fe36ca",
+        "version_id": "ba607efd-e857-4cbd-bca8-9ff197ec1d64",
+        "version": 10,
+        "category": "ui_component",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-02T23:39:56.660963+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The accepted revision demonstrates reproducible setup.",
+    "evaluation_id": "9d94344c-3813-4163-86db-61bbe98a601f",
+    "personalization": [
+      "Reduce scaffolding"
+    ],
+    "previous_difficulty": "INTERMEDIATE",
+    "proposed_difficulty": "INTERMEDIATE"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "a859440f-0d12-4558-abb8-76cdfa0b2e8a",
+  "version": 1,
+  "format": "zip",
+  "submitted_at": "2026-12-02T05:39:56.047963+05:30",
+  "manifest": [
+    {
+      "path": "README.md",
+      "bytes": 331,
+      "sha256": "625d70747680affda32b502d9c583d7c8776cc2f44450b943bc6c9cc446da3cb"
+    }
+  ],
+  "status": "completed",
+  "failure_code": null,
+  "outcome": "APPROVED",
+  "evaluation": {
+    "relevant": true,
+    "meaningful_revision": null,
+    "score": 82,
+    "justification": "The documented steps support a static assessment.",
+    "findings": [
+      {
+        "criterion_id": "c1",
+        "status": "passed",
+        "explanation": "Submitting the form updates the visible reservation summary once",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Observed: Submitting the form updates the visible reservation summary once in the supplied fixture description."
+          }
+        ]
+      },
+      {
+        "criterion_id": "c2",
+        "status": "passed",
+        "explanation": "The artifact describes a concrete diagnostic step for this check.",
+        "evidence": [
+          {
+            "path": "README.md",
+            "excerpt": "Troubleshooting: Compare the expected and observed fixture rows."
+          }
+        ]
+      }
+    ],
+    "strengths": [
+      "Reproducible steps"
+    ],
+    "defects": [],
+    "feedback": [
+      "Add a boundary case for build an integrated frontend feature"
+    ],
+    "limitations": "Static inspection only.",
+    "artifacts": [
+      {
+        "path": "README.md",
+        "logical_path": "README.md",
+        "category": "source_code",
+        "criterion_id": "c1",
+        "capabilities": [
+          "Local setup"
+        ]
+      }
+    ]
+  },
+  "excluded": false
+}

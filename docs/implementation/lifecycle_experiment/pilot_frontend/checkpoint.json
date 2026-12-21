@@ -1,0 +1,554 @@
+{
+  "version": 1,
+  "role": "frontend_developer",
+  "clock": "2026-12-01T08:48:54.661214+00:00",
+  "phase": "task_started",
+  "requests": [
+    {
+      "request_id": "8e4f166b-803c-4fc7-84ca-7b5c8774db19",
+      "operation_id": "5685f993-1628-4da2-83fa-4fafe5aa2b93",
+      "phase": "baseline_generation_and_submission",
+      "timestamp_utc": "2026-12-01T02:40:36.846503+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 4366,
+        "candidatesTokenCount": 6550,
+        "totalTokenCount": 10916
+      },
+      "request_latency_ms": 16568.4
+    },
+    {
+      "request_id": "161ed572-ebcf-4010-a2e7-04c2127857e0",
+      "operation_id": "5685f993-1628-4da2-83fa-4fafe5aa2b93",
+      "phase": "baseline_generation_and_submission",
+      "timestamp_utc": "2026-12-01T02:40:53.628588+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 11067,
+        "candidatesTokenCount": 2126,
+        "totalTokenCount": 13193
+      },
+      "request_latency_ms": 5020.7
+    },
+    {
+      "request_id": "c831f50f-5b8d-4c13-8210-2d6b214bc082",
+      "operation_id": "5775cfa7-97ba-401d-b297-39230ea19f6d",
+      "phase": "blueprint_generation_and_confirmation",
+      "timestamp_utc": "2026-12-01T02:42:31.036882+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 7272,
+        "candidatesTokenCount": 3198,
+        "totalTokenCount": 10470
+      },
+      "request_latency_ms": 7453.7
+    },
+    {
+      "request_id": "89dfb1be-be14-4229-8d9c-6565c71f3c93",
+      "operation_id": "5775cfa7-97ba-401d-b297-39230ea19f6d",
+      "phase": "blueprint_generation_and_confirmation",
+      "timestamp_utc": "2026-12-01T02:42:39.037770+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 0.342,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 8409,
+        "candidatesTokenCount": 946,
+        "totalTokenCount": 9355
+      },
+      "request_latency_ms": 3228.0
+    },
+    {
+      "request_id": "3726b55a-728a-4efe-8da9-958614fe68ec",
+      "operation_id": "5775cfa7-97ba-401d-b297-39230ea19f6d",
+      "phase": "blueprint_generation_and_confirmation",
+      "timestamp_utc": "2026-12-01T02:42:47.039042+00:00",
+      "retry_or_call_index": 2,
+      "pacing_wait_seconds": 4.485,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2688,
+        "candidatesTokenCount": 936,
+        "totalTokenCount": 3624
+      },
+      "request_latency_ms": 3045.8
+    },
+    {
+      "request_id": "0ccedcff-1bfb-4fdc-8ff0-00e86ab7935b",
+      "operation_id": "5775cfa7-97ba-401d-b297-39230ea19f6d",
+      "phase": "blueprint_generation_and_confirmation",
+      "timestamp_utc": "2026-12-01T02:42:55.046436+00:00",
+      "retry_or_call_index": 3,
+      "pacing_wait_seconds": 4.765,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 2405,
+        "candidatesTokenCount": 1096,
+        "totalTokenCount": 3501
+      },
+      "request_latency_ms": 3124.3
+    },
+    {
+      "request_id": "c5ad0de0-1c1a-484a-80d7-838b5af2e5f1",
+      "operation_id": "b8ad4d8e-0b92-4db6-8093-8898ee989d85",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T02:46:49.208111+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 2147.8
+    },
+    {
+      "request_id": "6a68df65-3114-478a-967f-e343553f4ca5",
+      "operation_id": "b8ad4d8e-0b92-4db6-8093-8898ee989d85",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T02:46:57.208414+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 4.842,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 4112.2
+    },
+    {
+      "request_id": "5a7f53a0-d71a-4a55-9788-4f185f2d31d4",
+      "operation_id": "1f6f1c8d-e276-4c6b-9cd9-d64f5598e03b",
+      "phase": "submission_evaluation_recovery",
+      "timestamp_utc": "2026-12-01T02:48:21.864985+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 1092.3
+    },
+    {
+      "request_id": "afca7da4-9ee0-4783-a9af-b5cd6765f3ae",
+      "operation_id": "availability-probe",
+      "phase": "availability_probe",
+      "timestamp_utc": "2026-12-01T03:09:50.778529+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "retry_after": null,
+      "tokens": {
+        "promptTokenCount": 3,
+        "candidatesTokenCount": 2,
+        "totalTokenCount": 5
+      },
+      "request_latency_ms": 1213.8
+    },
+    {
+      "request_id": "8ea81dba-d119-48b1-ad97-24adf5779105",
+      "operation_id": "ccf6c5dd-dc6e-45df-9b70-1410cf42ef76",
+      "phase": "submission_evaluation_recovery",
+      "timestamp_utc": "2026-12-01T03:10:06.149415+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 17492,
+        "candidatesTokenCount": 1399,
+        "totalTokenCount": 18891
+      },
+      "request_latency_ms": 4516.3
+    },
+    {
+      "request_id": "f3a4b77f-6880-4d21-902c-f45d0edac6dc",
+      "operation_id": "95906242-3dd8-4fde-98e1-194a0a57a1a9",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:10:32.614937+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 2277.5
+    },
+    {
+      "request_id": "1818191d-8ccd-411d-a895-cf6fe85eea86",
+      "operation_id": "95906242-3dd8-4fde-98e1-194a0a57a1a9",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:10:40.618715+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 4.713,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 5687,
+        "candidatesTokenCount": 1133,
+        "totalTokenCount": 6820
+      },
+      "request_latency_ms": 4422.9
+    },
+    {
+      "request_id": "41278dde-2173-439e-bb62-3b31e719f5c3",
+      "operation_id": "95906242-3dd8-4fde-98e1-194a0a57a1a9",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:10:48.621313+00:00",
+      "retry_or_call_index": 2,
+      "pacing_wait_seconds": 3.373,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 4359,
+        "candidatesTokenCount": 921,
+        "totalTokenCount": 5280
+      },
+      "request_latency_ms": 3369.0
+    },
+    {
+      "request_id": "851219d6-2fab-4fde-b4a0-db5577adb1ea",
+      "operation_id": "95906242-3dd8-4fde-98e1-194a0a57a1a9",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:10:56.628324+00:00",
+      "retry_or_call_index": 3,
+      "pacing_wait_seconds": 4.356,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 1717,
+        "candidatesTokenCount": 9,
+        "totalTokenCount": 1726
+      },
+      "request_latency_ms": 1753.0
+    },
+    {
+      "request_id": "624bda73-7c86-4144-a7cd-cc2a96208c54",
+      "operation_id": "db061753-1116-44a7-b774-32dad3261ec5",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T03:12:23.623483+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 17326,
+        "candidatesTokenCount": 1267,
+        "totalTokenCount": 18593
+      },
+      "request_latency_ms": 3778.5
+    },
+    {
+      "request_id": "7a6433a9-d75d-4fc5-82aa-ee1808b6006a",
+      "operation_id": "db061753-1116-44a7-b774-32dad3261ec5",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T03:12:31.629230+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 4.022,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 17330,
+        "candidatesTokenCount": 1186,
+        "totalTokenCount": 18516
+      },
+      "request_latency_ms": 4279.8
+    },
+    {
+      "request_id": "40fbdf0e-88ed-48b1-afb1-f68b3add1649",
+      "operation_id": "268ca4d6-d328-46fd-adb8-4c74a9f25fe8",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:13:10.055959+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 3610,
+        "candidatesTokenCount": 1041,
+        "totalTokenCount": 4651
+      },
+      "request_latency_ms": 4244.4
+    },
+    {
+      "request_id": "ffe0f625-5088-4940-ae11-6a4a2cc540c0",
+      "operation_id": "268ca4d6-d328-46fd-adb8-4c74a9f25fe8",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:13:18.056595+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 3.557,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 1170.2
+    },
+    {
+      "request_id": "18c97296-65f7-48f3-b8ce-0cd9c32d42fb",
+      "operation_id": "268ca4d6-d328-46fd-adb8-4c74a9f25fe8",
+      "phase": "task_preparation",
+      "timestamp_utc": "2026-12-01T03:13:26.063229+00:00",
+      "retry_or_call_index": 2,
+      "pacing_wait_seconds": 5.817,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 3089,
+        "candidatesTokenCount": 1306,
+        "totalTokenCount": 4395
+      },
+      "request_latency_ms": 3696.2
+    },
+    {
+      "request_id": "a65a4960-2361-43ca-91d3-49a553a17814",
+      "operation_id": "e6d58fbc-cc74-4011-b0f0-7a222984238e",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T03:14:42.439840+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 17393,
+        "candidatesTokenCount": 960,
+        "totalTokenCount": 18353
+      },
+      "request_latency_ms": 3383.2
+    },
+    {
+      "request_id": "28bbc4eb-3812-4f95-a7e0-c148b8382870",
+      "operation_id": "e6d58fbc-cc74-4011-b0f0-7a222984238e",
+      "phase": "submission_evaluation",
+      "timestamp_utc": "2026-12-01T03:14:50.440727+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 4.391,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "tokens": {
+        "promptTokenCount": 17398,
+        "candidatesTokenCount": 915,
+        "totalTokenCount": 18313
+      },
+      "request_latency_ms": 4726.6
+    },
+    {
+      "request_id": "f58e8b44-bc4e-4653-bb48-febd60a713c9",
+      "operation_id": "23761ef5-0efd-4f14-9169-1c2236858c5c",
+      "phase": "submission_invalid_evaluation_retry",
+      "timestamp_utc": "2026-12-01T03:15:45.235634+00:00",
+      "retry_or_call_index": 0,
+      "pacing_wait_seconds": 0,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 1468.0
+    },
+    {
+      "request_id": "a593ac0a-696d-4cb8-83d4-6aab6065b976",
+      "operation_id": "23761ef5-0efd-4f14-9169-1c2236858c5c",
+      "phase": "submission_invalid_evaluation_retry",
+      "timestamp_utc": "2026-12-01T03:15:53.239984+00:00",
+      "retry_or_call_index": 1,
+      "pacing_wait_seconds": 5.516,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 503,
+      "retry_after": null,
+      "request_latency_ms": 1978.4
+    }
+  ],
+  "operations": [
+    {
+      "id": "f6a9273c-7569-48a1-8071-0c994d9106c9",
+      "phase": "profile",
+      "start_utc": "2026-12-01T02:40:21.663661+00:00",
+      "clock_start": "2026-12-01T02:39:47.838193+00:00",
+      "status": "completed",
+      "elapsed_ms": 853.8,
+      "request_count": 0
+    },
+    {
+      "id": "5685f993-1628-4da2-83fa-4fafe5aa2b93",
+      "phase": "baseline_generation_and_submission",
+      "start_utc": "2026-12-01T02:40:36.283019+00:00",
+      "clock_start": "2026-12-01T02:39:48.838193+00:00",
+      "status": "failed",
+      "failure": "HTTP 409 {\"error\":\"INTEGRITY_ERROR\",\"message\":\"Data integrity violation - duplicate or constraint violation\",\"details\":{}}",
+      "elapsed_ms": 22422.4,
+      "request_count": 2,
+      "reconciliation": "Canonical baseline ready, snapshot present and not started; no Gemini replay."
+    },
+    {
+      "id": "ae96b012-ba5d-4581-828e-753ea345b1f2",
+      "phase": "baseline_recovery_and_submission",
+      "start_utc": "2026-12-01T02:42:18.467949+00:00",
+      "clock_start": "2026-12-01T02:44:19.465195+00:00",
+      "status": "completed",
+      "elapsed_ms": 405.9,
+      "request_count": 0
+    },
+    {
+      "id": "5775cfa7-97ba-401d-b297-39230ea19f6d",
+      "phase": "blueprint_generation_and_confirmation",
+      "start_utc": "2026-12-01T02:42:30.494630+00:00",
+      "clock_start": "2026-12-01T02:44:31.490590+00:00",
+      "status": "completed",
+      "elapsed_ms": 27712.1,
+      "request_count": 4
+    },
+    {
+      "id": "af022c1e-d498-4da4-9244-d7d2e227aacd",
+      "phase": "task_preparation",
+      "start_utc": "2026-12-01T02:43:25.030343+00:00",
+      "clock_start": "2026-12-01T02:45:26.026166+00:00",
+      "status": "completed",
+      "elapsed_ms": 372.1,
+      "request_count": 0
+    },
+    {
+      "id": "b8ad4d8e-0b92-4db6-8093-8898ee989d85",
+      "phase": "submission_evaluation",
+      "start_utc": "2026-12-01T02:46:48.498142+00:00",
+      "clock_start": "2026-12-01T04:48:47.520214+00:00",
+      "status": "failed",
+      "failure": "Evaluation did not complete: provider_unavailable",
+      "elapsed_ms": 12854.3,
+      "request_count": 2,
+      "reconciliation": "Canonical evaluation failed without outcome; same submission eligible for retry."
+    },
+    {
+      "id": "1f6f1c8d-e276-4c6b-9cd9-d64f5598e03b",
+      "phase": "submission_evaluation_recovery",
+      "start_utc": "2026-12-01T02:48:21.287368+00:00",
+      "clock_start": "2026-12-01T04:48:48.520214+00:00",
+      "status": "failed",
+      "failure": "Evaluation retry did not complete: provider_authentication_failed",
+      "elapsed_ms": 2709.5,
+      "request_count": 1,
+      "reconciliation": "Canonical evaluation failed without outcome; same submission eligible for retry."
+    },
+    {
+      "id": "ccf6c5dd-dc6e-45df-9b70-1410cf42ef76",
+      "phase": "submission_evaluation_recovery",
+      "start_utc": "2026-12-01T03:10:05.457082+00:00",
+      "clock_start": "2026-12-01T04:48:49.521214+00:00",
+      "status": "completed",
+      "elapsed_ms": 5298.0,
+      "request_count": 1
+    },
+    {
+      "id": "95906242-3dd8-4fde-98e1-194a0a57a1a9",
+      "phase": "task_preparation",
+      "start_utc": "2026-12-01T03:10:31.968393+00:00",
+      "clock_start": "2026-12-01T04:48:50.552214+00:00",
+      "status": "completed",
+      "elapsed_ms": 26458.5,
+      "request_count": 4
+    },
+    {
+      "id": "db061753-1116-44a7-b774-32dad3261ec5",
+      "phase": "submission_evaluation",
+      "start_utc": "2026-12-01T03:12:22.988106+00:00",
+      "clock_start": "2026-12-01T06:48:51.584214+00:00",
+      "status": "completed",
+      "elapsed_ms": 12974.8,
+      "request_count": 2
+    },
+    {
+      "id": "268ca4d6-d328-46fd-adb8-4c74a9f25fe8",
+      "phase": "task_preparation",
+      "start_utc": "2026-12-01T03:13:09.469791+00:00",
+      "clock_start": "2026-12-01T06:48:52.611214+00:00",
+      "status": "completed",
+      "elapsed_ms": 20367.7,
+      "request_count": 3
+    },
+    {
+      "id": "e6d58fbc-cc74-4011-b0f0-7a222984238e",
+      "phase": "submission_evaluation",
+      "start_utc": "2026-12-01T03:14:41.806777+00:00",
+      "clock_start": "2026-12-01T08:48:53.635214+00:00",
+      "status": "failed",
+      "failure": "Evaluation did not complete: invalid_evaluation",
+      "elapsed_ms": 13411.4,
+      "request_count": 2,
+      "reconciliation": "Failed canonical evaluation verified; retry existing submission once."
+    },
+    {
+      "id": "23761ef5-0efd-4f14-9169-1c2236858c5c",
+      "phase": "submission_invalid_evaluation_retry",
+      "start_utc": "2026-12-01T03:15:44.719926+00:00",
+      "clock_start": "2026-12-01T08:48:54.651214+00:00",
+      "status": "failed",
+      "failure": "Evaluation retry failed: provider_unavailable",
+      "elapsed_ms": 10534.1,
+      "request_count": 2
+    }
+  ],
+  "inflight": "23761ef5-0efd-4f14-9169-1c2236858c5c",
+  "stop": {
+    "status": 503,
+    "retry_after": null,
+    "at": "2026-12-01T03:15:53.239984+00:00"
+  },
+  "artifacts": [
+    {
+      "task": 1,
+      "submission": "dfc979c6-e950-4ff2-a7f5-1e138e61c307",
+      "reference_sha256": "02476db5e82b0f02da6eb68040ad267d3611d66a63a60f60de02b7182bf859b6",
+      "artifact_sha256": "f8695c12ecac7eb71144f24029b9772e0fcb27d192e0477a8b74693d4b0a456a",
+      "expected_outcome": "APPROVED",
+      "actual_outcome": "APPROVED"
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "student_id": "56f4b0c3-7b1b-4037-9b23-9e2053973e5d",
+  "profile_id": null,
+  "last_request_epoch": 1796094953.239984,
+  "baseline_id": "41521fb2-0077-41e4-a181-cfd68a6d6eaa",
+  "baseline_prepare_status": "ready",
+  "baseline_submission": null,
+  "blueprint_id": "4de31cea-d6b8-47bf-abd4-5307490d269f",
+  "blueprint_status": "verified",
+  "workspace_id": "4be54f23-054f-4e81-944f-3279a89cac22",
+  "current_task": {
+    "task_id": "813e1ca2-1048-41f6-913d-f122a606a268",
+    "sequence": 3,
+    "specification_path": "tasks\\03\\task_specification.json",
+    "specification_sha256": "a1d3f0e99fcbee32a7a4fba2f1e207b1d9d274c2690e570778e4b18d0bb806b1",
+    "pending_submission": {
+      "version": 1,
+      "request_id": "a3388b37-acb0-49a9-8f8d-79eaf6999ff3",
+      "artifact_sha256": "0f9edf11cb74b506645ef66c45167b4aad997e5d67256f8f1bd24b18a6371aed",
+      "reference_sha256": "26f238a7d700678b191e8ad13c3321139fd89705f080fb0011df1baf03e5ea25",
+      "submission_id": "55f80762-dbd8-482c-8fa8-10bb62612e30",
+      "status": "failed",
+      "outcome": null,
+      "failure_code": "provider_unavailable",
+      "invalid_retry_used": true
+    }
+  },
+  "stop_history": [
+    {
+      "status": 503,
+      "retry_after": null,
+      "at": "2026-12-01T02:46:57.208414+00:00"
+    },
+    {
+      "status": 503,
+      "retry_after": null,
+      "at": "2026-12-01T02:48:21.864985+00:00"
+    }
+  ],
+  "evaluation_recovery_attempts": 2,
+  "provider_probe": {
+    "status": "available",
+    "request_id": "afca7da4-9ee0-4783-a9af-b5cd6765f3ae"
+  },
+  "recovery_after_probe_used": true
+}

@@ -1,0 +1,122 @@
+{
+  "slot_id": "c7028650-16f9-44c0-8d94-78ca03537a67",
+  "framework_slot_id": "frontend_s1_t2",
+  "sequence": 2,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "f236cc94-ee79-4ec1-afed-a6374abc4911",
+  "version": 1,
+  "assigned_at": "2026-12-01T04:48:50.566214Z",
+  "started_at": "2026-12-01T04:48:50.580214Z",
+  "task": {
+    "title": "Build Semantic Page Structure",
+    "workplace_context": "The intern is working as a frontend developer within a simulated product engineering team, building a modern web application using HTML, CSS, JavaScript, and React.",
+    "objective": "Build semantic page structure",
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "description": "Implement a modular set of React layout and UI components utilizing semantic HTML elements (header, main, nav, footer, section, article)."
+      },
+      {
+        "id": "REQ-2",
+        "description": "Ensure all interactive controls and navigation regions include appropriate ARIA landmarks and support keyboard navigation."
+      },
+      {
+        "id": "REQ-3",
+        "description": "Apply responsive styling via CSS to ensure the semantic page structure adapts correctly across standard viewports."
+      }
+    ],
+    "deliverable": "A collection of React components and stylesheet files providing a responsive, semantically structured page layout.",
+    "implementation_outcomes": [
+      "Semantic HTML landmarks organize the page structure cleanly.",
+      "Keyboard navigation and ARIA attributes provide robust accessibility foundation.",
+      "Responsive CSS styling guarantees proper rendering across different screen sizes."
+    ],
+    "constraints": [
+      "Rely solely on local development tools and synthetic or bundled data.",
+      "Do not use external paid libraries or third-party cloud services.",
+      "Adhere strictly to standard React functional component patterns."
+    ],
+    "prerequisites": [
+      "Node.js and npm installed locally",
+      "Completion of project repository setup"
+    ],
+    "dependency_version_ids": [
+      "817c828d-d54b-481a-8084-c5132225d7d4"
+    ],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC01"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "ui_component"
+    ],
+    "difficulty": "BEGINNER",
+    "expected_hours": [
+      2,
+      4
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "CRIT-1",
+        "classification": "mandatory",
+        "description": "Components use proper semantic HTML tags for layout structure.",
+        "expected_evidence": "Source code inspection shows header, nav, main, footer, and section elements used correctly.",
+        "requirement_id": "REQ-1",
+        "skill_id": null
+      },
+      {
+        "id": "CRIT-2",
+        "classification": "mandatory",
+        "description": "Interactive elements support focus management and basic ARIA attributes.",
+        "expected_evidence": "DOM structure and component props include aria-label or role attributes where appropriate.",
+        "requirement_id": "REQ-2",
+        "skill_id": null
+      },
+      {
+        "id": "CRIT-3",
+        "classification": "improvement",
+        "description": "Stylesheets utilize CSS custom properties and flexible layouts for responsiveness.",
+        "expected_evidence": "CSS code uses media queries and variables cleanly.",
+        "requirement_id": "REQ-3",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Focus exclusively on page structure and semantic layout components using React and CSS. Backend integration and advanced state management are out of scope."
+  },
+  "dependencies": {
+    "frontend_s1_t1": [
+      {
+        "artifact_id": "348d180f-92ad-469f-9d84-39507a5bca40",
+        "version_id": "817c828d-d54b-481a-8084-c5132225d7d4",
+        "version": 1,
+        "category": "project_readme",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Provides clear local setup and execution instructions"
+        ],
+        "requirement_refs": [
+          "REQ-3"
+        ],
+        "accepted_at": "2026-12-01T10:18:49.535214+05:30"
+      }
+    ]
+  },
+  "adaptation": {
+    "reason": "The intern successfully completed the previous task with high quality and no defects, confirming readiness to proceed within the beginner difficulty band for semantic layout construction.",
+    "evaluation_id": "278b33ef-77ed-4e77-965f-5d76a0eb5268",
+    "personalization": [
+      "Maintain foundational scaffolding and clear component guidelines for semantic page structuring.",
+      "Encourage adherence to accessibility best practices in early component design."
+    ],
+    "previous_difficulty": "BEGINNER",
+    "proposed_difficulty": "BEGINNER"
+  }
+}

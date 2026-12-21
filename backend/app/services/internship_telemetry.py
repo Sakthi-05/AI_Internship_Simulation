@@ -1,7 +1,7 @@
 """Capture request metadata at the existing Gemini transport boundary."""
 
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
@@ -21,6 +21,16 @@ class Observation:
 
 
 current = ContextVar("internship_provider_observation", default=None)
+phase = ContextVar("internship_provider_phase", default=None)
+
+
+@contextmanager
+def provider_phase(stage, cycle, corrective):
+    token = phase.set({"stage": stage, "cycle": cycle, "corrective": corrective})
+    try:
+        yield
+    finally:
+        phase.reset(token)
 
 
 @asynccontextmanager
@@ -48,7 +58,7 @@ async def observe(db, workspace_id, operation_id, operation, *, reference_id=Non
                 logger.warning("Internship provider telemetry could not be persisted")
 
 
-def transport_result(model, started, response, body, outcome):
+def transport_result(model, started, response, body, outcome, *, attempt=None, decision=None, category=None):
     observation = current.get()
     if observation is None:
         return
@@ -56,6 +66,20 @@ def transport_result(model, started, response, body, outcome):
     raw = raw if isinstance(raw, dict) else {}
     usage = {key: raw[key] for key in ("promptTokenCount", "candidatesTokenCount", "totalTokenCount")
              if type(raw.get(key)) is int}
+    if (details := phase.get()) is not None:
+        diagnostic = {**details, "transport_attempt": attempt, "retry_decision": decision}
+        if category:
+            diagnostic["provider_category"] = category
+        try:
+            error = response.json().get("error") if response is not None and response.is_error else None
+        except (ValueError, AttributeError):
+            error = None
+        if isinstance(error, dict) and error.get("status") in (
+            "UNAVAILABLE", "RESOURCE_EXHAUSTED", "DEADLINE_EXCEEDED", "INTERNAL",
+            "INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAUTHENTICATED", "NOT_FOUND",
+        ):
+            diagnostic["provider_status"] = error["status"]
+        usage["diagnostic"] = diagnostic
     finished = now()
     observation.requests.append({
         "model": model[:120], "started_at": started, "finished_at": finished,
@@ -64,14 +88,17 @@ def transport_result(model, started, response, body, outcome):
     })
 
 
-def validation_failed(code):
+def validation_failed(code, *, detail=None):
     observation = current.get()
     if observation and observation.requests and observation.requests[-1]["outcome"] == "provider_success":
         observation.requests[-1]["outcome"] = code
+        diagnostic = observation.requests[-1]["usage"].get("diagnostic")
+        if diagnostic is not None and detail is not None:
+            diagnostic["validation"] = detail
 
 
-def validation_passed():
-    validation_failed("validated")
+def validation_passed(**kwargs):
+    validation_failed("validated", **kwargs)
 
 
 def mark_published(db, operation_id):

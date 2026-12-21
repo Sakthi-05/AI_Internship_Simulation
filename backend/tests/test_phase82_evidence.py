@@ -29,6 +29,12 @@ def test_direct_worked_example_and_ui_are_eligible():
         Reference(path="view.js", excerpt="return '<p>No results</p>';")], "zip")
 
 
+def test_unrelated_ui_and_empty_word_do_not_jointly_prove_visible_empty_state():
+    references = [Reference(path="view.js", excerpt="return '<p>Results</p>'"),
+                  Reference(path="filter.js", excerpt="const empty = rows.length === 0;")]
+    assert not compatible_criterion_evidence("visible_empty_state", references, "zip")
+
+
 def test_synthesis_rejects_acknowledgement_as_prioritization():
     ref = "workplace:1:1"
     sources = {ref: {"scope": "workplace", "summary": "Explicitly acknowledged the requested action."}}

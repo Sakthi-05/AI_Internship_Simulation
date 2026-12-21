@@ -25,6 +25,7 @@ _DIRECTORIES = frozenset("""
     .git .venv venv env node_modules vendor dist build target __pycache__ .next .gradle
     coverage .pytest_cache bin obj .idea .cache
 """.split())
+_ENV_TEMPLATES = frozenset({".env.example", ".env.sample", ".env.template"})
 _SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|"
     r"\b(?:gh[pousr]_[a-zA-Z0-9]{20,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,})\b|"
@@ -41,8 +42,11 @@ class Evidence:
     digest: str
 
 
-def _fail(code: str, message: str):
-    raise HTTPException(422, {"code": code, "message": message})
+def _fail(code: str, message: str, *, entry: str | None = None):
+    detail = {"code": code, "message": message}
+    if entry is not None:
+        detail["entry"] = entry
+    raise HTTPException(422, detail)
 
 
 def check_text(value: str) -> None:
@@ -76,44 +80,59 @@ def archive_evidence(content: bytes) -> Evidence:
     try:
         with ZipFile(io.BytesIO(content)) as archive:
             entries = archive.infolist()
-            if len(entries) > MAX_FILES * 4 or sum(not entry.is_dir() for entry in entries) > MAX_FILES:
+            if len(entries) > MAX_FILES * 4 or sum(not entry.orig_filename.endswith(("/", "\\")) for entry in entries) > MAX_FILES:
                 _fail("ZIP_FILE_COUNT", "Keep the archive to 50 files and remove unnecessary directories.")
             for entry in entries:
                 raw_path = entry.orig_filename
-                path = unicodedata.normalize("NFC", raw_path).rstrip("/")
+                path = unicodedata.normalize("NFC", raw_path.replace("\\", "/")).rstrip("/")
                 parts = path.split("/")
                 mode = stat.S_IFMT(entry.external_attr >> 16)
                 if (
-                    not path or "\\" in path or any(ord(char) < 32 or char in ':<>"|?*' for char in path)
+                    not path or any(ord(char) < 32 or char in ':<>"|?*' for char in path)
                     or any(not part or part in {".", ".."} or part.endswith((" ", ".")) for part in parts)
-                    or len(path) > 240 or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
-                    or entry.flag_bits & 1 or entry.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
-                    or (entry.is_dir() and mode == stat.S_IFREG) or (not entry.is_dir() and mode == stat.S_IFDIR)
+                    or len(path) > 240
                 ):
-                    _fail("UNSAFE_ZIP_ENTRY", "Remove unsafe paths, links, encrypted entries and unsupported compression.")
+                    _fail("UNSAFE_ZIP_ENTRY", "Remove absolute paths, traversal and unsafe archive paths.")
+                is_directory = raw_path.endswith(("/", "\\"))
+                display = path if not _SECRET.search(path) else "an entry with a sensitive name"
+                safe_entry = path if display == path else None
+                if mode not in (0, stat.S_IFREG, stat.S_IFDIR) or (is_directory and mode == stat.S_IFREG) or (not is_directory and mode == stat.S_IFDIR):
+                    _fail("UNSAFE_ZIP_ENTRY", f"Remove the unsupported link or special file: {display}.", entry=safe_entry)
+                if entry.flag_bits & 1:
+                    _fail("UNSAFE_ZIP_ENTRY", f"Remove encryption from archive entry: {display}.", entry=safe_entry)
+                if entry.compress_type not in (ZIP_STORED, ZIP_DEFLATED):
+                    _fail("UNSAFE_ZIP_ENTRY", f"Use stored or deflate compression for: {display}.", entry=safe_entry)
                 lowered = [part.casefold() for part in parts]
-                if any(part in _DIRECTORIES or part == ".env" or part.startswith(".env.") for part in lowered):
-                    _fail("PROHIBITED_ZIP_FILE", "Remove secret files, dependency folders and generated files.")
+                if any(part in _DIRECTORIES or part == ".env" or
+                       (part.startswith(".env.") and not (
+                           index == len(lowered) - 1 and not is_directory and part in _ENV_TEMPLATES))
+                       for index, part in enumerate(lowered)):
+                    _fail("PROHIBITED_ZIP_FILE", f"Remove the secret file, dependency or generated entry: {display}.", entry=safe_entry)
                 key = path.casefold()
                 ancestors = {"/".join(lowered[:index]) for index in range(1, len(lowered))}
-                if key in seen or ancestors & file_paths or (not entry.is_dir() and key in parent_paths):
-                    _fail("DUPLICATE_ZIP_PATH", "Remove duplicate file paths from the archive.")
+                if key in seen or ancestors & file_paths or (not is_directory and key in parent_paths):
+                    _fail("DUPLICATE_ZIP_PATH", f"Remove the duplicate or conflicting path: {display}.", entry=safe_entry)
                 seen.add(key)
                 parent_paths.update(ancestors)
-                if entry.is_dir():
+                if is_directory:
                     continue
                 file_paths.add(key)
-                if lowered[-1].rsplit(".", 1)[-1] not in _EXTENSIONS:
-                    _fail("UNSUPPORTED_ZIP_FILE", "Include only supported source, configuration, tests, documentation or text datasets.")
+                if lowered[-1] not in _ENV_TEMPLATES and lowered[-1].rsplit(".", 1)[-1] not in _EXTENSIONS:
+                    _fail("UNSUPPORTED_ZIP_FILE", f"Remove the unsupported file: {display}.", entry=safe_entry)
                 total_bytes += entry.file_size
                 if entry.file_size > FILE_BYTES or total_bytes > EXTRACTED_BYTES:
-                    _fail("EXTRACTED_SIZE", "Limit each file to 500 KB and extracted contents to 20 MB.")
+                    _fail("EXTRACTED_SIZE", f"Check {display}: each file is limited to 500 KB and the total to 20 MB.", entry=safe_entry)
                 with archive.open(entry) as stream:
                     data = stream.read(FILE_BYTES + 1)
                 if len(data) != entry.file_size or len(data) > FILE_BYTES:
                     _fail("EXTRACTED_SIZE", "The extracted file exceeds its declared size.")
                 value = data.decode("utf-8-sig")
-                check_text(value)
+                try:
+                    check_text(value)
+                except HTTPException as exc:
+                    if exc.detail["code"] in {"EXPOSED_SECRET", "NON_TEXT_EVIDENCE"}:
+                        _fail(exc.detail["code"], f"{exc.detail['message']} Check: {display}.", entry=safe_entry)
+                    raise
                 total_chars += len(value)
                 if total_chars > EVIDENCE_CHARS:
                     _fail("EVIDENCE_TOO_LARGE", "Reduce the archive to at most 100,000 characters of static evidence.")

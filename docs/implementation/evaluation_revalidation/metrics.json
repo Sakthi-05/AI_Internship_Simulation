@@ -1,0 +1,360 @@
+{
+  "historical_12_provisional": {
+    "planned": 12,
+    "completed": 12,
+    "failed_or_not_run": 0,
+    "agreement": 9,
+    "scored_pairs": 10,
+    "excluded_score_pairs": 2,
+    "mae": 11,
+    "rmse": 13.601470508735444,
+    "mean_signed_error": 10,
+    "mandatory_agreement": 10,
+    "mandatory_count": 10,
+    "improvement_agreement": 8,
+    "improvement_count": 10,
+    "incorrect_full_approvals": 2,
+    "incorrect_full_rejections": 0,
+    "confusion_matrix": {
+      "APPROVED": {
+        "APPROVED": 5,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "APPROVED": 2,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CHANGES_REQUESTED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 3,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "UNRELATED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 1,
+        "UNRELATED": 1,
+        "SUPERFICIAL": 0
+      },
+      "SUPERFICIAL": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      }
+    },
+    "per_class": {
+      "APPROVED": {
+        "support": 5,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334
+      },
+      "CONDITIONALLY_APPROVED": {
+        "support": 2,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "CHANGES_REQUESTED": {
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571
+      },
+      "UNRELATED": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "SUPERFICIAL": {
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "macro_f1_defined_classes": 0.5892857142857143
+  },
+  "development_before_matched": {
+    "planned": 5,
+    "completed": 5,
+    "failed_or_not_run": 0,
+    "agreement": 3,
+    "scored_pairs": 4,
+    "excluded_score_pairs": 1,
+    "mae": 15,
+    "rmse": 16.583123951777,
+    "mean_signed_error": 15,
+    "mandatory_agreement": 4,
+    "mandatory_count": 4,
+    "improvement_agreement": 3,
+    "improvement_count": 4,
+    "incorrect_full_approvals": 1,
+    "incorrect_full_rejections": 0,
+    "confusion_matrix": {
+      "APPROVED": {
+        "APPROVED": 1,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "APPROVED": 1,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CHANGES_REQUESTED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 2,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "UNRELATED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 1,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "SUPERFICIAL": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      }
+    },
+    "per_class": {
+      "APPROVED": {
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "CONDITIONALLY_APPROVED": {
+        "support": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "CHANGES_REQUESTED": {
+        "support": 2,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "UNRELATED": {
+        "support": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SUPERFICIAL": {
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "macro_f1_defined_classes": 0.3666666666666667
+  },
+  "development_after_matched": {
+    "planned": 5,
+    "completed": 5,
+    "failed_or_not_run": 0,
+    "agreement": 5,
+    "scored_pairs": 4,
+    "excluded_score_pairs": 1,
+    "mae": 20,
+    "rmse": 22.9128784747792,
+    "mean_signed_error": 20,
+    "mandatory_agreement": 4,
+    "mandatory_count": 4,
+    "improvement_agreement": 3,
+    "improvement_count": 4,
+    "incorrect_full_approvals": 0,
+    "incorrect_full_rejections": 0,
+    "confusion_matrix": {
+      "APPROVED": {
+        "APPROVED": 1,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 1,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CHANGES_REQUESTED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 2,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "UNRELATED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 1,
+        "SUPERFICIAL": 0
+      },
+      "SUPERFICIAL": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      }
+    },
+    "per_class": {
+      "APPROVED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "CHANGES_REQUESTED": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "UNRELATED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SUPERFICIAL": {
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "macro_f1_defined_classes": 1.0
+  },
+  "development_all_planned": {
+    "planned": 6,
+    "completed": 5,
+    "failed_or_not_run": 1,
+    "agreement": 5,
+    "scored_pairs": 4,
+    "excluded_score_pairs": 2,
+    "mae": 20,
+    "rmse": 22.9128784747792,
+    "mean_signed_error": 20,
+    "mandatory_agreement": 4,
+    "mandatory_count": 4,
+    "improvement_agreement": 3,
+    "improvement_count": 4,
+    "incorrect_full_approvals": 0,
+    "incorrect_full_rejections": 0,
+    "confusion_matrix": {
+      "APPROVED": {
+        "APPROVED": 1,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 1,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "CHANGES_REQUESTED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 2,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      },
+      "UNRELATED": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 1,
+        "SUPERFICIAL": 0
+      },
+      "SUPERFICIAL": {
+        "APPROVED": 0,
+        "CONDITIONALLY_APPROVED": 0,
+        "CHANGES_REQUESTED": 0,
+        "UNRELATED": 0,
+        "SUPERFICIAL": 0
+      }
+    },
+    "per_class": {
+      "APPROVED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "CONDITIONALLY_APPROVED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "CHANGES_REQUESTED": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "UNRELATED": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SUPERFICIAL": {
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "macro_f1_defined_classes": 1.0
+  },
+  "http": {
+    "attempts": 8,
+    "http_200": 6,
+    "http_503": 2,
+    "median_ms": 2237.3999999999996,
+    "p95_ms_nearest_rank": 3868.8,
+    "prompt_tokens": 12547,
+    "output_tokens": 2336,
+    "retries_or_corrections": 3
+  }
+}

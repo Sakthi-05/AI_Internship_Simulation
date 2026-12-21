@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "reason": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Sakthi Mageswari V\\\\Major_Project\\\\AI_Internship_Simulation_Final\\\\docs\\\\implementation\\\\lifecycle_experiment\\\\offline_runner_rehearsal\\\\attempt_20261201T030334986428Z\\\\checkpoint.json.tmp' -> 'C:\\\\Sakthi Mageswari V\\\\Major_Project\\\\AI_Internship_Simulation_Final\\\\docs\\\\implementation\\\\lifecycle_experiment\\\\offline_runner_rehearsal\\\\attempt_20261201T030334986428Z\\\\checkpoint.json'",
+  "network_requests": 0
+}

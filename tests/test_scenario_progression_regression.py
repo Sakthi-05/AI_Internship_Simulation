@@ -553,8 +553,8 @@ class TestSubmissionDeliverableRegression:
         sim_id = str(uuid.uuid4())
         db.execute(text("""
             INSERT INTO simulations (id, student_id, company_id, project_id, title, description, role, difficulty, duration_weeks, status, progress, current_task_id, current_scenario_id, created_at, updated_at)
-            VALUES (:id, :sid, :cid, :pid, 'Submit Sim', 'Test', 'Backend Developer', 'INTERMEDIATE', 4, 'IN_PROGRESS', 0, :tid, :sid2, :now, :now)
-        """), {"id": sim_id, "sid": student_id, "cid": company_id, "pid": project_id, "tid": task_id, "sid2": str(uuid.uuid4()), "now": now})
+            VALUES (:id, :sid, :cid, :pid, 'Submit Sim', 'Test', 'Backend Developer', 'INTERMEDIATE', 4, 'IN_PROGRESS', 0, :tid, NULL, :now, :now)
+        """), {"id": sim_id, "sid": student_id, "cid": company_id, "pid": project_id, "tid": task_id, "now": now})
 
         scenario_id = str(uuid.uuid4())
         db.execute(text("""

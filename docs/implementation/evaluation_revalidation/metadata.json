@@ -1,0 +1,17 @@
+{
+  "date_local": "2026-11-30",
+  "source_commit": "fc77172dc6057c05ae57ef5e8848cc77ac126737",
+  "source_state": "uncommitted evaluator, evidence compatibility and prior ZIP/recovery changes",
+  "model": "gemini-3.5-flash-lite",
+  "model_provider_revision": "not pinned",
+  "temperature": "omitted by provider configuration for this model family",
+  "structured_output": "responseJsonSchema",
+  "max_output_tokens": 8192,
+  "prompt_sha256": "60678be48bf83634d553fef62a6b2019f25e37e7023b295cecb79b0f3df9b028",
+  "benchmark_version": "revalidation-blinded-1",
+  "benchmark_sha256": "0aa18a84041a0fec6267884c8468e7d970e5b47296c4ac1a52e02c2deb9fdf78",
+  "benchmark_status": "40 frozen ungraded synthetic case records; 15 held-out candidates not evaluated",
+  "development_request_cap": 8,
+  "repeat_request_cap": 24,
+  "live_provider_stop": "HTTP 429 in repeatability experiment"
+}

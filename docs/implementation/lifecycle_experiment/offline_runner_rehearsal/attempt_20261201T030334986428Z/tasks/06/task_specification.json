@@ -1,0 +1,95 @@
+{
+  "slot_id": "21faebbe-bf07-41de-9c63-6e7b99af68ba",
+  "framework_slot_id": "frontend_s2_t1",
+  "sequence": 6,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "a1d231d2-6c16-4993-ad15-228cc210fd24",
+  "version": 1,
+  "assigned_at": "2026-12-01T14:07:36.960903Z",
+  "started_at": "2026-12-01T14:07:36.960903Z",
+  "task": {
+    "title": "Implement application state management",
+    "workplace_context": "The team needs a reproducible foundation.",
+    "objective": "Implement application state management",
+    "requirements": [
+      {
+        "id": "r1",
+        "description": "Consistent shared state and appropriate browser persistence"
+      }
+    ],
+    "deliverable": "Submit local zip evidence for implement application state management.",
+    "implementation_outcomes": [
+      "Consistent shared state and appropriate browser persistence"
+    ],
+    "constraints": [
+      "Use local resources",
+      "Follow the provided initial setup checklist"
+    ],
+    "prerequisites": [],
+    "dependency_version_ids": [
+      "d2432d3d-cf92-4733-af9b-517c8a12566b"
+    ],
+    "skill_ids": [
+      "frontend_state_management",
+      "frontend_browser_storage",
+      "frontend_developer_stack_javascript"
+    ],
+    "competency_ids": [
+      "TC02"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "source_code"
+    ],
+    "difficulty": "INTERMEDIATE",
+    "expected_hours": [
+      3,
+      8
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "c1",
+        "classification": "mandatory",
+        "description": "Changing the availability filter updates the displayed list without changing the fixture",
+        "expected_evidence": "Document the expected behaviour and a matching observation.",
+        "requirement_id": "r1",
+        "skill_id": null
+      },
+      {
+        "id": "c2",
+        "classification": "improvement",
+        "description": "Provide a task-specific troubleshooting step for a failing check.",
+        "expected_evidence": "A troubleshooting note",
+        "requirement_id": "r1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Only local resources are needed."
+  },
+  "dependencies": {
+    "frontend_s1_t5": [
+      {
+        "artifact_id": "1ae720b4-ac7c-459c-b056-58a5c5d29d60",
+        "version_id": "d2432d3d-cf92-4733-af9b-517c8a12566b",
+        "version": 1,
+        "category": "source_code",
+        "logical_path": "README.md",
+        "capabilities": [
+          "Local setup"
+        ],
+        "requirement_refs": [
+          "r1"
+        ],
+        "accepted_at": "2026-12-01T19:37:36.960903+05:30"
+      }
+    ]
+  },
+  "adaptation": null
+}

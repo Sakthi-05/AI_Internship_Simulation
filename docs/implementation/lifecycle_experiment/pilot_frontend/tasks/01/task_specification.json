@@ -1,0 +1,103 @@
+{
+  "slot_id": "ca247d0b-d02a-4a70-a19a-5bdf1197876f",
+  "framework_slot_id": "frontend_s1_t1",
+  "sequence": 1,
+  "status": "started",
+  "failure_code": null,
+  "task_id": "479a4a39-64b3-42dd-9360-14c1b2fc52af",
+  "version": 1,
+  "assigned_at": "2026-12-01T02:44:58.184233Z",
+  "started_at": "2026-12-01T02:45:26.026166Z",
+  "task": {
+    "title": "Set Up the Frontend Project Shell",
+    "workplace_context": "The intern will work as a frontend developer within a simulated product engineering team, building a modern web application using HTML, CSS, JavaScript, and React.",
+    "objective": "Set up the frontend project",
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "description": "Initialize a modular React project structure with clear separation of directories for components, styles, and assets."
+      },
+      {
+        "id": "REQ-2",
+        "description": "Configure the build and development environment locally using standard package configuration and run scripts."
+      },
+      {
+        "id": "REQ-3",
+        "description": "Provide a comprehensive README documenting local setup steps, dependencies, and execution instructions."
+      }
+    ],
+    "deliverable": "A ZIP archive containing the runnable application shell, complete project source code, configuration files, and the project README.",
+    "implementation_outcomes": [
+      "A runnable application shell demonstrating successful local build and startup",
+      "Well-structured directory layout adhering to standard React development practices",
+      "Clear documentation detailing installation and execution procedures"
+    ],
+    "constraints": [
+      "Must use local development environment with synthetic or bundled data",
+      "Must use the canonical stack: HTML, CSS, JavaScript, and React",
+      "Must not depend on external cloud services or production hosting accounts"
+    ],
+    "prerequisites": [
+      "Node.js runtime and npm installed locally",
+      "Modern web browser available for local testing"
+    ],
+    "dependency_version_ids": [],
+    "skill_ids": [],
+    "competency_ids": [
+      "TC08"
+    ],
+    "technology_ids": [
+      "html",
+      "css",
+      "javascript",
+      "react"
+    ],
+    "artifact_categories": [
+      "project_readme",
+      "source_code"
+    ],
+    "difficulty": "BEGINNER",
+    "expected_hours": [
+      2,
+      4
+    ],
+    "submission_format": "zip",
+    "criteria": [
+      {
+        "id": "CRIT-1",
+        "classification": "mandatory",
+        "description": "Project directory structure is organized logically with distinct folders for source files, components, and static assets.",
+        "expected_evidence": "Source code tree view or file listing showing modular component and asset directories.",
+        "requirement_id": "REQ-1",
+        "skill_id": null
+      },
+      {
+        "id": "CRIT-2",
+        "classification": "mandatory",
+        "description": "Development environment config files and package definitions are correctly configured and allow clean local installation.",
+        "expected_evidence": "Functional package configuration files and successful local dependency installation output.",
+        "requirement_id": "REQ-2",
+        "skill_id": null
+      },
+      {
+        "id": "CRIT-3",
+        "classification": "mandatory",
+        "description": "Project README includes explicit instructions for setting up, running, and verifying the application shell locally.",
+        "expected_evidence": "A comprehensive README.md file in the root of the submission.",
+        "requirement_id": "REQ-3",
+        "skill_id": null
+      },
+      {
+        "id": "CRIT-4",
+        "classification": "improvement",
+        "description": "Include basic application layout shell or placeholder UI component to confirm rendering pipeline.",
+        "expected_evidence": "A working root React component rendering a basic welcome or layout shell.",
+        "requirement_id": "REQ-1",
+        "skill_id": null
+      }
+    ],
+    "clarification_boundaries": "Assumptions regarding local Node.js versions and browser tools are acceptable as long as standard current versions are targeted. No external deployment or cloud hosting validation is required."
+  },
+  "dependencies": {},
+  "adaptation": null
+}

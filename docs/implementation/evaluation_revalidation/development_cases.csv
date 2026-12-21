@@ -1,0 +1,7 @@
+case,role,reference_outcome,reference_score,before_outcome,before_score,after_outcome,after_score,after_failure
+FE-01,frontend_developer,APPROVED,95,APPROVED,100,APPROVED,100,
+BE-01,backend_developer,CHANGES_REQUESTED,25,CHANGES_REQUESTED,40,CHANGES_REQUESTED,60,
+FS-01,full_stack_developer,CHANGES_REQUESTED,25,CHANGES_REQUESTED,40,CHANGES_REQUESTED,50,
+DA-01,data_analyst,CONDITIONALLY_APPROVED,70,APPROVED,95,CONDITIONALLY_APPROVED,85,
+MO-01,mobile_app_developer,UNRELATED,,CHANGES_REQUESTED,0,UNRELATED,,
+BE-02,backend_developer,APPROVED,95,APPROVED,100,,,not_run_after_provider_stop

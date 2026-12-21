@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.assessment import AssessmentAttempt
-from app.models.enums import SimulationStatus, SprintStatus, TaskStatus, SubmissionStatus
+from app.models.enums import DifficultyLevel, SimulationStatus, SprintStatus, TaskStatus, SubmissionStatus
 from app.models.project import Project
 from app.models.sprint import Sprint
 from app.models.simulation import Simulation
@@ -90,7 +90,7 @@ def test_project(db: Session, test_company):
         title="Test E-Commerce Platform",
         role="Software Engineer",
         technology_stack=["Python", "FastAPI", "PostgreSQL"],
-        difficulty="intermediate",
+        difficulty=DifficultyLevel.INTERMEDIATE,
         duration_weeks=4,
         modules=["User Authentication", "Product Catalog", "Shopping Cart", "Checkout"],
     )
@@ -137,13 +137,13 @@ def test_dynamic_baseline_generation(db: Session, fresh_student, monkeypatch):
 
         async def generate_json(self, prompt, system_prompt=None):
             prompts = [
-                ("How does Python resolve a module imported from a package subdirectory?", "technical_knowledge"),
-                ("Which FastAPI dependency pattern reuses a database session per request?", "technical_knowledge"),
-                ("How would you add an index to speed up this PostgreSQL lookup?", "problem_solving"),
-                ("What boundary case should a Python parser handle for an empty input?", "critical_thinking"),
-                ("Which FastAPI status code represents a missing resource response?", "technical_knowledge"),
-                ("How can a PostgreSQL transaction keep two related writes consistent?", "decision_making"),
-                ("What test isolates a Python function from its external HTTP dependency?", "problem_solving"),
+                ("In Python, how do type systems affect the choice of data structures and the algorithms that use them?", "technical_knowledge"),
+                ("In Java, how would encapsulation help assign responsibilities between objects in a maintainable design?", "critical_thinking"),
+                ("In an application using FastAPI, how should an API endpoint separate request handling from application and persistence layers?", "technical_knowledge"),
+                ("When using SQL to model related data, how do schema choices and query semantics affect consistency and correct results?", "problem_solving"),
+                ("In MongoDB, how would you choose between embedding and referencing related documents while preserving the required consistency?", "decision_making"),
+                ("In a client-server API architecture using Node.js, how should request and response contracts handle validation errors and missing resources?", "problem_solving"),
+                ("When implementing a feature in Python, how can data structures and focused tests make its behavior predictable?", "critical_thinking"),
             ]
             return {"questions": [
                 {
@@ -151,10 +151,10 @@ def test_dynamic_baseline_generation(db: Session, fresh_student, monkeypatch):
                     "competency": competency,
                     "question_type": "mcq",
                     "options": [
-                        {"id": "a", "text": "Option A"},
-                        {"id": "b", "text": "Option B"},
-                        {"id": "c", "text": "Option C"},
-                        {"id": "d", "text": "Option D"},
+                        {"id": "a", "text": "Choose a representation that preserves the required semantics."},
+                        {"id": "b", "text": "Choose an unrelated representation for every use case."},
+                        {"id": "c", "text": "Avoid checking behavior at the boundary."},
+                        {"id": "d", "text": "Assume alternate representations always behave identically."},
                     ],
                     "correct_option": "a",
                     "rubric_keywords": [],

@@ -1,0 +1,1017 @@
+{
+  "id": "e4aa075d-98d4-4dc6-8271-da4cb6cda802",
+  "status": "reviewed",
+  "sprint": 1,
+  "started_at": "2026-12-01T13:05:27.844839+00:00",
+  "deadline_at": "2026-12-01T13:35:27.844839+00:00",
+  "finalized_at": "2026-12-01T13:05:27.844839+00:00",
+  "server_time": "2026-12-01T13:05:27.844839+00:00",
+  "failure_code": null,
+  "answer_revision": 5,
+  "answers": {
+    "task:1": "My static check was: the local entry point loads an application shell with the reservations heading. I recorded the expected behaviour beside the corresponding fixture row.",
+    "task:2": "I used semantic elements but did not check keyboard access.",
+    "task:3": "The room cards share a changing availability flag because each card writes it globally.",
+    "task:4": "I tested edge cases.",
+    "task:5": "My static check was: the landing route links to the room list and preserves the reservations heading. I recorded the expected behaviour beside the corresponding fixture row."
+  },
+  "questions": [
+    {
+      "id": "task:1",
+      "task_ref": "task:1",
+      "text": "Explain how you validated Set up the frontend project"
+    },
+    {
+      "id": "task:2",
+      "task_ref": "task:2",
+      "text": "Explain how you validated Build semantic page structure"
+    },
+    {
+      "id": "task:3",
+      "task_ref": "task:3",
+      "text": "Explain how you validated Implement reusable UI components"
+    },
+    {
+      "id": "task:4",
+      "task_ref": "task:4",
+      "text": "Explain how you validated Implement responsive layouts"
+    },
+    {
+      "id": "task:5",
+      "task_ref": "task:5",
+      "text": "Explain how you validated Integrate navigation and initial views"
+    }
+  ],
+  "assessment": {
+    "findings": [
+      {
+        "question_id": "task:1",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:1"
+        ]
+      },
+      {
+        "question_id": "task:2",
+        "status": "partial",
+        "feedback": "Explain how you would verify keyboard access.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:2"
+        ]
+      },
+      {
+        "question_id": "task:3",
+        "status": "limited",
+        "feedback": "Explain the component boundaries and give a concrete example.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:3"
+        ]
+      },
+      {
+        "question_id": "task:4",
+        "status": "limited",
+        "feedback": "Specify a viewport and the expected column count.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:4"
+        ]
+      },
+      {
+        "question_id": "task:5",
+        "status": "demonstrated",
+        "feedback": "Describe a validation step.",
+        "strengths": [],
+        "missing_concepts": [],
+        "evidence_refs": [
+          "answer:task:5"
+        ]
+      }
+    ],
+    "review_performance": 61,
+    "sprint_competencies": [
+      {
+        "id": "TC01",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Build semantic page structure documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:2",
+          "task:3"
+        ]
+      },
+      {
+        "id": "TC02",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Integrate navigation and initial views documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "TC03",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement responsive layouts documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:4"
+        ]
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Set up the frontend project documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:1"
+        ]
+      },
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Provided a feasible alternative when integration is blocked. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:2"
+        ]
+      },
+      {
+        "id": "collaboration",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Proposed a specific reviewer handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:5"
+        ]
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Identified a concrete blocker in the handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:3",
+          "workplace:6"
+        ]
+      },
+      {
+        "id": "frontend_api_integration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_browser_storage",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_client_side_routing",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Integrate navigation and initial views documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_component_architecture",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "frontend_developer_stack_javascript",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_developer_stack_react",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3",
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_form_handling",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_responsive_design",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement responsive layouts documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:4"
+        ]
+      },
+      {
+        "id": "frontend_state_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_ui_implementation",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "frontend_web_accessibility",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Defined a verification condition before broader delivery. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ]
+      },
+      {
+        "id": "time_management",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Prioritized a check and stated its reporting boundary. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:4"
+        ]
+      }
+    ],
+    "cumulative_competencies": [
+      {
+        "id": "TC01",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Build semantic page structure documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:2",
+          "task:3"
+        ]
+      },
+      {
+        "id": "TC02",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Integrate navigation and initial views documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "TC03",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement responsive layouts documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:4"
+        ]
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Set up the frontend project documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:1"
+        ]
+      },
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Provided a feasible alternative when integration is blocked. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:2"
+        ]
+      },
+      {
+        "id": "collaboration",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Proposed a specific reviewer handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:5"
+        ]
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Identified a concrete blocker in the handoff. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:3",
+          "workplace:6"
+        ]
+      },
+      {
+        "id": "frontend_api_integration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_browser_storage",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_client_side_routing",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Integrate navigation and initial views documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_component_architecture",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "frontend_developer_stack_javascript",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_developer_stack_react",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3",
+          "task:5"
+        ]
+      },
+      {
+        "id": "frontend_form_handling",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_responsive_design",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement responsive layouts documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:4"
+        ]
+      },
+      {
+        "id": "frontend_state_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "frontend_ui_implementation",
+        "strength": "Adequate",
+        "score": 69,
+        "justification": "Implement reusable UI components documents a specific check without a contrasting boundary.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Preserve the matching fixture and expected result for this check."
+        ],
+        "evidence_refs": [
+          "task:3"
+        ]
+      },
+      {
+        "id": "frontend_web_accessibility",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "Evidence is limited.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Defined a verification condition before broader delivery. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ]
+      },
+      {
+        "id": "time_management",
+        "strength": "Adequate",
+        "score": 68,
+        "justification": "Prioritized a check and stated its reporting boundary. The record supports the response itself without confirming follow-through.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [
+          "Record the outcome of the next handoff or check."
+        ],
+        "evidence_refs": [
+          "workplace:4"
+        ]
+      }
+    ],
+    "learning": [
+      {
+        "dimension": "feedback_incorporation",
+        "state": "identified",
+        "observation": "The initial setup evidence lacked a verification procedure.",
+        "evidence_refs": [
+          "task:1"
+        ]
+      }
+    ],
+    "satisfaction": {
+      "category": "Satisfied",
+      "reasons": [
+        "Explicitly acknowledged the requested responsibility."
+      ],
+      "strengths": [
+        "Acknowledged the handoff."
+      ],
+      "expectations": [
+        "Keep future handoffs reproducible."
+      ],
+      "timing_available": true,
+      "evidence_refs": [
+        "workplace:6"
+      ]
+    },
+    "adaptation": {
+      "difficulty": "INTERMEDIATE",
+      "rationale": "Keep the current complexity.",
+      "technical_focus": [
+        "Improve validation"
+      ],
+      "evidence_refs": [
+        "task:5"
+      ]
+    },
+    "coverage_plan": [],
+    "feedback": [
+      "Explain how the evidence supports your decisions."
+    ],
+    "coverage": {
+      "professional_judgment": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC07": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "TC08": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "communication": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_developer_stack_react": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "collaboration": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC04": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "TC05": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_responsive_design": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "adaptability": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_browser_storage": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_web_accessibility": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "TC02": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC03": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_client_side_routing": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC01": {
+        "status": "assessed",
+        "needs_corroboration": false
+      },
+      "frontend_developer_stack_javascript": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_ui_implementation": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "time_management": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "frontend_api_integration": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_state_management": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_component_architecture": {
+        "status": "assessed",
+        "needs_corroboration": true
+      },
+      "TC06": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      },
+      "frontend_form_handling": {
+        "status": "not_yet_addressed",
+        "needs_corroboration": true
+      }
+    },
+    "levels": {
+      "sprint": {
+        "TC01": "Developing",
+        "TC02": "Developing",
+        "TC03": "Developing",
+        "TC04": null,
+        "TC05": null,
+        "TC06": null,
+        "TC07": null,
+        "TC08": "Developing",
+        "adaptability": "Developing",
+        "collaboration": "Developing",
+        "communication": "Proficient",
+        "frontend_api_integration": null,
+        "frontend_browser_storage": null,
+        "frontend_client_side_routing": "Developing",
+        "frontend_component_architecture": "Developing",
+        "frontend_developer_stack_javascript": null,
+        "frontend_developer_stack_react": "Developing",
+        "frontend_form_handling": null,
+        "frontend_responsive_design": "Developing",
+        "frontend_state_management": null,
+        "frontend_ui_implementation": "Developing",
+        "frontend_web_accessibility": null,
+        "professional_judgment": "Developing",
+        "time_management": "Developing"
+      },
+      "cumulative": {
+        "TC01": "Developing",
+        "TC02": "Developing",
+        "TC03": "Developing",
+        "TC04": null,
+        "TC05": null,
+        "TC06": null,
+        "TC07": null,
+        "TC08": "Developing",
+        "adaptability": "Developing",
+        "collaboration": "Developing",
+        "communication": "Proficient",
+        "frontend_api_integration": null,
+        "frontend_browser_storage": null,
+        "frontend_client_side_routing": "Developing",
+        "frontend_component_architecture": "Developing",
+        "frontend_developer_stack_javascript": null,
+        "frontend_developer_stack_react": "Developing",
+        "frontend_form_handling": null,
+        "frontend_responsive_design": "Developing",
+        "frontend_state_management": null,
+        "frontend_ui_implementation": "Developing",
+        "frontend_web_accessibility": null,
+        "professional_judgment": "Developing",
+        "time_management": "Developing"
+      }
+    }
+  },
+  "competency_labels": {
+    "TC01": "Code Quality",
+    "TC02": "Problem Solving",
+    "TC03": "Testing and Validation",
+    "TC04": "Debugging",
+    "TC05": "Security and Data Protection",
+    "TC06": "Performance and Efficiency",
+    "TC07": "Error Handling and Robustness",
+    "TC08": "Technical Documentation",
+    "adaptability": "Adaptability",
+    "collaboration": "Collaboration",
+    "communication": "Communication",
+    "frontend_api_integration": "API integration",
+    "frontend_browser_storage": "Browser storage",
+    "frontend_client_side_routing": "Client-side routing",
+    "frontend_component_architecture": "Component architecture",
+    "frontend_developer_stack_javascript": "Frontend Developer Stack Javascript",
+    "frontend_developer_stack_react": "Frontend Developer Stack React",
+    "frontend_form_handling": "Form handling",
+    "frontend_responsive_design": "Responsive design",
+    "frontend_state_management": "State management",
+    "frontend_ui_implementation": "UI implementation",
+    "frontend_web_accessibility": "Web accessibility",
+    "professional_judgment": "Professional Judgment",
+    "time_management": "Time Management"
+  },
+  "accepted_work": [
+    {
+      "ref": "task:1",
+      "title": "Set up the frontend project",
+      "initial_correctness": 39,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Set up the frontend project\nSetup reproduced with troubleshooting.\nExpected: The local entry point loads an application shell with the reservations heading.\nObserved: The local entry point loads an application shell with the reservations heading in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "c21897fd7a506dbd05d522cda23017a2bd1d0c398e2686009034bb635c82d6f3",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "6762bb33-855a-45f4-84e1-c22d0083743a",
+          "response_id": null,
+          "submission_id": "6c14b956-6d96-4fe3-abd0-6e23d990e250"
+        }
+      ]
+    },
+    {
+      "ref": "task:2",
+      "title": "Build semantic page structure",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Build semantic page structure\nSetup reproduced with troubleshooting.\nExpected: The reservation list is inside main with a labelled filter control.\nObserved: The reservation list is inside main with a labelled filter control in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "4c4e4510dbf86b19de216a252863663777f1c82860d03a6cef3a1c0299765d23",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "a10fcbf3-1589-427d-921d-6d619ab36375",
+          "response_id": null,
+          "submission_id": "8d8001e8-48db-448c-b16a-cf4a94d05473"
+        }
+      ]
+    },
+    {
+      "ref": "task:3",
+      "title": "Implement reusable UI components",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Implement reusable UI components\nSetup reproduced with troubleshooting.\nExpected: The room card accepts a room label and availability flag with no shared mutable state.\nObserved: The room card accepts a room label and availability flag with no shared mutable state in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "b02141374b09bd88aed22add3d33d5d7aacfb1348ba4ceae62183b35badf13ab",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "6626e75d-bb5e-4680-9edf-86d8282751c0",
+          "response_id": null,
+          "submission_id": "733cf670-5dd5-4d47-b65c-7e8b298ac168"
+        }
+      ]
+    },
+    {
+      "ref": "task:4",
+      "title": "Implement responsive layouts",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Implement responsive layouts\nSetup reproduced with troubleshooting.\nExpected: Room cards occupy one column at narrow widths and two columns at wider widths.\nObserved: Room cards occupy one column at narrow widths and two columns at wider widths in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "bb5d7cc3f4aa76d4cbb65b6ddf1dedd24cb34c0a9473a489f6a06b9d1fc64599",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "903499ec-f416-4061-964c-20db88b84cbd",
+          "response_id": null,
+          "submission_id": "f9a2465b-5bb6-47fa-90a8-35434a5a4d6e"
+        }
+      ]
+    },
+    {
+      "ref": "task:5",
+      "title": "Integrate navigation and initial views",
+      "initial_correctness": 82,
+      "accepted_correctness": 82,
+      "evidence": {
+        "README.md": "# Integrate navigation and initial views\nSetup reproduced with troubleshooting.\nExpected: The landing route links to the room list and preserves the reservations heading.\nObserved: The landing route links to the room list and preserves the reservations heading in the supplied fixture description.\nTroubleshooting: Compare the expected and observed fixture rows.\n"
+      },
+      "artifacts": [
+        {
+          "hash": "2917d3ada4677f1ec8cbda29cf4a2806914772bf1a491705717b73f2bcebb18a",
+          "path": "README.md",
+          "event_id": null,
+          "version_id": "fc93e1da-d5d4-46b5-ab0b-cce51fac0c5a",
+          "response_id": null,
+          "submission_id": "9746183d-23fa-4844-8638-5efb36fd5945"
+        }
+      ]
+    }
+  ]
+}

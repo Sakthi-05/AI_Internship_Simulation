@@ -1,0 +1,10 @@
+request_id,operation_id,phase,timestamp_utc,retry_or_call_index,pacing_wait_seconds,model,http_status,request_latency_ms,prompt_tokens,output_tokens,total_tokens,retry_after,transport_error
+8e4f166b-803c-4fc7-84ca-7b5c8774db19,5685f993-1628-4da2-83fa-4fafe5aa2b93,baseline_generation_and_submission,2026-12-01T02:40:36.846503+00:00,0,0,gemini-3.5-flash-lite,200,16568.4,4366,6550,10916,,
+161ed572-ebcf-4010-a2e7-04c2127857e0,5685f993-1628-4da2-83fa-4fafe5aa2b93,baseline_generation_and_submission,2026-12-01T02:40:53.628588+00:00,1,0,gemini-3.5-flash-lite,200,5020.7,11067,2126,13193,,
+c831f50f-5b8d-4c13-8210-2d6b214bc082,5775cfa7-97ba-401d-b297-39230ea19f6d,blueprint_generation_and_confirmation,2026-12-01T02:42:31.036882+00:00,0,0,gemini-3.5-flash-lite,200,7453.7,7272,3198,10470,,
+89dfb1be-be14-4229-8d9c-6565c71f3c93,5775cfa7-97ba-401d-b297-39230ea19f6d,blueprint_generation_and_confirmation,2026-12-01T02:42:39.037770+00:00,1,0.342,gemini-3.5-flash-lite,200,3228.0,8409,946,9355,,
+3726b55a-728a-4efe-8da9-958614fe68ec,5775cfa7-97ba-401d-b297-39230ea19f6d,blueprint_generation_and_confirmation,2026-12-01T02:42:47.039042+00:00,2,4.485,gemini-3.5-flash-lite,200,3045.8,2688,936,3624,,
+0ccedcff-1bfb-4fdc-8ff0-00e86ab7935b,5775cfa7-97ba-401d-b297-39230ea19f6d,blueprint_generation_and_confirmation,2026-12-01T02:42:55.046436+00:00,3,4.765,gemini-3.5-flash-lite,200,3124.3,2405,1096,3501,,
+c5ad0de0-1c1a-484a-80d7-838b5af2e5f1,b8ad4d8e-0b92-4db6-8093-8898ee989d85,submission_evaluation,2026-12-01T02:46:49.208111+00:00,0,0,gemini-3.5-flash-lite,503,2147.8,,,,,
+6a68df65-3114-478a-967f-e343553f4ca5,b8ad4d8e-0b92-4db6-8093-8898ee989d85,submission_evaluation,2026-12-01T02:46:57.208414+00:00,1,4.842,gemini-3.5-flash-lite,503,4112.2,,,,,
+5a7f53a0-d71a-4a55-9788-4f185f2d31d4,1f6f1c8d-e276-4c6b-9cd9-d64f5598e03b,submission_evaluation_recovery,2026-12-01T02:48:21.864985+00:00,0,0,gemini-3.5-flash-lite,503,1092.3,,,,,

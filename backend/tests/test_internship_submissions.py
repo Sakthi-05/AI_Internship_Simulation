@@ -128,6 +128,73 @@ def test_normalization_manifest_and_cooldown():
     assert [cooldown_minutes(n) for n in range(1, 11)] == [1, 1, 1, 3, 3, 5, 5, 5, 10, 10]
 
 
+@pytest.mark.parametrize("invalid_reference", ["criterion", "missing_path", "logical_path", "category", "foreign_artifact"])
+def test_invalid_artifact_correction_cannot_publish_unrelated(api, postgres, monkeypatch, invalid_reference):
+    client, sessions = api
+    headers, _ = account(client)
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: BlueprintProvider(sessions))
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: AdaptiveProvider(sessions))
+
+    class InvalidThenUnrelated(EvaluationProvider):
+        mode = "invalid"
+
+        async def generate_json(self, prompt, system_prompt):
+            result = await super().generate_json(prompt, system_prompt)
+            if self.mode == "invalid":
+                if len(self.calls) == 1:
+                    artifact = result["artifacts"][0]
+                    if invalid_reference == "criterion":
+                        artifact["criterion_id"] = "nonexistent"
+                    elif invalid_reference == "missing_path":
+                        artifact["path"] = artifact["logical_path"] = "missing.py"
+                    elif invalid_reference == "logical_path":
+                        artifact["logical_path"] = "different.py"
+                    elif invalid_reference == "category":
+                        artifact["category"] = "not_an_assigned_category"
+                    else:
+                        artifact["path"] = artifact["logical_path"] = "00000000-0000-0000-0000-000000000099"
+                else:
+                    result.update(relevant=False, score=None, findings=[], artifacts=[], defects=[],
+                                  justification="The submission is unrelated.", feedback=["Review the task."])
+            return result
+
+    provider = InvalidThenUnrelated(sessions)
+    monkeypatch.setattr(internship_evaluator, "get_ai_service", lambda: provider)
+    path, task_path, task = bootstrap(client, headers, "frontend_developer")
+    assert task["task"]["submission_format"] == "zip"
+    submissions = task_path + "/submissions"
+    submission = checked(client.post(submissions + "/zip", headers=headers | {"Content-Type": "application/zip"},
+                                    params={"request_id": str(uuid4())},
+                                    content=zip_payload(r"src\main.py", "Setup reproduced with troubleshooting.")))
+    evaluate_path = submissions + "/" + submission["id"] + "/evaluate"
+    result = checked(client.post(evaluate_path, headers=headers))
+    assert result["status"] == "failed" and result["failure_code"] == "invalid_evaluation"
+    assert result["outcome"] is None and result["evaluation"] is None
+    assert provider.calls[0]["context"]["evidence"] == {"src/main.py": "Setup reproduced with troubleshooting."}
+    assert provider.calls[0]["schema"]["$defs"]["AcceptedFile"]["properties"]["path"]["enum"] == ["src/main.py"]
+    state = checked(client.get(submissions, headers=headers))
+    assert state["unrelated_count"] == 0 and state["cooldown_until"] is None
+    assert state["scores"]["initial"] is None and checked(client.get(path + "/artifacts", headers=headers)) == []
+    assert state["submissions"][0]["id"] == submission["id"]
+    provider.mode = "valid"
+    recovered = checked(client.post(evaluate_path, headers=headers, params={"retry": True}))
+    assert recovered["status"] == "completed" and recovered["outcome"] == "APPROVED"
+    assert recovered["id"] == submission["id"]
+
+
+def test_internal_artifact_diagnostic_is_not_student_feedback():
+    result = internship_evaluator.Evaluation.model_validate({
+        "relevant": False, "meaningful_revision": None, "score": None,
+        "justification": "The evaluation payload contains an invalid accepted artifact reference error.",
+        "findings": [], "strengths": [], "defects": [], "artifacts": [],
+        "feedback": ["Ensure all artifact paths strictly match the allowed schema enumeration."],
+        "limitations": "Static inspection only.",
+    })
+    with pytest.raises(ValueError, match="internal validation diagnostic"):
+        internship_evaluator.validate_evaluation(result, None, {}, False)
+
+
 def bootstrap(client, headers, role):
     finalize_profile(client, headers, role)
     baseline = checked(client.post(BASE + "/prepare", headers=headers))
@@ -148,6 +215,42 @@ def bootstrap(client, headers, role):
     task_path = path + "/task/" + task["task_id"]
     checked(client.post(task_path + "/start", headers=headers))
     return path, task_path, task
+
+
+def test_fresh_student_technical_reviews_change_difficulty_and_next_task(api, postgres, monkeypatch):
+    client, sessions = api
+    headers, _ = account(client)
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: BlueprintProvider(sessions))
+    generator = AdaptiveProvider(sessions)
+    generator.proposed = "INTERMEDIATE"
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: generator)
+    monkeypatch.setattr(internship_evaluator, "get_ai_service", lambda: EvaluationProvider(sessions))
+    path, task_path, task = bootstrap(client, headers, "frontend_developer")
+    assert task["task"]["difficulty"] == "BEGINNER"
+    state = task_path + "/submissions"
+
+    def submit_and_evaluate(content):
+        submission = checked(client.post(state + "/zip", headers=headers | {"Content-Type": "application/zip"},
+                                         params={"request_id": str(uuid4())},
+                                         content=zip_payload("README.md", content)))
+        result = checked(client.post(state + "/" + submission["id"] + "/evaluate", headers=headers))
+        return submission, result
+
+    weak, result = submit_and_evaluate("Setup needs work.")
+    assert result["outcome"] == "CHANGES_REQUESTED"
+    assert checked(client.get(path + "/task", headers=headers))["task_id"] == task["task_id"]
+    assert checked(client.get(path, headers=headers))["sprints"][0]["slots"][1]["status"] == "locked"
+    with Session(postgres) as db, db.begin():
+        record = db.scalar(select(InternshipEvaluation).where(InternshipEvaluation.submission_id == weak["id"]))
+        record.completed_at = now() - timedelta(minutes=11)
+
+    _, strong = submit_and_evaluate("Setup reproduced with troubleshooting.")
+    assert strong["outcome"] == "APPROVED" and strong["evaluation"]["score"] == 87
+    next_task = checked(client.post(path + "/task/prepare", headers=headers))
+    assert next_task["sequence"] == 2 and next_task["task"]["difficulty"] == "INTERMEDIATE"
+    assert next_task["adaptation"]["previous_difficulty"] == "BEGINNER"
+    assert checked(client.get(path + "/task", headers=headers))["task_id"] == next_task["task_id"]
 
 
 @pytest.mark.parametrize("role", [

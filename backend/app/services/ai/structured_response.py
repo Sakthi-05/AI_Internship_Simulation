@@ -32,5 +32,7 @@ def validation_diagnostic(error: ValueError | MalformedAIJSONError) -> str:
             for issue in error.errors(include_input=False)[:6]
         )
     if isinstance(error, MalformedAIJSONError):
+        if str(error) == "Structured response contains duplicate keys":
+            return "duplicate_json_keys"
         return "output_limit" if str(error) == "Structured response reached its output limit" else "invalid_json_object"
     return str(error)

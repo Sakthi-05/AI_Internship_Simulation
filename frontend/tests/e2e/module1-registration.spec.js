@@ -1,51 +1,50 @@
 import { test, expect } from "@playwright/test";
 
-async function openSection(page, label) {
-  const summary = page.locator("summary").filter({ hasText: new RegExp(`^${label}$`) });
-  if (!(await summary.evaluate(element => element.parentElement.open))) await summary.click();
-  return summary.locator("..");
-}
-
-async function rate(section, action) {
-  for (const select of await section.getByRole("combobox").all()) await select.selectOption("1");
-  await section.getByRole("button", { name: action }).click();
-}
 
 test("student completes onboarding, evaluates revisions and resolves workplace responsibilities", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Create an account" }).click();
+  await page.getByRole("link", { name: "Register", exact: true }).first().click();
   await page.getByLabel("Full name").fill("Browser Fixture Student");
-  await page.getByLabel("Email").fill(`phase1-browser-${Date.now()}@example.invalid`);
-  await page.getByLabel("Password").fill("fixture-password-1234");
-  await page.getByRole("button", { name: "Register", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Student onboarding" })).toBeVisible();
-  const personal = await openSection(page, "Personal information");
-  await personal.getByLabel("Career goal").fill("Practise technical skills");
-  await personal.getByRole("button", { name: "Save personal information" }).click();
-  const selection = await openSection(page, "Domain and role");
-  await selection.getByLabel("Technical domain").selectOption("web_development");
-  await selection.getByLabel("Internship role").selectOption("frontend_developer");
-  await selection.getByRole("button", { name: "Save domain and role" }).click();
-  await expect(page.getByText("Technology preferences", { exact: true })).toBeVisible();
-  await rate(await openSection(page, "Technology preferences"), "Save technology preferences");
-  await rate(await openSection(page, "Role-specific skills"), "Save role ratings");
-  const stack = await openSection(page, "Technology stack");
-  await stack.getByRole("button", { name: "Select React frontend" }).click();
-  await stack.getByRole("button", { name: "Validate selected stack" }).click();
-  await expect(stack.getByText("ACCEPTED", { exact: true })).toBeVisible();
-  const scope = await openSection(page, "Applicable skills and confirmation");
-  await expect(scope.getByText("JavaScript proficiency", { exact: true })).toBeVisible();
-  await expect(scope.getByText("React proficiency", { exact: true })).toBeVisible();
-  await rate(scope, "Save applicable ratings");
-  await scope.getByRole("button", { name: "Confirm stack and finalize profile" }).click();
+  await page.getByLabel("Email address", { exact: true }).fill(`phase1-browser-${Date.now()}@example.invalid`);
+  await page.getByLabel("Password", { exact: true }).fill("fixture-password-1234");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Student profile", exact: true })).toBeVisible();
+  await page.getByLabel("Career goal").fill("I want to build accessible websites as a frontend developer.");
+  const reviewed = page.waitForResponse(response => response.url().endsWith("/career-goal/validate"));
+  await page.getByRole("button", { name: "Validate & continue" }).click();
+  const baseURL = new URL((await reviewed).url()).origin;
+  await expect(page.getByRole("heading", { name: "Domain & technology stack" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Prepare assessment" }).click();
-  await expect(page.getByRole("button", { name: "Retry generation" })).toBeVisible();
-  await page.getByRole("button", { name: "Retry generation" }).click();
+  // Seed later stages through their real API until their screens are implemented.
+  await page.evaluate(async origin => {
+    const token = JSON.parse(localStorage.getItem("aiwse:auth")).token;
+    const config = origin + "/api/students/me/technical-profile-v2/configuration";
+    async function write(method, path, body) {
+      const response = await fetch(config + path, {
+        method, body: JSON.stringify(body),
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      });
+      if (!response.ok) throw Error(`Onboarding fixture failed at ${path}: ${response.status}`);
+      return response.json();
+    }
+    const domain = await write("PUT", "/domain", { domain_id: "web_development" });
+    const stack = await write("POST", "/stack", { template_id: "react_frontend", expected_version: domain.expected_version });
+    const binding = { candidate_id: stack.candidate_id, validation_id: stack.validation_id, expected_version: stack.expected_version };
+    const confirmed = await write("POST", "/stack/confirm", binding);
+    const rated = await write("PUT", "/ratings", {
+      ...binding, expected_version: confirmed.expected_version, ratings: stack.skills.map(skill => ({ skill_id: skill.id, rating: 1 })),
+    });
+    await write("POST", "/finalize", { ...binding, expected_version: rated.expected_version });
+  }, baseURL);
+  await page.reload();
+
+  await page.getByRole("checkbox", { name: /I have read the instructions/ }).check();
+  await page.getByRole("button", { name: "Start assessment" }).click();
+  await expect(page.getByRole("button", { name: "Retry preparation" })).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
-  await page.getByRole("button", { name: "Start 30-minute assessment" }).click();
+  await page.getByRole("button", { name: "Retry preparation" }).click();
   await page.getByRole("radio").first().click();
   await expect(page.getByText("1 answered · 23 unanswered", { exact: true })).toBeVisible();
   await page.reload();
@@ -53,12 +52,12 @@ test("student completes onboarding, evaluates revisions and resolves workplace r
   await expect(page.getByText(/remaining$/)).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("active-assessment-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit assessment", exact: true }).click();
   await page.getByRole("button", { name: "Confirm submission" }).click();
-  await expect(page.getByRole("heading", { name: "Theoretical baseline result" })).toBeVisible();
-  await expect(page.getByText("BEGINNER", { exact: true })).toBeVisible();
-  await page.getByText("Question review", { exact: true }).click();
-  await expect(page.getByText("Correct answer: Fixture option A").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your assessment results" })).toBeVisible();
+  await expect(page.locator(".result-level")).toHaveText("beginner");
+  await page.getByText("Review your answers", { exact: true }).click();
+  await expect(page.getByText("Correct answer: A. Fixture option A").first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("baseline-result-mobile.png"), fullPage: true });
   await page.getByRole("link", { name: "Continue to internships" }).click();
   await page.getByRole("button", { name: "Generate blueprint" }).click();
