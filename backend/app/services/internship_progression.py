@@ -46,7 +46,10 @@ def _event_exists(db: Session, workspace_id: UUID, kind: str, authority_id: UUID
     prior = db.scalar(select(InternshipProgressionEvent).where(
         InternshipProgressionEvent.authority_id == authority_id, InternshipProgressionEvent.kind == kind,
     ))
-    if prior and (prior.workspace_id != workspace_id or prior.details != details):
+    prior_details = dict(prior.details) if prior else {}
+    if kind == "task_evaluation":
+        prior_details.pop("artifact_version_ids", None)
+    if prior and (prior.workspace_id != workspace_id or prior_details != details):
         fail(409, "CONFLICTING_PROGRESSION_RESULT")
     return prior is not None
 
@@ -65,6 +68,10 @@ def apply_evaluation(db: Session, student: str, workspace_id: UUID, result: Eval
     lock_student(db, student, require_active_student=True)
     workspace = owned_workspace(db, student, workspace_id)
     payload = result.model_dump(mode="json")
+    # Preserve replay compatibility with historical progression events.
+    for artifact in payload["accepted_artifacts"]:
+        if artifact["reuse_version_id"] is None:
+            artifact.pop("reuse_version_id")
     if _event_exists(db, workspace_id, "task_evaluation", result.evaluation_id, payload):
         return
     if workspace.status != "active":
@@ -110,9 +117,10 @@ def apply_evaluation(db: Session, student: str, workspace_id: UUID, result: Eval
         ))
         _set_next_slot(next_slot, result.next_difficulty, task.difficulty)
     if result.accepted_artifacts:
-        register_accepted(db, workspace_id, AcceptedEvaluation(
+        version_ids = register_accepted(db, workspace_id, AcceptedEvaluation(
             result.evaluation_id, result.submission_version_id, spec.id, slot.id, result.accepted_artifacts,
         ), tuple(task.artifact_categories))
+        payload["artifact_version_ids"] = [str(version_id) for version_id in version_ids]
     db.add(InternshipProgressionEvent(
         workspace_id=workspace_id, authority_id=result.evaluation_id, kind="task_evaluation", details=payload,
     ))

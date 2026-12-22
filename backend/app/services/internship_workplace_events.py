@@ -3,7 +3,7 @@
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -13,6 +13,7 @@ from app.models import (
 from app.schemas.internship_blueprint import BlueprintReview
 from app.schemas.internship_workplace import EventProposal, OptionalEvent
 from app.services.baseline_lifecycle import fail, now
+from app.services.internship_artifacts import associated_version_ids
 from app.services.internship_workplace_ai import (
     TIMEOUT, WorkplaceFailure, finish_operation, reconcile_operation, request_json, start_operation,
 )
@@ -77,15 +78,22 @@ def _context(db: Session, workspace: InternshipWorkspace, sprint_number: int, ca
         InternshipSlot.workspace_id == workspace.id, InternshipSlot.sprint_number == sprint_number,
         InternshipSlot.status.in_(("accepted", "conditional_pass")),
     ).order_by(InternshipSlot.sequence, InternshipTaskSpec.version.desc()))
+    task_ids = []
     for spec, slot in rows:
+        task_ids.append(spec.id)
         requirements.update({
             f"task:{spec.id}:{item['id']}": item["description"] for item in spec.content["requirements"]
         })
     artifacts = {}
+    associated = associated_version_ids(db, workspace.id, task_ids)
+    associated_artifacts = select(InternshipArtifactVersion.artifact_id).where(
+        InternshipArtifactVersion.id.in_(associated),
+    )
     versions = db.execute(select(InternshipArtifactVersion, InternshipArtifact).join(
         InternshipArtifact, InternshipArtifact.id == InternshipArtifactVersion.artifact_id,
     ).join(InternshipSlot, InternshipSlot.id == InternshipArtifactVersion.slot_id).where(
-        InternshipArtifactVersion.workspace_id == workspace.id, InternshipSlot.sprint_number == sprint_number,
+        InternshipArtifactVersion.workspace_id == workspace.id,
+        or_(InternshipSlot.sprint_number == sprint_number, InternshipArtifact.id.in_(associated_artifacts)),
         InternshipArtifact.latest_accepted_version == InternshipArtifactVersion.version,
     ).order_by(InternshipArtifactVersion.accepted_at.desc()).limit(12))
     for version, artifact in versions:

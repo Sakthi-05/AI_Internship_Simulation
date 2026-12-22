@@ -773,8 +773,9 @@ class GeminiAIService(AIService):
             raw = await self._call(prompt, full_system, json_mode=True, response_schema=response_schema)
         private_workflow = _uses_native_instructions(system_prompt)
         try:
-            keyed_review = (response_schema or {}).get("properties", {}).get("findings", {}).get("type") == "object"
-            parsed = parse_unique_json_object(raw) if keyed_review else parse_json_response(raw)
+            properties = (response_schema or {}).get("properties", {})
+            strict_contract = properties.get("findings", {}).get("type") == "object" or "artifact_selections" in properties
+            parsed = parse_unique_json_object(raw) if strict_contract else parse_json_response(raw)
             if not private_workflow:
                 _log_provider_json_response(self.model, raw, parsed)
         except MalformedAIJSONError as parse_error:

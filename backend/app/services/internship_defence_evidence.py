@@ -3,7 +3,7 @@
 from uuid import UUID
 
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -11,6 +11,7 @@ from app.models import (
     InternshipEvaluation, InternshipSlot, InternshipSubmission, InternshipTaskSpec, WorkplaceEvent, WorkplaceResponse,
 )
 from app.services.baseline_lifecycle import fail
+from app.services.internship_artifacts import associated_version_ids
 from app.services.internship_progression import workplace_review_blockers
 from app.services.internship_workplace_handoff import DIMENSIONS, workplace_handoff
 
@@ -51,9 +52,12 @@ def freeze_evidence(db: Session, student: str, workspace, sprint_number: int) ->
         competencies = sorted(set(spec.content["skill_ids"] + spec.content["competency_ids"]))
         reference = f"task:{slot.number}"
         sources[reference] = {"scope": "technical", "competencies": competencies, "task_id": str(spec.id)}
+        associated = associated_version_ids(db, workspace.id, [spec.id])
         artifacts = list(db.execute(select(InternshipArtifactVersion, InternshipArtifact.logical_path).join(
             InternshipArtifact, InternshipArtifact.id == InternshipArtifactVersion.artifact_id,
-        ).where(InternshipArtifactVersion.slot_id == slot.id, InternshipArtifactVersion.specification_id == spec.id)
+        ).where(InternshipArtifactVersion.workspace_id == workspace.id,
+                 or_((InternshipArtifactVersion.slot_id == slot.id) & (InternshipArtifactVersion.specification_id == spec.id),
+                     InternshipArtifactVersion.id.in_(associated)))
             .order_by(InternshipArtifactVersion.artifact_id, InternshipArtifactVersion.version)))
         tasks.append({
             "ref": reference, "task_id": spec.id, "specification": spec.content, "adaptation": spec.adaptation,

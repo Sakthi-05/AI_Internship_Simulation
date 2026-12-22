@@ -486,6 +486,13 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
         with Session(postgres) as db, db.begin():
             apply_evaluation(db, student_id, workspace_id, second_eval)
             latest = resolve_dependencies(db, workspace_id, (dependency,))[dependency.slot_id]
+            assert initial[0].version == latest[0].version == 1 and initial[0].version_id == latest[0].version_id
+            changed = second_eval.model_copy(update={
+                "evaluation_id": uuid4(), "submission_version_id": uuid4(),
+                "accepted_artifacts": (artifact.model_copy(update={"content_hash": "b" * 64}),),
+            })
+            apply_evaluation(db, student_id, workspace_id, changed)
+            latest = resolve_dependencies(db, workspace_id, (dependency,))[dependency.slot_id]
             assert initial[0].version == 1 and latest[0].version == 2 and initial[0].version_id != latest[0].version_id
         assert checked(client.get(task_path, headers=student))["dependencies"] == second["dependencies"]
         assert checked(client.get(workspace_path + "/artifacts", headers=student))[0]["version"] == 2

@@ -7,14 +7,15 @@ from uuid import UUID, uuid4
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.models import (
-    InternshipEvaluation, InternshipProgressionEvent, InternshipSlot, InternshipSubmission,
+    InternshipArtifactVersion, InternshipEvaluation, InternshipProgressionEvent, InternshipSlot, InternshipSubmission,
     InternshipSubmissionDraft, InternshipTaskSpec,
 )
 from app.services.baseline_lifecycle import fail, now
-from app.services.internship_artifacts import ArtifactEvidence
+from app.services.internship_artifacts import ArtifactEvidence, MissingArtifactDependency, dependency_evidence
 from app.services.internship_evaluator import Evaluation, EvaluationFailure, RUBRIC_VERSION, SCHEMA_VERSION, TIMEOUT, evaluate
 from app.services.internship_progression import EvaluationResult, apply_evaluation
 from app.services.internship_submission_evidence import EVIDENCE_CHARS, Evidence, check_text, document_evidence
@@ -276,16 +277,26 @@ async def run_evaluation(
         db.add(operation)
     token = uuid4()
     operation.status = "evaluating"
+    operation.schema_version = SCHEMA_VERSION
+    operation.rubric_version = RUBRIC_VERSION
     operation.lease_token = token
     operation.lease_until = now() + timedelta(seconds=TIMEOUT + 30)
     operation.failure_code = None
     operation.operations = [*operation.operations, {"started_at": now().isoformat()}]
     evidence = submission.evidence
+    try:
+        dependencies = dependency_evidence(db, workspace_id, context.dependencies)
+    except MissingArtifactDependency:
+        _finish(operation, failure="evaluation_context_changed")
+        response = _view(submission, operation)
+        db.commit()
+        return response
     payload = {
         "task_version": context.revision, "specification_version": context.specification_version,
         "task": context.task.model_dump(mode="json"), "stack": [item.model_dump(mode="json") for item in context.locked_stack],
-        "dependencies": {key: [item.model_dump(mode="json") for item in values] for key, values in context.dependencies.items()},
-        "project_context": context.blueprint.scenario, "evidence": evidence, "rubric_version": RUBRIC_VERSION,
+        "dependencies": dependencies,
+        "project_context": context.blueprint.scenario, "evidence": evidence, "manifest": submission.manifest,
+        "rubric_version": RUBRIC_VERSION,
     }
     if len(rows) > 1:
         previous, previous_result = rows[-2]
@@ -359,18 +370,28 @@ def _publish(db, student, workspace_id, context, submission, operation, result, 
             else:
                 manifest = {item["path"]: item for item in submission.manifest}
                 criteria = {item.id: item for item in context.task.criteria}
+                dependencies = {(item.category, item.logical_path): item
+                                for values in context.dependencies.values() for item in values}
+                accepted = []
+                for item in result.artifacts:
+                    content_hash = manifest[item.path]["sha256"]
+                    dependency = dependencies.get((item.category, item.logical_path))
+                    version = db.get(InternshipArtifactVersion, dependency.version_id) if dependency else None
+                    accepted.append(ArtifactEvidence(
+                        category=item.category, logical_path=item.logical_path, capabilities=item.capabilities,
+                        content_hash=content_hash,
+                        requirement_refs=list(dict.fromkeys(criteria[key].requirement_id
+                                                           for key in (item.criterion_ids or [item.criterion_id]))),
+                        reuse_version_id=version.id if version and version.content_hash == content_hash else None,
+                    ))
                 apply_evaluation(db, student, workspace_id, EvaluationResult(
                     evaluation_id=operation.id, submission_version_id=submission.id, task_id=task_id,
                     outcome=outcome, correctness_score=result.score,
                     criteria={item.criterion_id: item.status for item in result.findings},
                     next_difficulty=context.task.difficulty,
-                    accepted_artifacts=tuple(ArtifactEvidence(
-                        category=item.category, logical_path=item.logical_path, capabilities=item.capabilities,
-                        content_hash=manifest[item.path]["sha256"],
-                        requirement_refs=[criteria[item.criterion_id].requirement_id],
-                    ) for item in result.artifacts),
+                    accepted_artifacts=tuple(accepted),
                 ))
-    except (HTTPException, ValueError):
+    except (HTTPException, ValueError, SQLAlchemyError):
         _finish(operation, failure="evaluation_publication_blocked", model=model)
     if operation.status != "completed":
         return
