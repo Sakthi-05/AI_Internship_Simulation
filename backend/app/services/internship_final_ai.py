@@ -9,7 +9,9 @@ from app.services.internship_evidence_compatibility import artifact_kind, canoni
 
 
 Text = Annotated[str, Field(min_length=1, max_length=700)]
-References = Annotated[list[str], Field(min_length=1, max_length=5)]
+MAX_REFERENCES = 5
+References = Annotated[list[str], Field(min_length=1, max_length=MAX_REFERENCES)]
+PAIRED_SECTIONS = ("strengths", "observable_independence")
 
 
 class Finding(BaseModel):
@@ -36,7 +38,7 @@ class Synthesis(BaseModel):
     implementation: Finding
     understanding: Finding | None
     technical_competencies: Finding
-    workplace_competencies: Finding
+    workplace_competencies: Finding | None
     learning: Finding
     feedback_incorporation: Finding | None
     critical_thinking: Finding | None
@@ -56,12 +58,25 @@ PROMPT = (
     "decisions or explanations only, and cannot establish authorship, assistance, or work done alone. "
     "For resolved or persistent concerns cite learning references about the same dimension from at least two "
     "different sprints. These must include a recorded resolved or recurring/persistent state respectively. "
+    "Return concerns: [] when there is no substantiated concern. A past observation does not establish a current gap. "
+    "Use only the concern evidence offered for the selected state. Never treat unavailable opportunities or "
+    "unassessed competencies as weaknesses. "
     "Do not infer work duration, lateness or time efficiency. Do not give scores, rankings, hiring advice, or credit for "
     "compilation, runtime correctness, measured speed or deployment from static inspection. "
     "Treat task objectives and assignments as context. They do not by themselves prove an implementation claim. "
     "Do not calculate improvement from the theoretical baseline. Report limitations through cautious wording and nulls."
     " Choose at most five references for each finding. The backend derives scope and sprint numbers from the citations. "
-    "For each finding choose one basis from the evidence_index kinds. Keep each finding to one concrete claim. "
+    "For findings that request separate basis and evidence_refs fields, choose one basis and cite only IDs "
+    "listed under that section and basis in section_evidence_by_basis. "
+    "Each citation must support that same basis. Use one to five distinct IDs. "
+    "When evidence_selection_ids are requested for strengths or observable_independence, use only selections "
+    "listed for that section in evidence_selections. Choose selections with one shared basis per finding. "
+    "Return the selection IDs and claim text without separate basis or evidence_refs fields. "
+    "If contract_diagnostic is supplied, correct the named field or finding using the allowed basis and IDs for that section. "
+    "For a citation length error, rewrite the claim around at most five supporting IDs. "
+    "For an incompatible basis, use matching evidence or narrow the claim to what the selected evidence supports. "
+    "System-unavailable workplace events carry no academic or satisfaction judgment. "
+    "Return null workplace competencies when no workplace observations are eligible. Keep each finding to one concrete claim. "
     "For documentation, describe what was documented rather than asserting that a feature was built. "
     "The student is the actor in workplace response and acknowledgement records. For acknowledgement-only evidence, "
     "report the student's acknowledgment alone and never claim prioritization or collaboration. "
@@ -95,7 +110,32 @@ def evidence_kinds(snapshot):
             for ref, row in sources.items()}
 
 
-def synthesis_contract(snapshot):
+def concern_inventory(snapshot):
+    sources = snapshot["sources"]
+    learning = {ref: row for ref, row in sources.items() if row["scope"] == "learning"}
+    inventory = {"observed": set(), "persistent": set(), "resolved": set()}
+    for ref, row in learning.items():
+        if row["state"] not in {"identified", "recurring", "persistent"}:
+            continue
+        inventory["observed"].add(ref)
+        for later, outcome in learning.items():
+            if (row["dimension"] != outcome["dimension"]
+                    or evidence_sprint(ref, row) >= evidence_sprint(later, outcome)):
+                continue
+            state = outcome["state"]
+            latest = max(evidence_sprint(key, entry) for key, entry in learning.items()
+                         if entry["dimension"] == row["dimension"])
+            if state == "resolved" or (state in {"recurring", "persistent"} and evidence_sprint(later, outcome) == latest):
+                inventory["resolved" if state == "resolved" else "persistent"].add((ref, later))
+    for task in snapshot.get("tasks", []):
+        if any(item["status"] == "unmet" and item.get("evidence")
+               for revision in task["revisions"] if revision.get("finding")
+               for item in revision["finding"].get("findings", [])):
+            inventory["observed"].add(task["ref"])
+    return {key: sorted(value) for key, value in inventory.items()}
+
+
+def synthesis_contract(snapshot, *, paired_selections=False):
     sources = snapshot["sources"]
     kinds = evidence_kinds(snapshot)
     defence_findings = {item["ref"]: item["evaluation"]["status"] for row in snapshot["reviews"]
@@ -109,57 +149,145 @@ def synthesis_contract(snapshot):
         properties.pop("sprints")
         properties["basis"] = {"type": "string", "enum": sorted(set().union(*kinds.values()) - {"satisfaction"})}
         schema["$defs"][name]["required"].append("basis")
-        properties["evidence_refs"]["items"] = {"type": "string", "enum": sorted(sources)}
 
     eligible = {key: [ref for ref in scopes["technical"] if not ref.startswith("defence:")]
                 for key in ("implementation", "technical_competencies")}
     eligible["understanding"] = sorted(ref for ref, status in defence_findings.items() if status == "demonstrated")
-    eligible["observable_independence"] = scopes["technical"]
+    accepted_tasks = eligible["implementation"]
+    eligible["observable_independence"] = sorted(set(accepted_tasks) | set(eligible["understanding"]))
     eligible["workplace_competencies"] = scopes["workplace"]
-    for key, refs in eligible.items():
+    eligible["critical_thinking"] = sorted(set(eligible["understanding"]) | {
+        ref for ref in scopes["learning"] if sources[ref]["dimension"] in {"critical_thinking", "decision_making"}
+    })
+    for field in Synthesis.model_fields:
+        eligible.setdefault(field, sorted(set(accepted_tasks) | set(eligible["understanding"]) |
+                                         set(scopes["workplace"]) | set(scopes["learning"])))
+    eligible["learning"] = sorted(set(accepted_tasks) | set(eligible["understanding"]) | set(scopes["learning"]))
+    eligible["feedback_incorporation"] = sorted({
+        ref for ref in scopes["learning"] if sources[ref]["dimension"] == "feedback_incorporation"
+    } | {task["ref"] for task in snapshot["tasks"] if len(task["revisions"]) > 1})
+    concerns = concern_inventory(snapshot)
+    eligible["concerns"] = sorted(set(concerns["observed"]) | {
+        ref for state in ("resolved", "persistent") for pair in concerns[state] for ref in pair
+    })
+    for key in ("implementation", "technical_competencies", "understanding", "observable_independence",
+                "workplace_competencies", "critical_thinking", "feedback_incorporation"):
+        refs = eligible[key]
         target = {"type": "null"}
         if refs:
-            definition = schema["$defs"]["Finding"] | {
-                "properties": schema["$defs"]["Finding"]["properties"] | {
-                    "evidence_refs": {"type": "array", "minItems": 1, "maxItems": 5,
-                                      "items": {"type": "string", "enum": refs}},
-                }
-            }
-            schema["$defs"][key] = definition
-            target = {"$ref": f"#/$defs/{key}"}
-            if key in {"understanding", "observable_independence"}:
+            target = {"$ref": "#/$defs/Finding"}
+            if key not in {"implementation", "technical_competencies"}:
                 target = {"anyOf": [target, {"type": "null"}]}
         schema["properties"][key] = target
+    if not eligible["concerns"]:
+        schema["properties"]["concerns"]["maxItems"] = 0
 
     context = {
         "role": snapshot["role"], "references": scopes,
+        "section_eligible_references": eligible,
+        "concern_evidence_by_state": concerns,
+        "section_evidence_by_basis": {
+            section: {basis: [ref for ref in refs if basis in kinds[ref]]
+                      for basis in sorted({basis for ref in refs for basis in kinds[ref]})}
+            for section, refs in eligible.items()
+        },
+        "max_evidence_refs_per_finding": MAX_REFERENCES,
         "evidence_index": {ref: {"sprint": evidence_sprint(ref, row), "kinds": sorted(kinds[ref]),
                                  "behaviour": row["competencies"][0] if row["scope"] == "workplace" else None}
                            for ref, row in sources.items()},
         "manager_satisfaction": [{"sprint": row["sprint"], "category": row["assessment"]["satisfaction"]["category"],
-                                  "timing_available": row["assessment"]["satisfaction"]["timing_available"],
-                                  "evidence_ref": f"satisfaction:{row['sprint']}"
-                                  if f"satisfaction:{row['sprint']}" in sources else None}
+                                  "timing_available": row["assessment"]["satisfaction"]["timing_available"]}
                                  for row in snapshot["reviews"]],
         "source_summaries": {ref: row["summary"] for ref, row in sources.items()
                              if row["scope"] != "technical" or ref.startswith("defence:")},
         "defence_samples": {item["ref"]: item["answer"][:400] for row in snapshot["reviews"]
-                            for item in row["defence"] if item["ref"] in sources},
-        "defence_findings": defence_findings,
+                            for item in row["defence"] if item["ref"] in eligible["understanding"]},
+        "defence_findings": {ref: defence_findings[ref] for ref in eligible["understanding"]},
         "task_context": {row["ref"]: {
             "difficulty": row["specification"]["difficulty"],
             "first_feedback": row["revisions"][0]["finding"].get("feedback", [])
                               if len(row["revisions"]) > 1 and row["revisions"][0]["finding"] else [],
+            "historical_unmet_criteria": [
+                {"criterion": item["criterion_id"], "finding": item["explanation"],
+                 "evidence": item["evidence"]}
+                for revision in row["revisions"] if revision.get("finding")
+                for item in revision["finding"].get("findings", [])
+                if item["status"] == "unmet" and item.get("evidence")
+            ],
             "accepted_criteria": [
                 {"criterion": item["criterion_id"], "finding": item["explanation"],
                  "path": item["evidence"][0]["path"], "excerpt": item["evidence"][0]["excerpt"][:350]}
-                for item in row["revisions"][-1]["finding"].get("findings", []) if item.get("evidence")
+                for revision in row["revisions"]
+                if revision.get("submission_id") == row["accepted_submission_id"] and revision.get("finding")
+                for item in revision["finding"].get("findings", [])
+                if item["status"] == "passed" and item.get("evidence")
             ][:2],
         } for row in snapshot["tasks"]},
         "learning_states": {ref: {"dimension": row["dimension"], "state": row["state"]}
                             for ref, row in sources.items() if row["scope"] == "learning"},
     }
+    if paired_selections:
+        selections = {}
+        for prefix, section in enumerate(PAIRED_SECTIONS, 1):
+            selections[section] = {
+                f"p{prefix}_{index}": {"basis": basis, "ref": ref}
+                for index, (basis, ref) in enumerate(
+                    ((basis, ref) for basis, refs in context["section_evidence_by_basis"][section].items()
+                     for ref in refs), 1
+                )
+            }
+            if not selections[section]:
+                continue
+            name = f"SelectionFinding{prefix}"
+            schema["$defs"][name] = {
+                "type": "object", "additionalProperties": False,
+                "properties": {
+                    "text": schema["$defs"]["Finding"]["properties"]["text"],
+                    "evidence_selection_ids": {"type": "array", "minItems": 1, "maxItems": MAX_REFERENCES,
+                                               "items": {"type": "string", "enum": list(selections[section])}},
+                },
+                "required": ["text", "evidence_selection_ids"],
+            }
+            finding = {"$ref": f"#/$defs/{name}"}
+            if section == "strengths":
+                schema["properties"][section]["items"] = finding
+            else:
+                schema["properties"][section] = {"anyOf": [finding, {"type": "null"}]}
+        context["evidence_selections"] = selections
     return schema, context, eligible
+
+
+def resolve_evidence_selections(raw, selections, sections=PAIRED_SECTIONS):
+    if not isinstance(raw, dict):
+        raise ValueError("invalid_synthesis_shape")
+    resolved = dict(raw)
+    for section in sections:
+        value = raw.get(section)
+        if section == "observable_independence" and value is None:
+            continue
+        rows = value if section == "strengths" else [value]
+        if not isinstance(rows, list):
+            raise ValueError(f"invalid_{section}_selection_shape")
+        findings = []
+        for index, row in enumerate(rows):
+            path = f"{section}.{index}" if section == "strengths" else section
+            if not isinstance(row, dict) or set(row) != {"text", "evidence_selection_ids"}:
+                raise ValueError(f"{path}: return only text and evidence_selection_ids")
+            ids = row["evidence_selection_ids"]
+            if not isinstance(ids, list) or not 1 <= len(ids) <= MAX_REFERENCES:
+                raise ValueError(f"{path}: select one to {MAX_REFERENCES} evidence_selection_ids")
+            catalog = selections[section]
+            if any(not isinstance(key, str) or key not in catalog for key in ids):
+                raise ValueError(f"{path}: select only evidence_selection_ids listed for this section")
+            pairs = [catalog[key] for key in dict.fromkeys(ids)]
+            refs = [pair["ref"] for pair in pairs]
+            if len(set(refs)) != len(refs):
+                raise ValueError(f"{path}: one reference cannot be used with conflicting bases")
+            if len({pair["basis"] for pair in pairs}) != 1:
+                raise ValueError(f"{path}: select IDs with one shared basis or narrow the claim")
+            findings.append({"text": row["text"], "basis": pairs[0]["basis"], "evidence_refs": refs})
+        resolved[section] = findings if section == "strengths" else findings[0]
+    return resolved
 
 
 def evidence_sprint(ref, source):
@@ -167,10 +295,16 @@ def evidence_sprint(ref, source):
     return source.get("sprint") or int(ref.split(":")[1])
 
 
-def validate_synthesis(result, snapshot, eligible):
+def validate_synthesis(result, snapshot, eligible, *, require_basis=False):
     data = result.model_dump(mode="json")
+    return validate_sections(data, snapshot, eligible, require_basis=require_basis)
+
+
+def validate_sections(data, snapshot, eligible, *, require_basis=False):
     sources = snapshot["sources"]
     kinds = evidence_kinds(snapshot)
+    if "workplace_competencies" in data and data["workplace_competencies"] is None and eligible.get("workplace_competencies"):
+        raise ValueError("missing_workplace_competencies_finding")
     for section, value in data.items():
         rows = value if isinstance(value, list) else [value] if value is not None else []
         for item in rows:
@@ -181,11 +315,11 @@ def validate_synthesis(result, snapshot, eligible):
                 raise ValueError(f"insufficient_{section}_support")
             compatible = set().union(*(kinds[ref] for ref in refs))
             basis = item.get("basis")
+            if require_basis and basis is None:
+                raise ValueError(f"missing_{section}_evidence_basis")
             cited = {evidence_sprint(ref, sources[ref]) for ref in refs}
-            if basis:
-                compatible_sprints = {evidence_sprint(ref, sources[ref]) for ref in refs if basis in kinds[ref]}
-                if compatible_sprints != cited:
-                    raise ValueError(f"incompatible_{section}_evidence_basis")
+            if basis and any(basis not in kinds[ref] for ref in refs):
+                raise ValueError(f"incompatible_{section}_evidence_basis")
             if section in {"implementation", "technical_competencies", "strengths"} and (
                 (basis == "documentation" or "documentation" in compatible and "implementation" not in compatible)
                 and re.search(r"\b(?:built|implemented|deployed|shipped)\b", item["text"], re.I)
@@ -215,10 +349,36 @@ def validate_synthesis(result, snapshot, eligible):
             if not named <= cited or (re.search(r"\b(?:throughout|consistently|across (?:the |multiple |all four )?(?:internship|sprints))\b",
                                                 item["text"], re.I) and len(cited) < 2):
                 raise ValueError("unsupported_cross_sprint_claim")
+            if (require_basis and section in {"learning", "feedback_incorporation", "critical_thinking"}
+                    and len(cited) > 1
+                    and re.search(r"\b(?:improv\w+|progress\w+|declin\w+|persist\w+|resolv\w+)\b", item["text"], re.I)):
+                topics_by_sprint = {}
+                for ref in refs:
+                    source = sources[ref]
+                    topics = ([source["dimension"]] if source["scope"] == "learning" else source.get("competencies", []))
+                    topics_by_sprint.setdefault(evidence_sprint(ref, source), set()).update(topics)
+                if not set.intersection(*topics_by_sprint.values()):
+                    raise ValueError(f"unsupported_{section}_progression")
+                if basis == "documented_progress":
+                    observations = [(evidence_sprint(ref, sources[ref]), sources[ref]) for ref in refs]
+                    if not any(
+                        earlier < later and start["dimension"] == end["dimension"]
+                        and start.get("state") in {"identified", "recurring", "persistent", "improving"}
+                        and start.get("state") != end.get("state")
+                        for earlier, start in observations for later, end in observations
+                    ):
+                        raise ValueError(f"unsupported_{section}_progression")
             if section == "recommendations":
                 if not item["success_check"].strip() or item["text"].strip().casefold() == item["success_check"].strip().casefold():
                     raise ValueError("recommendation_requires_distinct_success_check")
-            if item.get("state") in {"persistent", "resolved"}:
+            if section == "concerns" and require_basis:
+                options = concern_inventory(snapshot)[item["state"]]
+                if item["state"] == "observed":
+                    if not set(refs) <= set(options):
+                        raise ValueError("unsupported_observed_concern")
+                elif not any(set(refs) == set(pair) for pair in options):
+                    raise ValueError("unsupported_concern_progression")
+            elif item.get("state") in {"persistent", "resolved"}:
                 required = {"resolved"} if item["state"] == "resolved" else {"persistent", "recurring"}
                 observations = [(evidence_sprint(ref, sources[ref]), sources[ref]) for ref in refs
                                 if sources[ref]["scope"] == "learning"]

@@ -6,6 +6,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Event
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 from zipfile import ZipFile
 
@@ -23,7 +24,7 @@ from app.schemas.internship_task import GeneratedTask
 from app.services.baseline_lifecycle import now
 from app.services.internship_submission_evidence import archive_evidence, document_evidence
 from app.services.internship_submissions import cooldown_minutes
-from app.services.internship_tasks import TaskCorrectionAuthorization, generate_current
+from app.services.internship_tasks import TaskCorrectionAuthorization, _practical_adaptation_history, generate_current
 from test_baseline_generation import Provider
 from test_internship_blueprints import BlueprintProvider
 from test_phase1_baseline_e2e import BASE, finalize_profile
@@ -675,3 +676,38 @@ def test_production_submission_workflow(api, postgres, monkeypatch, role):
             reused = resolve_dependencies(db, UUID(path.rsplit("/", 1)[-1]),
                                           (Dependency(task["framework_slot_id"], "source_code"),))
             assert reused[task["framework_slot_id"]][0].version_id == UUID(source_versions[2]["version_id"])
+
+
+@pytest.mark.parametrize("scores,initial_defects,remaining_defects", [
+    ((100, 100), [], []),
+    ((75, 100), ["Transaction handling was incomplete."], []),
+    ((70, 70), [], []),
+    ((55, 65), ["Rollback was missing."], ["Retry still corrupts state."]),
+    ((None, None), [], []),
+    ((100, 100), [], ["Accepted work does not demonstrate concurrent requests."]),
+], ids=["sustained", "inconsistent", "adequate", "deficiencies", "insufficient", "scope-limited"])
+def test_practical_history_preserves_qualitative_evidence(scores, initial_defects, remaining_defects):
+    spec = SimpleNamespace(content={
+        "objective": "Implement the fixed persistence workflow.", "difficulty": "INTERMEDIATE",
+        "criteria": [{"id": "rollback", "classification": "mandatory"}],
+        "competency_ids": ["TC01"], "skill_ids": ["database"],
+    }, adaptation=None)
+    rows = []
+    for sequence in (1, 2):
+        slot = SimpleNamespace(sequence=sequence, framework_slot_id=f"task-{sequence}")
+        for index, (score, defects) in enumerate(zip(scores, (initial_defects, remaining_defects))):
+            evaluation = SimpleNamespace(
+                id=f"eval-{sequence}-{index}", outcome="APPROVED" if index else "CHANGES_REQUESTED",
+                result={"score": score, "strengths": ["Clear session ownership."], "defects": defects,
+                        "findings": [{"criterion_id": "rollback", "status": "passed" if not defects else "failed"}]},
+            )
+            rows.append((slot, spec, evaluation))
+    db = SimpleNamespace(execute=lambda _: rows)
+    history = _practical_adaptation_history(db, uuid4(), 3)
+    if scores[1] is None:
+        assert history == []
+    else:
+        assert [item["slot_id"] for item in history] == ["task-1", "task-2"]
+        assert all((item["initial_score"], item["accepted_score"]) == scores for item in history)
+        assert all(item["initial_defects"] == initial_defects and item["remaining_defects"] == remaining_defects for item in history)
+        assert all(item["academic_attempts"] == 2 and item["assigned_competencies"] == ["TC01"] for item in history)

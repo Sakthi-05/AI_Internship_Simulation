@@ -25,7 +25,7 @@ VERIFY_CRITERIA = ("grounding", "feasibility", "stack", "consistency", "workload
 _PROPOSE = (
     "Propose one grounded workplace event. If genuine evidence or workload does not support one, "
     "return the JSON object with its event field set to null. "
-    "Use only the listed reference identifiers. Do not invent a defect, an implemented feature or a workplace conflict. "
+    "Select reference IDs verbatim from eligible_references. Do not invent a defect, an implemented feature or a workplace conflict. "
     "Prefer a distinct event type. Keep light events limited to information, acknowledgement or a brief written response. "
     "Substantial events require acknowledgement and an actionable decision, written response or bounded technical change. "
     "Copy the permitted mode, effort limit, acknowledgement hours and resolution policy from event_policy. "
@@ -65,6 +65,66 @@ def _plan(db: Session, workspace: InternshipWorkspace, sprint: InternshipSprint)
                 continue
             return key, category, completed
     return None
+
+
+RECOVERY_PREFIX = "recovery:"
+
+
+def recovery_target(event):
+    return event.schedule_key.split(":")[1] if event.schedule_key.startswith(RECOVERY_PREFIX) else None
+
+
+def system_unavailable(event):
+    return (event.delivered_at is None and event.category in {"light", "substantial"}
+            and event.status in {"failed", "skipped", "cancelled"}
+            and bool(event.failure_code))
+
+
+def recovery_state(db, workspace, sprint):
+    """Wait for scheduled opportunities before replacing evidenced system losses."""
+    from app.services.internship_workplace_handoff import DIMENSIONS, workplace_handoff
+
+    rows = list(db.scalars(select(WorkplaceEvent).where(WorkplaceEvent.workspace_id == workspace.id)))
+    lost = [row for row in rows if system_unavailable(row)]
+    state = {"unavailable": len(lost), "missing": [], "required": False, "eligible": False,
+             "completed": sum(bool(recovery_target(row)) and row.status == "resolved" for row in rows)}
+    if not sprint or sprint.number != 4 or _accepted_count(db, workspace.id, 4) != 5:
+        return state
+    if any(row.sprint_number == 4 and row.status in {"pending", "delivered", "deferred"} for row in rows):
+        state["required"] = True
+        return state
+    if not lost:
+        return state
+    observations = {dimension: set() for dimension in DIMENSIONS}
+    for number in range(1, 5):
+        for item in workplace_handoff(db, workspace.student_id, workspace.id, number)["observations"]:
+            if not item["exclusion_reason"] and item["dimension"] in observations:
+                observations[item["dimension"]].add(item["source_id"])
+    state["missing"] = [dimension for dimension in DIMENSIONS if len(observations[dimension]) < 2]
+    state["required"] = bool(state["missing"])
+    failed = any(recovery_target(row) and row.status == "failed" for row in rows)
+    state["eligible"] = state["required"] and not failed
+    if state["eligible"]:
+        target = state["missing"][0]
+        # One stable key per new opportunity; retries reuse their existing row.
+        ordinal = 1 + sum(recovery_target(row) == target for row in rows)
+        state["next_key"] = f"recovery:{target}:{ordinal}"
+    return state
+
+
+def _recovery_context(db, workspace, sprint, target):
+    context = _context(db, workspace, sprint.number, "substantial", 4)
+    context["category"] = "reactive"
+    context["recovery_target"] = target
+    context["difficulty"] = db.scalar(select(InternshipTaskSpec.content["difficulty"].astext).join(
+        InternshipSlot, InternshipSlot.id == InternshipTaskSpec.slot_id,
+    ).where(InternshipSlot.workspace_id == workspace.id, InternshipSlot.sequence == 20)
+        .order_by(InternshipTaskSpec.version.desc()).limit(1))
+    context["event_policy"] = {
+        "allowed_modes": ["written", "decision"], "maximum_effort_hours": 1,
+        "required": {"acknowledgement_hours": 24, "resolution_policy": "before_sprint_review"},
+    }
+    return context
 
 
 def _context(db: Session, workspace: InternshipWorkspace, sprint_number: int, category: str, accepted: int) -> dict:
@@ -116,6 +176,7 @@ def _context(db: Session, workspace: InternshipWorkspace, sprint_number: int, ca
         ),
         "project": blueprint.content["title"], "scenario": blueprint.content["scenario"], "role_id": role,
         "stack": workspace.locked_stack, "requirements": requirements, "artifacts": artifacts,
+        "eligible_references": sorted(requirements.keys() | {f"artifact:{key}" for key in artifacts}),
         "past_event_types": [row.specification["event_type"] for row in past],
     }
 
@@ -125,6 +186,9 @@ def validate_proposal(proposal: EventProposal, context: dict):
     if len(proposal.references) != len(set(proposal.references)) or not set(proposal.references) <= known:
         raise WorkplaceFailure("event_references_invalid")
     light = context["category"] == "light"
+    recovery = bool(context.get("recovery_target"))
+    if recovery and (proposal.mode not in {"written", "decision"} or proposal.effort_hours > 1):
+        raise WorkplaceFailure("event_action_invalid")
     if (
         (light and proposal.mode not in {"informational", "acknowledgement", "written"})
         or (not light and proposal.mode not in {"written", "decision", "technical_change"})
@@ -157,9 +221,12 @@ async def verify_proposal(proposal: EventProposal, context: dict) -> tuple[dict,
     validate_proposal(proposal, context)
     if context["category"] == "light":
         return {"verdict": "APPROVED", "method": "deterministic"}, None
+    instructions = _VERIFY
+    if context.get("recovery_target"):
+        instructions += " Verify the activity specifically elicits observable evidence of recovery_target at the supplied difficulty."
     review, model = await request_json(BlueprintReview, {
         "event": proposal.model_dump(mode="json"), "project_context": context, "criteria": VERIFY_CRITERIA,
-    }, _VERIFY)
+    }, instructions)
     if (
         review.verdict != "APPROVED" or review.feasibility != "FEASIBLE"
         or sorted(item.criterion for item in review.findings) != sorted(VERIFY_CRITERIA)
@@ -188,7 +255,8 @@ def event_view(row: WorkplaceEvent) -> dict:
         "status": row.status, "specification": row.specification if public else None, "failure_code": row.failure_code,
         "delivered_at": row.delivered_at, "acknowledged_at": row.acknowledged_at, "resolved_at": row.resolved_at,
         "acknowledgement_late": row.acknowledgement_late, "resolution_late": row.resolution_late,
-        "active_seconds": row.active_seconds,
+        "active_seconds": row.active_seconds, "recorded_at": row.created_at,
+        "recovery_target": recovery_target(row), "system_unavailable": system_unavailable(row),
     }
 
 
@@ -217,9 +285,15 @@ def list_events(db: Session, student: str, workspace_id: UUID) -> dict:
         reconcile_operation(row)
         if row.status == "deferred" and workspace.status == "active" and sprint and row.sprint_number == sprint.number:
             _deliver(db, row)
+    from app.services.internship_progression import reconcile_sprint_review
+
+    reconcile_sprint_review(db, workspace)
+    sprint = active_sprint(db, workspace.id)
+    recovery = recovery_state(db, workspace, sprint)
     response = {
         "events": [event_view(row) for row in rows],
-        "eligible": bool(workspace.status == "active" and sprint and _plan(db, workspace, sprint)),
+        "recovery": recovery,
+        "eligible": bool(workspace.status == "active" and sprint and (_plan(db, workspace, sprint) or recovery["eligible"])),
         "counts": {
             "generated": sum(row.specification is not None for row in rows),
             "delivered": sum(row.delivered_at is not None for row in rows),
@@ -254,7 +328,8 @@ async def prepare_event(db: Session, student: str, workspace_id: UUID, *, retry_
             db.commit()
             return response
         accepted = _accepted_count(db, workspace_id, sprint.number)
-        context = _context(db, workspace, sprint.number, row.category, accepted)
+        target = recovery_target(row)
+        context = _recovery_context(db, workspace, sprint, target) if target else _context(db, workspace, sprint.number, row.category, accepted)
         if context["remaining_slots"] <= 0:
             finish_operation(row, "skipped", "workload_window_closed")
             response = event_view(row)
@@ -262,6 +337,11 @@ async def prepare_event(db: Session, student: str, workspace_id: UUID, *, retry_
             return response
     else:
         plan = planned_prompt(db, workspace)
+        if not plan and not combined:
+            recovery = recovery_state(db, workspace, sprint)
+            if recovery["eligible"]:
+                plan = {"key": recovery["next_key"],
+                        "context": _recovery_context(db, workspace, sprint, recovery["missing"][0])}
         if not plan or (combined and combined["key"] != plan["key"]):
             db.commit()
             return None
@@ -293,9 +373,25 @@ async def prepare_event(db: Session, student: str, workspace_id: UUID, *, retry_
                     except ValueError:
                         raise WorkplaceFailure("invalid_event") from None
                 else:
-                    generated, model = await request_json(OptionalEvent, context | {"correction": failure}, _PROPOSE)
+                    schema = OptionalEvent.model_json_schema()
+                    schema["$defs"]["EventProposal"]["properties"]["references"]["items"] = {
+                        "type": "string", "enum": context["eligible_references"],
+                    }
+                    instructions = _PROPOSE
+                    if context.get("recovery_target"):
+                        instructions += (" This is a required replacement assessment opportunity. Generate a written or decision "
+                                         "activity grounded in this role and project that specifically elicits evidence of recovery_target. "
+                                         "Do not return null. Do not imply the student missed the original system-unavailable event.")
+                    generated, model = await request_json(
+                        OptionalEvent, context | {"correction": {
+                            "code": failure, "guidance": {
+                                "event_references_invalid": "Select distinct reference IDs from eligible_references.",
+                                "event_action_invalid": "Match event_policy for mode, action, effort, deadline and change.",
+                            }.get(failure),
+                        } if failure else None}, instructions, response_schema=schema,
+                    )
                     if generated.event is None:
-                        failure = None
+                        failure = "replacement_not_generated" if context.get("recovery_target") else None
                         break
                     proposed = generated.event
                 review, verifier_model = await verify_proposal(proposed, context)
@@ -320,17 +416,18 @@ async def prepare_event(db: Session, student: str, workspace_id: UUID, *, retry_
         if workspace.status not in {"active", "paused"} or not sprint or sprint.number != row.sprint_number:
             finish_operation(row, "cancelled", "workplace_context_changed", model, attempts=attempts)
         elif not proposal:
-            recoverable = bool(failure and failure.startswith("provider_"))
+            recoverable = failure is not None
             finish_operation(row, "failed" if recoverable else "skipped", failure or "no_suitable_event", model, attempts=attempts)
         else:
             accepted = _accepted_count(db, workspace_id, row.sprint_number)
-            current = _context(db, workspace, row.sprint_number, row.category, accepted)
+            target = recovery_target(row)
+            current = _recovery_context(db, workspace, sprint, target) if target else _context(db, workspace, row.sprint_number, row.category, accepted)
             try:
                 if not current["remaining_slots"]:
                     raise WorkplaceFailure("workload_window_closed")
                 validate_proposal(proposal, current)
             except WorkplaceFailure:
-                finish_operation(row, "skipped", "event_context_changed", model, attempts=attempts)
+                finish_operation(row, "failed" if target else "skipped", "event_context_changed", model, attempts=attempts)
             else:
                 row.specification, row.verification = proposal.model_dump(mode="json"), verification
                 row.mode = proposal.mode

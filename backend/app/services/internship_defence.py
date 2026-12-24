@@ -1,31 +1,41 @@
 """Server-authoritative written defence and atomic sprint publication."""
 
+import logging
 import re
+from dataclasses import asdict
 from datetime import timedelta, timezone
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models import InternshipDefence, InternshipSprint
+from app.models import ApplicableSkillSnapshot, InternshipBlueprint, InternshipDefence, InternshipSlot, InternshipSprint, TechnicalProfileRevision
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_defence_ai import (
-    ASSESSMENT_PROMPT, QUESTION_PROMPT, AssessmentResponse, QuestionSet, assessment_reference_scope,
-    assessment_wire_schema, complete_assessment, question_wire_schema, valid_questions, validate_assessment,
+    ASSESSMENT_PROMPT, QUESTION_PROMPT, Adaptation, AssessmentResponse, QuestionSet, assessment_reference_scope,
+    assessment_wire_schema, complete_assessment, competency_opportunities, macro_boundary, normalize_assessment, normalize_questions, question_evidence_scope,
+    question_wire_schema, valid_questions, validate_assessment, validate_macro_plan,
 )
-from app.services.internship_defence_evidence import freeze_evidence, technical_context
-from app.services.internship_framework import COMMON_COMPETENCIES
+from app.services.ai.structured_response import validation_diagnostic
+from app.services.internship_defence_competencies import COMPETENCY_PASSES, assess_competencies
+from app.services.internship_defence_evidence import competency_evidence, freeze_evidence, technical_context
+from app.services.internship_framework import COMMON_COMPETENCIES, FRAMEWORKS
 from app.services.internship_timing import record
-from app.services.internship_progression import FinalizedSprintReview, apply_sprint_review
+from app.services.internship_progression import (
+    FinalizedSprintReview, apply_sprint_review, reconcile_sprint_review, sprint_tasks_accepted, workplace_review_blockers,
+)
 from app.services.internship_workplace_ai import (
     TIMEOUT, WorkplaceFailure, finish_operation, request_json, start_operation,
 )
 from app.services.internship_workplace_handoff import DIMENSIONS
+from app.services.internship_verification import digest
 from app.services.technical_skill_catalogue import list_active_role_skills
 from app.services.internship_workspace import owned_workspace
 from app.services.onboarding_access import lock_student
+logger = logging.getLogger(__name__)
 
 
 class SaveAnswer(BaseModel):
@@ -33,9 +43,27 @@ class SaveAnswer(BaseModel):
     answer: str = Field(max_length=2000)
 
 
+def _answer_receipt(row):
+    return {"revision": row.answer_revision, "digest": digest(row.answers)}
+
+
+def _answer_integrity_valid(row):
+    if (not isinstance(row.answers, dict) or not isinstance(row.questions, list)
+            or type(row.answer_revision) is not int or row.answer_revision < len(row.answers)
+            or any(not isinstance(value, str) for value in row.answers.values())
+            or not set(row.answers) <= {item["id"] for item in row.questions}):
+        return False
+    receipt = next((item["answer_receipt"] for item in reversed(row.operations or [])
+                    if "answer_receipt" in item), None)
+    # Legacy rows have no receipt; their existing frozen revision remains authoritative.
+    return receipt is None or receipt == _answer_receipt(row)
+
+
 def _load(db, student, workspace_id, sprint, *, allow_suspended=False):
     lock_student(db, student, require_active_student=True, allow_suspended=allow_suspended)
     workspace = owned_workspace(db, student, workspace_id)
+    if not allow_suspended:
+        reconcile_sprint_review(db, workspace)
     row = db.scalar(select(InternshipDefence).where(
         InternshipDefence.workspace_id == workspace_id, InternshipDefence.sprint_number == sprint,
     ).with_for_update())
@@ -51,6 +79,10 @@ def _require_review(db, workspace, sprint_number):
     sprint = db.scalar(select(InternshipSprint).where(
         InternshipSprint.workspace_id == workspace.id, InternshipSprint.number == sprint_number,
     ))
+    if (sprint and workspace.status == "active" and sprint.status == "active"
+            and sprint_tasks_accepted(db, workspace.id, sprint_number)
+            and workplace_review_blockers(db, workspace.id, sprint_number)):
+        fail(409, "WORKPLACE_RESPONSIBILITIES_PENDING")
     if not sprint or workspace.status != "sprint_review" or sprint.status != "review":
         fail(409, "SPRINT_DEFENCE_NOT_ELIGIBLE")
 
@@ -67,6 +99,7 @@ def _view(row):
         "deadline_at": row.deadline_at.astimezone(timezone.utc) if row.deadline_at else None,
         "finalized_at": row.finalized_at.astimezone(timezone.utc) if row.finalized_at else None,
         "server_time": now(), "failure_code": row.failure_code, "answer_revision": row.answer_revision,
+        "failure_kind": "processing" if row.status in {"generation_failed", "evaluation_failed"} else None,
         "answers": row.answers,
         "questions": [{"id": q["id"], "task_ref": q["task_ref"], "text": q["text"]} for q in row.questions or []]
         if row.started_at else [],
@@ -99,27 +132,42 @@ def expire_due(db: Session) -> None:
     db.commit()
 
 
-async def _request(schema, context, prompt, validate, *, response_schema=None):
+async def _request(schema, context, prompt, validate, *, response_schema=None, normalize=None, workspace_id=None,
+                   sprint=None, operation=None):
+    from app.services.internship_telemetry import provider_phase, validation_failed, validation_passed
+
     failure = None
     diagnostic = None
     model = None
-    for _ in range(2):
+    operation = operation or ("macro_score_reconciliation" if schema is Adaptation else
+                              "defence_evaluation" if schema is AssessmentResponse else "defence_questions")
+    for attempt in range(1, 3):
         try:
-            result, model = await request_json(schema, context | {"contract_diagnostic": diagnostic or failure}, prompt,
-                                               response_schema=response_schema)
-            return validate(result), model, None
+            with provider_phase(operation, attempt, attempt > 1):
+                result, model = await request_json(schema, context | {"contract_diagnostic": diagnostic or failure}, prompt,
+                                                   response_schema=response_schema, normalize=normalize)
+            validated = validate(result)
+            validation_passed()
+            logger.info("Assessment operation=%s workspace=%s sprint=%s attempt=%s status=validated",
+                        operation, workspace_id, sprint, attempt)
+            return validated, model, None
         except WorkplaceFailure as exc:
             failure, model = exc.code, exc.model or model
             diagnostic = exc.diagnostic
+            logger.info("Assessment operation=%s workspace=%s sprint=%s attempt=%s stage=%s issue=%s retry=%s",
+                        operation, workspace_id, sprint, attempt, exc.stage or ("response_schema" if diagnostic else "provider"),
+                        diagnostic or failure, attempt < 2 and not failure.startswith("provider_"))
             if failure.startswith("provider_"):
                 break
         except ValueError as exc:
-            from app.services.internship_telemetry import validation_failed
-
-            code = str(exc)
-            failure = code if re.fullmatch(r"[a-z][a-z0-9_]{0,58}", code) else "invalid_assessment_contract"
-            validation_failed(failure)
-            diagnostic = None
+            diagnostic = validation_diagnostic(exc)
+            failure = ("invalid_assessment_contract" if schema in (AssessmentResponse, QuestionSet)
+                       or not re.fullmatch(r"[a-z][a-z0-9_]{0,58}", diagnostic) else diagnostic)
+            validation_failed(failure, detail={"reason": diagnostic})
+            logger.info("Assessment operation=%s workspace=%s sprint=%s attempt=%s stage=evidence_validation issue=%s retry=%s",
+                        operation, workspace_id, sprint, attempt, diagnostic, attempt < 2)
+    logger.info("Assessment operation=%s workspace=%s sprint=%s status=failed code=%s",
+                operation, workspace_id, sprint, failure)
     return None, model, failure
 
 
@@ -149,7 +197,8 @@ async def prepare(db, student, workspace_id, sprint):
 
     async with observe(db, workspace_id, token, "defence_questions") as telemetry:
         questions, model, failure = await _request(QuestionSet, context, QUESTION_PROMPT, validate,
-                                                  response_schema=question_wire_schema(evidence))
+                                                  response_schema=question_wire_schema(evidence), normalize=normalize_questions,
+                                                  workspace_id=workspace_id, sprint=sprint)
         telemetry.outcome = failure or "validated"
     workspace, row = _load(db, student, workspace_id, sprint, allow_suspended=True)
     if row.lease_token == token:
@@ -178,6 +227,7 @@ def start(db, student, workspace_id, sprint):
     row.started_at = now()
     row.deadline_at = row.started_at + timedelta(minutes=30)
     row.status = "started"
+    row.operations = [*row.operations, {"answer_receipt": _answer_receipt(row)}]
     return _commit(db, row)
 
 
@@ -191,8 +241,13 @@ def save_answer(db, student, workspace_id, sprint, question_id, payload: SaveAns
         fail(404, "SPRINT_DEFENCE_QUESTION_NOT_FOUND")
     if payload.revision != row.answer_revision:
         fail(409, "SPRINT_DEFENCE_STALE_ANSWER")
+    if not _answer_integrity_valid(row):
+        fail(409, "SPRINT_DEFENCE_ANSWER_INTEGRITY_UNVERIFIED")
     row.answers = row.answers | {question_id: payload.answer}
     row.answer_revision += 1
+    row.operations = [entry for entry in row.operations if "answer_receipt" not in entry] + [
+        {"answer_receipt": _answer_receipt(row)}
+    ]
     return _commit(db, row)
 
 
@@ -204,6 +259,8 @@ def submit(db, student, workspace_id, sprint, revision: int):
         _require_review(db, workspace, sprint)
         if revision != row.answer_revision:
             fail(409, "SPRINT_DEFENCE_STALE_ANSWER")
+        if not _answer_integrity_valid(row):
+            fail(409, "SPRINT_DEFENCE_ANSWER_INTEGRITY_UNVERIFIED")
         row.status, row.finalized_at = "submitted", now()
     return _commit(db, row)
 
@@ -218,6 +275,9 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
     guard_action(db, workspace, sprint)
     if not row or row.status not in {"submitted", "evaluation_failed"}:
         fail(409, "SPRINT_DEFENCE_NOT_SUBMITTED")
+    if not row.finalized_at or not _answer_integrity_valid(row):
+        finish_operation(row, "evaluation_failed", "answer_integrity_unverified")
+        return _commit(db, row)
     previous = list(db.scalars(select(InternshipDefence).where(
         InternshipDefence.workspace_id == workspace.id, InternshipDefence.sprint_number < sprint,
         InternshipDefence.status == "reviewed",
@@ -227,17 +287,50 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
         f"s{item.sprint_number}:{key}": value
         for item in previous for key, value in item.evidence["sources"].items()
     }
+    blueprint = db.get(InternshipBlueprint, workspace.blueprint_id)
+    try:
+        opportunities = competency_opportunities(evidence, blueprint.content["slots"])
+    except ValueError:
+        finish_operation(row, "evaluation_failed", "defence_evidence_plan_mismatch")
+        return _commit(db, row)
     references = assessment_reference_scope(evidence, prior_sources)
-    technical = technical_context(evidence)
+    answer_revision = row.answer_revision
+    question_scope = question_evidence_scope(evidence, questions, answers, answer_revision)
+    boundary = macro_boundary(evidence)
+    next_sprint = db.scalar(select(InternshipSprint).where(
+        InternshipSprint.workspace_id == workspace.id, InternshipSprint.number == sprint + 1,
+    ))
+    if bool(next_sprint) != boundary["required"]:
+        fail(409, "SPRINT_MACRO_BOUNDARY_UNAVAILABLE")
+    if next_sprint:
+        next_slot = db.scalar(select(InternshipSlot).where(
+            InternshipSlot.workspace_id == workspace.id, InternshipSlot.sprint_number == next_sprint.number,
+            InternshipSlot.number == 1,
+        ))
+        if not next_slot or next_slot.status != "locked" or next_sprint.status != "locked":
+            fail(409, "SPRINT_MACRO_BOUNDARY_UNAVAILABLE")
+        role = db.get(TechnicalProfileRevision, blueprint.profile_revision_id).role_id
+        slot = FRAMEWORKS[role].slots[next_slot.sequence - 1]
+        if slot.id != next_slot.framework_slot_id:
+            fail(409, "SPRINT_MACRO_BOUNDARY_UNAVAILABLE")
+        boundary["next_slot"] = {
+            "id": slot.id, "objective": slot.objective, "technical_outcome": slot.technical_outcome,
+            "dependencies": [asdict(item) for item in slot.dependencies],
+            "plan": next(item for item in blueprint.content["slots"] if item["slot_id"] == slot.id),
+        }
+    technical = technical_context(evidence, answers)
     for task in technical["tasks"]:
         task["specification"] = {key: task["specification"][key] for key in ("title", "objective", "difficulty")}
     context = technical | references | {
-        "questions": questions, "answers": answers,
+        "questions": questions, "answers": answers, "question_evidence_scope": question_scope,
+        "macro_boundary": boundary,
+        "defence_score_maximum": 20 * sum(entry["has_answer"] for entry in question_scope.values()),
         "workplace_observations": {key: item["observation"] for key, item in evidence["sources"].items()
                                    if item["scope"] == "workplace"},
         "prior_workplace_observations": {key: item["observation"] for key, item in prior_sources.items()
                                          if item["scope"] == "workplace"},
-        "required_competency_ids": sorted(set(evidence["skills"]) | set(COMMON_COMPETENCIES) | set(DIMENSIONS)),
+        "required_competency_ids": references["all_competency_ids"],
+        "blueprint_task_competencies": opportunities,
         "timing_available": evidence["timing_available"], "prior_learning": [
             record for item in previous for record in item.assessment["learning"]
         ],
@@ -251,7 +344,19 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
         ],
     }
     token = uuid4()
-    start_operation(row, token, now() + timedelta(seconds=2 * TIMEOUT + 30))
+    skill_snapshot = db.get(ApplicableSkillSnapshot, blueprint.skill_snapshot_id)
+    competency_definitions = (
+        dict(COMMON_COMPETENCIES)
+        | {item.skill_id: f"{item.name}: {item.description}" for item in skill_snapshot.skills}
+        | {key: key.replace("_", " ").title() for key in DIMENSIONS}
+    )
+    inventory = competency_evidence(evidence, questions, answers)
+    for item in previous:
+        inventory.update(competency_evidence(
+            item.evidence, item.questions or [], item.answers, prefix=f"s{item.sprint_number}:",
+            assessment=item.assessment,
+        ))
+    start_operation(row, token, now() + timedelta(seconds=(4 + COMPETENCY_PASSES) * TIMEOUT + 30))
     row.status = "evaluating"
     record(db, workspace_id, "delay_start", operation=str(token), lease_until=row.lease_until.isoformat())
     db.commit()
@@ -259,38 +364,101 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
     from app.services.internship_telemetry import mark_published, observe
 
     async with observe(db, workspace_id, token, "sprint_assessment") as telemetry:
-        assessment, model, failure = await _request(
-            AssessmentResponse, context, ASSESSMENT_PROMPT,
-            lambda result: validate_assessment(complete_assessment(result, evidence, references),
-                                               evidence, questions, answers, prior_sources),
-            response_schema=assessment_wire_schema(references, evidence["timing_available"]),
+        wire_schema = assessment_wire_schema(references, question_scope, boundary, synthesis=True)
+        binding = {"answer_revision": answer_revision, "evidence_digest": digest([evidence, prior_sources]),
+                   "answer_digest": digest(answers)}
+        records, model, failure = await assess_competencies(
+            references, {"stack": technical["stack"], "sprint": sprint, "evidence": inventory,
+                         "competency_definitions": competency_definitions}, binding,
         )
+        assessment = None
+        if not failure:
+            def canonicalize_synthesis(raw):
+                if not isinstance(raw, dict) or any(field in raw for field in records):
+                    raise ValueError("synthesis must omit backend-owned competency records")
+                return normalize_assessment(
+                    raw | records, question_scope, answers, evidence["timing_available"], boundary,
+                )
+
+            assessment, synthesis_model, failure = await _request(
+                AssessmentResponse, context | {"verified_competencies": records, "assessment_binding": binding},
+                ASSESSMENT_PROMPT,
+                lambda result: validate_assessment(complete_assessment(result, evidence, references),
+                                                   evidence, questions, answers, prior_sources, answer_revision),
+                response_schema=wire_schema, normalize=canonicalize_synthesis,
+                workspace_id=workspace_id, sprint=sprint,
+            )
+            model = synthesis_model or model
+        if (assessment and boundary["required"]
+                and assessment["review_performance"] != assessment["defence_scoring"]["model_score"]):
+            # A changed numeric assessment invalidates any inference based on the original score.
+            # Keep verified findings immutable during this bounded macro-only reconsideration.
+            plan_schema = wire_schema["$defs"]["Adaptation"] | {
+                "title": "Adaptation",
+            }
+            def checked_plan(plan):
+                from app.services.internship_defence_ai import normalize_macro_adaptation
+
+                normalize_macro_adaptation({"adaptation": plan.model_dump()}, boundary)
+                return validate_macro_plan(plan, boundary, references["eligible_technical_refs"])
+
+            plan, plan_model, failure = await _request(
+                Adaptation, {
+                    "macro_boundary": boundary, "stack": context["stack"], "tasks": technical["tasks"],
+                    "eligible_technical_refs": references["eligible_technical_refs"],
+                    "review_performance": assessment["review_performance"],
+                    "findings": assessment["findings"],
+                    "sprint_competencies": assessment["sprint_competencies"],
+                    "cumulative_competencies": assessment["cumulative_competencies"],
+                    "previous_recommendation": assessment["adaptation"],
+                },
+                "Reconsider only the next-sprint macro-adaptation using the authoritative bounded Defence score "
+                "and verified findings. Preserve fixed slot and stack, cite current technical evidence, justify the "
+                "allowed transition, describe scaffolding, autonomy, constraints and technical focus. "
+                "A low Defence score is not a passing threshold or automatic downgrade.",
+                checked_plan, response_schema=plan_schema, workspace_id=workspace_id, sprint=sprint,
+            )
+            model = plan_model or model
+            if not failure:
+                assessment["adaptation"] = plan
+                assessment["defence_scoring"]["macro_reconsidered"] = True
         telemetry.outcome = failure or "validated"
 
     workspace, row = _load(db, student, workspace_id, sprint, allow_suspended=True)
     if row.lease_token == token:
         record(db, workspace_id, "delay_end", operation=str(token))
+        if row.answer_revision != answer_revision or row.answers != answers or row.evidence != evidence or not _answer_integrity_valid(row):
+            failure = "stale_answer_revision"
         if workspace.status == "paused" and not failure:
             finish_operation(row, "evaluation_failed", "publication_deferred", model,
                              deferred_assessment=assessment, correlation_id=str(token))
+            logger.info("Defence publication workspace=%s sprint=%s status=deferred", workspace_id, sprint)
             return _commit(db, row)
-        if workspace.status != "sprint_review":
+        if workspace.status != "sprint_review" and not failure:
             failure = "workplace_context_changed"
         if failure:
             finish_operation(row, "evaluation_failed", failure, model)
         else:
-            _publish_assessment(db, student, row, assessment, model)
-            mark_published(db, token)
+            if _publish_assessment(db, student, row, assessment, model):
+                mark_published(db, token)
+        logger.info("Defence publication workspace=%s sprint=%s status=%s code=%s",
+                    workspace_id, sprint, row.status, row.failure_code)
     return _commit(db, row)
 
 
 def _publish_assessment(db, student, row, assessment, model):
-    row.assessment = assessment
-    finish_operation(row, "reviewed", model=model)
-    apply_sprint_review(db, student, row.workspace_id, FinalizedSprintReview(
-        review_id=row.id, sprint_number=row.sprint_number,
-        next_difficulty=assessment["adaptation"]["difficulty"] if assessment["adaptation"] else None,
-    ))
+    try:
+        with db.begin_nested():
+            row.assessment = assessment
+            finish_operation(row, "reviewed", model=model)
+            apply_sprint_review(db, student, row.workspace_id, FinalizedSprintReview(
+                review_id=row.id, sprint_number=row.sprint_number,
+                next_difficulty=assessment["adaptation"]["difficulty"] if assessment["adaptation"] else None,
+            ))
+    except (HTTPException, ValueError, SQLAlchemyError):
+        finish_operation(row, "evaluation_failed", "review_publication_blocked", model)
+        return False
+    return True
 
 
 def publish_deferred_review(db, student, workspace):
@@ -301,8 +469,11 @@ def publish_deferred_review(db, student, workspace):
     if row:
         _require_review(db, workspace, row.sprint_number)
         record = row.operations[-1]
-        _publish_assessment(db, student, row, record["deferred_assessment"], record["model"])
-        if record.get("correlation_id"):
+        if not _answer_integrity_valid(row):
+            finish_operation(row, "evaluation_failed", "answer_integrity_unverified")
+            return
+        published = _publish_assessment(db, student, row, record["deferred_assessment"], record["model"])
+        if published and record.get("correlation_id"):
             from app.services.internship_telemetry import mark_published
 
             mark_published(db, UUID(record["correlation_id"]))

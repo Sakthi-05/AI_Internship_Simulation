@@ -13,12 +13,12 @@ from app.models import (
 )
 from app.schemas.internship_workplace import EventProposal, ResponseEvaluation
 from app.services.baseline_lifecycle import fail, now
-from app.services.internship_progression import consider_sprint_review
+from app.services.internship_progression import consider_sprint_review, reconcile_sprint_review
 from app.services.internship_submission_evidence import Evidence
 from app.services.internship_workplace_ai import (
     TIMEOUT, WorkplaceFailure, finish_operation, reconcile_operation, request_json, start_operation,
 )
-from app.services.internship_workplace_events import active_sprint, event_view, owned_event
+from app.services.internship_workplace_events import active_sprint, event_view, owned_event, recovery_target
 from app.services.internship_workspace import owned_workspace
 from app.services.onboarding_access import lock_student
 
@@ -68,10 +68,12 @@ def acknowledge(db: Session, student: str, workspace_id: UUID, event_id: UUID):
             fail(409, "WORKPLACE_ACKNOWLEDGEMENT_NOT_REQUIRED")
         event.acknowledged_at = now()
         event.acknowledgement_late = event.active_seconds > 86400 if event.active_seconds is not None else None
-        _observation(db, event, event.id, "acknowledgement", "communication", "Explicitly acknowledged the responsibility.")
+        if not recovery_target(event):
+            _observation(db, event, event.id, "acknowledgement", "communication", "Explicitly acknowledged the responsibility.")
         if event.mode == "acknowledgement":
             _resolve(event)
             consider_sprint_review(db, workspace, sprint)
+    reconcile_sprint_review(db, workspace)
     response = event_view(event)
     db.commit()
     return response
@@ -82,6 +84,7 @@ def _response(row, *, paused=False):
         "id": row.id, "event_id": row.event_id, "version": row.version, "format": row.format,
         "status": row.status, "manifest": row.manifest, "evaluation": None if paused else row.evaluation,
         "failure_code": row.failure_code, "created_at": row.created_at,
+        "text": row.evidence.get("document") if row.format in {"written", "document"} else None,
     }
 
 
@@ -215,8 +218,10 @@ def validate_evaluation(result: ResponseEvaluation, proposal: EventProposal, evi
 
 
 def _publish(db, workspace, sprint, event, row, result, original, artifact):
+    target = recovery_target(event)
     for item in result.observations:
-        _observation(db, event, row.id, "response", item.dimension, item.explanation)
+        if not target or (result.verdict == "ACCEPTED" and item.dimension == target):
+            _observation(db, event, row.id, "response", item.dimension, item.explanation)
     if result.verdict != "ACCEPTED":
         return
     if artifact:
@@ -285,6 +290,9 @@ async def evaluate_response(db: Session, student: str, workspace_id: UUID, event
         "event": event.specification, "stack": workspace.locked_stack, "evidence": row.evidence,
         "project": blueprint.content["scenario"], "target": _original_context(db, original, artifact),
     }
+    target = recovery_target(event)
+    if target:
+        context["recovery_target"] = target
     if len(rows) > 1:
         context["previous_evidence"] = rows[-2].evidence
     token = uuid4()
@@ -297,7 +305,13 @@ async def evaluate_response(db: Session, student: str, workspace_id: UUID, event
         result = failure = model = None
         for attempt in range(2):
             try:
-                candidate, model = await request_json(ResponseEvaluation, context | {"repair": failure}, _PROMPT)
+                instructions = _PROMPT
+                if target:
+                    instructions += (" Assess the designated recovery_target. Return REVISION_REQUIRED when the response "
+                                     "does not demonstrate it. ACCEPTED requires a grounded observation of that dimension.")
+                candidate, model = await request_json(ResponseEvaluation, context | {"repair": failure}, instructions)
+                if target and candidate.verdict == "ACCEPTED" and not any(item.dimension == target for item in candidate.observations):
+                    raise WorkplaceFailure("replacement_target_evidence_missing", model)
                 validate_evaluation(candidate, proposal, context["evidence"], len(rows) > 1, target_path)
                 if candidate.verdict == "INCONCLUSIVE":
                     raise WorkplaceFailure("inconclusive_response", model)

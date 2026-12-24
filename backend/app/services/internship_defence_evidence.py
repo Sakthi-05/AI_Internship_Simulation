@@ -81,20 +81,96 @@ def freeze_evidence(db: Session, student: str, workspace, sprint_number: int) ->
     return jsonable_encoder({
         "sprint_number": sprint_number, "stack": workspace.locked_stack, "tasks": tasks, "workplace": workplace,
         "sources": sources, "skills": [entry.skill_id for entry in skills.skills],
-        "timing_available": any(event.get("active_seconds") is not None for event in workplace["events"]),
+        "timing_available": any(event.get("delivered_at") and event["status"] not in {"failed", "cancelled", "skipped"}
+                                and event.get("active_seconds") is not None for event in workplace["events"]),
     })
 
 
-def technical_context(snapshot: dict) -> dict:
+def technical_context(snapshot: dict, answers: dict | None = None) -> dict:
     """Send bounded, actual excerpts while keeping the complete snapshot privately persisted."""
+    accepted_content = {}
+    for task in snapshot["tasks"]:
+        for entry in task.get("accepted_manifest", []):
+            path = entry["path"]
+            if path in task["accepted_evidence"]:
+                accepted_content.setdefault((path, entry["sha256"]), []).append(
+                    (task.get("accepted_submission_id"), task["accepted_evidence"][path])
+                )
+    tasks = []
+    for task in snapshot["tasks"]:
+        inventory = []
+        for artifact in task["artifacts"]:
+            candidates = accepted_content.get((artifact["path"], artifact["hash"]), [])
+            content = next((value for submission_id, value in candidates
+                            if submission_id is not None and submission_id == artifact.get("submission_id")), None)
+            if content is None and candidates and len({value for _, value in candidates}) == 1:
+                content = candidates[0][1]
+            inventory.append({
+                **artifact, "reference_id": f'{task["ref"]}:artifact:{artifact["version_id"]}',
+                "content_available": content is not None,
+                "sample": content[:1200] if content is not None else None,
+            })
+        paths = list(task["accepted_evidence"])
+        answer = (answers or {}).get(task["ref"], "")
+        preferred = {item["path"] for item in task["artifacts"]}
+        paths.sort(key=lambda path: (
+            0 if path in preferred else 1 if path in answer or path.rsplit("/", 1)[-1] in answer else 2, path,
+        ))
+        tasks.append({
+            "ref": task["ref"], "specification": task["specification"],
+            "initial_correctness": task["initial_correctness"], "accepted_correctness": task["accepted_correctness"],
+            "artifacts": inventory, "accepted_file_inventory": task.get("accepted_manifest", []),
+            "evidence_samples": {path: task["accepted_evidence"][path][:900] for path in paths[:16]},
+            "feedback": [row["finding"].get("feedback", []) for row in task["revisions"][-3:] if row["finding"]],
+        })
     return {
         "stack": snapshot["stack"], "sprint": snapshot["sprint_number"],
-        "tasks": [
-            {"ref": task["ref"], "specification": task["specification"],
-             "initial_correctness": task["initial_correctness"], "accepted_correctness": task["accepted_correctness"],
-             "artifacts": task["artifacts"],
-             "evidence_samples": {path: text[:900] for path, text in list(task["accepted_evidence"].items())[:8]},
-             "feedback": [row["finding"].get("feedback", []) for row in task["revisions"][-3:] if row["finding"]]}
-            for task in snapshot["tasks"]
-        ],
+        "tasks": tasks,
     }
+
+
+def competency_evidence(snapshot: dict, questions: list, answers: dict, *, prefix="",
+                        assessment: dict | None = None) -> dict:
+    """Project frozen sources onto the exact identifiers allowed for competency judgments."""
+    inventory = {}
+    questions_by_task = {item["task_ref"]: item for item in questions}
+    findings = {item["question_id"]: item for item in (assessment or {}).get("findings", [])}
+    frozen = {task["ref"]: task for task in snapshot["tasks"]}
+    for task in technical_context(snapshot, answers)["tasks"]:
+        ref = task["ref"]
+        approved = next((row["finding"] for row in reversed(frozen[ref]["revisions"])
+                         if row["outcome"] == "APPROVED" and row["finding"]), {})
+        criterion_findings = approved.get("findings", [])
+        cited_paths = {entry["path"] for finding in criterion_findings for entry in finding.get("evidence", [])
+                       if entry.get("excerpt")}
+        supplemental = {path: sample[:650] for path, sample in task["evidence_samples"].items()
+                        if path not in cited_paths}
+        samples = dict(list(supplemental.items())[:3])
+        question = questions_by_task.get(ref)
+        record = {
+            "kind": "technical", "sprint": snapshot["sprint_number"],
+            "task": {key: task["specification"][key] for key in ("title", "objective", "difficulty")},
+            "accepted_submission": frozen[ref]["accepted_submission_id"],
+            "samples": samples,
+            "artifacts": [{
+                "path": item["path"], "version_id": item["version_id"],
+                **({"sample": item["sample"][:650]} if item["sample"] and (
+                    item["submission_id"] != frozen[ref]["accepted_submission_id"]
+                    or item["path"] not in cited_paths | samples.keys()
+                ) else {}),
+            } for item in task["artifacts"]],
+            "acceptance_criteria": task["specification"].get("criteria", []),
+            "accepted_findings": criterion_findings,
+        }
+        if question and answers.get(question["id"], "").strip():
+            record["defence"] = {"question": question["text"], "answer": answers[question["id"]]}
+            if prior := findings.get(question["id"]):
+                record["defence"]["prior_observation"] = {
+                    key: prior[key] for key in ("status", "feedback", "missing_concepts") if key in prior
+                }
+        inventory[prefix + ref] = record
+    for ref, source in snapshot["sources"].items():
+        if source["scope"] == "workplace":
+            inventory[prefix + ref] = {"kind": "workplace", "sprint": snapshot["sprint_number"],
+                                       "observation": source["observation"]}
+    return inventory

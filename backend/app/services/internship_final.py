@@ -8,10 +8,9 @@ from starlette.concurrency import run_in_threadpool
 
 from app.models import InternshipFinal
 from app.services.baseline_lifecycle import fail, now
-from app.services.internship_defence import _request
-from app.services.internship_final_ai import PROMPT, Synthesis, synthesis_contract, validate_synthesis
 from app.services.internship_final_evidence import final_evidence, report_statistics
 from app.services.internship_final_pdf import render_pdf
+from app.services.internship_final_synthesis import synthesize
 from app.services.internship_workplace_ai import TIMEOUT, finish_operation, reconcile_operation, start_operation
 from app.services.internship_workspace import owned_workspace
 from app.services.onboarding_access import lock_student
@@ -94,14 +93,10 @@ async def generate(db, student, workspace_id):
     db.commit()
 
     if synthesis is None:
-        schema, context, eligible = synthesis_contract(snapshot)
         from app.services.internship_telemetry import observe
 
         async with observe(db, workspace_id, token, "final_synthesis") as telemetry:
-            synthesis, model, failure = await _request(
-                Synthesis, context, PROMPT, lambda value: validate_synthesis(value, snapshot, eligible),
-                response_schema=schema,
-            )
+            synthesis, model, failure = await synthesize(snapshot, workspace_id)
             telemetry.outcome = failure or "validated"
         _, row = _load(db, student, workspace_id, allow_suspended=True)
         if row.lease_token != token:

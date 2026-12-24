@@ -13,7 +13,7 @@ from app.services.internship_framework import COMMON_COMPETENCIES, SPRINT_DAYS
 from app.services.internship_workplace_handoff import DIMENSIONS, workplace_handoff
 
 
-def _coverage(skills, scores, sources):
+def _coverage(skills, scores, sources, unavailable_events=0):
     final = {row["id"]: row for row in scores}
     gaps = []
     for key in sorted(set(skills) | set(COMMON_COMPETENCIES) | set(DIMENSIONS)):
@@ -27,7 +27,9 @@ def _coverage(skills, scores, sources):
             gaps.append({"code": "competency_coverage", "competency": key,
                          "strength": score.get("strength", "Insufficient"), "observations": count,
                          "required_observations": 2, "substantial_required": key in skills,
-                         "substantial_available": any(item.get("substantial") for item in eligible.values())})
+                         "substantial_available": any(item.get("substantial") for item in eligible.values()),
+                         "evidence_unavailable": score.get("score") is None,
+                         "system_unavailable_events": unavailable_events if group == "workplace" else 0})
     return gaps
 
 
@@ -138,7 +140,11 @@ def final_evidence(db, workspace):
                 "scope": "learning", "authority_id": str(review.id), "competencies": [],
                 "summary": item["observation"], "dimension": item["dimension"], "state": item["state"],
             }
-    blockers = _coverage(skills, reviews[-1].assessment["cumulative_competencies"], sources)
+    unavailable_events = sum(
+        event["status"] in {"failed", "skipped", "cancelled"} and not event.get("delivered_at")
+        for review in snapshot["reviews"] for event in review["workplace"]["events"]
+    )
+    blockers = _coverage(skills, reviews[-1].assessment["cumulative_competencies"], sources, unavailable_events)
     for gap in blockers:
         gap["label"] = snapshot["competency_labels"][gap["competency"]]
     return blockers, None if blockers else jsonable_encoder(snapshot)
@@ -168,7 +174,8 @@ def report_statistics(snapshot):
         reviews.append({key: review[key] for key in ("sprint", "defence")} | {
             key: assessment[key] for key in ("sprint_competencies", "cumulative_competencies",
                                              "review_performance", "satisfaction", "coverage", "learning", "adaptation")
-        } | {"events": events, "satisfaction_default": not assessment["satisfaction"]["evidence_refs"]})
+        } | {"events": events, "satisfaction_default": not assessment["satisfaction"]["evidence_refs"]}
+          | ({"defence_scoring": assessment["defence_scoring"]} if "defence_scoring" in assessment else {}))
     return {key: snapshot[key] for key in ("title", "role", "domain", "stack", "skills", "initial_difficulty",
                                          "baseline", "planned_days", "active_duration")} | {
         "timing": snapshot.get("timing"), "competency_labels": snapshot.get("competency_labels", {}),

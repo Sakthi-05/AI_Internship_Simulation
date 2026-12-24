@@ -58,6 +58,37 @@ async def observe(db, workspace_id, operation_id, operation, *, reference_id=Non
                 logger.warning("Internship provider telemetry could not be persisted")
 
 
+def sanitized_provider_configuration_error(error):
+    """Record actionable schema diagnostics without retaining provider-echoed input."""
+    if not isinstance(error, dict) or error.get("code") != 400:
+        return {}
+    import re
+
+    result = {"provider_error_code": 400}
+    message = error.get("message")
+    if isinstance(message, str) and "too many states for serving" in message.lower():
+        result["provider_message"] = "The specified schema produces a constraint that has too many states for serving."
+        result["provider_parameter"] = "generationConfig.responseJsonSchema"
+    else:
+        result["provider_message"] = "Gemini rejected the request configuration; raw provider text withheld."
+    violations = []
+    details = error.get("details")
+    if isinstance(details, list):
+        for detail in details[:8]:
+            entries = detail.get("fieldViolations") if isinstance(detail, dict) else None
+            if not isinstance(entries, list):
+                continue
+            for entry in entries[:8]:
+                field = entry.get("field") if isinstance(entry, dict) else None
+                if isinstance(field, str) and re.fullmatch(
+                    r"(?:generation_config|generationConfig)(?:\.[a-zA-Z_][a-zA-Z_0-9]{0,48}|\[\d{1,4}\])*", field
+                ) and len(field) <= 150:
+                    violations.append({"field": field})
+    if violations:
+        result["provider_field_violations"] = violations[:8]
+    return result
+
+
 def transport_result(model, started, response, body, outcome, *, attempt=None, decision=None, category=None):
     observation = current.get()
     if observation is None:
@@ -79,6 +110,8 @@ def transport_result(model, started, response, body, outcome, *, attempt=None, d
             "INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAUTHENTICATED", "NOT_FOUND",
         ):
             diagnostic["provider_status"] = error["status"]
+        if category == "provider_configuration_error":
+            diagnostic.update(sanitized_provider_configuration_error(error))
         usage["diagnostic"] = diagnostic
     finished = now()
     observation.requests.append({

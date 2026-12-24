@@ -7,12 +7,14 @@ export default function useVersionedWorkspace(workspaceId) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [statusCheck, setStatusCheck] = useState(null);
+  const [pollError, setPollError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lifecycleRevision, setLifecycleRevision] = useState(0);
   const snapshot = useRef(null);
   const request = useRef(null);
   const operation = useRef(false);
   const interruptedTransition = useRef(null);
+  const pollNeedsRecovery = useRef(false);
   const mounted = useRef(false);
 
   const load = useCallback(async (scope) => {
@@ -40,9 +42,12 @@ export default function useVersionedWorkspace(workspaceId) {
       }
       if (!next) {
         // Check timing first, then verify its lifecycle against the owner-scoped workspace.
-        const timing = await get("/timing");
+        let timing = await get("/timing");
         const workspace = await get("");
-        if (timing.status && timing.status !== workspace.status) throw new Error("Workspace status changed during the check.");
+        if (timing.status && timing.status !== workspace.status) {
+          timing = await get("/timing");
+          if (timing.status && timing.status !== workspace.status) throw new Error("Workspace status changed during the check.");
+        }
         const task = await get("/task");
         next = { ...previous, workspace, task, timing };
         if (!previous || scope === "evidence" || scope === "reconcile" || previous.workspace.status !== workspace.status) {
@@ -56,6 +61,8 @@ export default function useVersionedWorkspace(workspaceId) {
         setLifecycleRevision(value => value + 1);
       }
       setError("");
+      pollNeedsRecovery.current = false;
+      setPollError(false);
       return true;
     } catch (failure) {
       if (controller.signal.aborted) return false;
@@ -84,12 +91,15 @@ export default function useVersionedWorkspace(workspaceId) {
     async function poll() {
       if (!request.current && !operation.current) {
         try {
-          await load(generating ? "task" : "timing");
+          await load(pollNeedsRecovery.current ? "evidence" : generating ? "task" : "timing");
         } catch {
-          if (!stopped) setStatusCheck("unresolved");
+          if (!stopped) {
+            pollNeedsRecovery.current = true;
+            setPollError(true);
+          }
         }
       }
-      if (!stopped) timer = setTimeout(poll, generating ? 2500 : 15000);
+      if (!stopped) timer = setTimeout(poll, pollNeedsRecovery.current ? 5000 : generating ? 2500 : 15000);
     }
     timer = setTimeout(poll, generating ? 2500 : 15000);
     return () => { stopped = true; clearTimeout(timer); };
@@ -159,5 +169,5 @@ export default function useVersionedWorkspace(workspaceId) {
     }
   }
 
-  return { data, error, notice, busy, statusCheck, lifecycleRevision, refresh, transition, runTask };
+  return { data, error, notice, busy, statusCheck, pollError, lifecycleRevision, refresh, transition, runTask };
 }

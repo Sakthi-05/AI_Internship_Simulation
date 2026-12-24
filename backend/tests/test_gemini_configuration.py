@@ -84,3 +84,64 @@ async def test_task_transport_diagnostics_link_retries_to_the_pipeline(monkeypat
     assert second["usage"]["diagnostic"]["transport_attempt"] == 2
     assert second["usage"]["diagnostic"]["validation"] == {"missing_criteria": ["scope"]}
     assert "private" not in repr(observation.requests)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stage", ["technical_evaluation", "defence_questions", "defence_evaluation",
+                                   "sprint_assessment", "adaptive_task", "workplace_event",
+                                   "workplace_response", "final_synthesis"])
+async def test_provider_overload_is_bounded_and_recovers_on_next_operation(monkeypatch, stage):
+    statuses = iter([503, 503, 503, 200])
+    requests = []
+    def reply(request):
+        status = next(statuses)
+        requests.append(status)
+        if status == 503:
+            return httpx.Response(status, json={"error": {"status": "UNAVAILABLE"}})
+        return httpx.Response(status, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+    original_client = httpx.AsyncClient
+    monkeypatch.setattr(ai_service.httpx, "AsyncClient",
+                        lambda **kwargs: original_client(transport=httpx.MockTransport(reply), trust_env=False))
+    provider = ai_service.GeminiAIService("fixture", "gemini-3.5-flash-lite")
+    monkeypatch.setattr(provider, "OVERLOAD_RETRY_DELAYS_SECONDS", (0, 0))
+    with telemetry.provider_phase(stage, 1, False):
+        with pytest.raises(httpx.HTTPStatusError) as exc:
+            await provider._call("synthetic fixture", "Internship workflow v2.", json_mode=True)
+        assert ai_service.generation_provider_failure(exc.value) == "provider_unavailable"
+        assert requests == [503, 503]
+        assert await provider._call("synthetic fixture", "Internship workflow v2.", json_mode=True) == "{}"
+    assert requests == [503, 503, 503, 200]
+
+
+@pytest.mark.asyncio
+async def test_invalid_native_configuration_is_not_retried_and_diagnostics_are_sanitized(monkeypatch):
+    requests = []
+    def respond(request):
+        requests.append(request)
+        return httpx.Response(400, json={"error": {
+            "code": 400, "status": "INVALID_ARGUMENT",
+            "message": "The specified schema produces a constraint that has too many states for serving. private input",
+            "details": [{"fieldViolations": [
+                {"field": "generationConfig.responseJsonSchema", "description": "private input"},
+                {"field": "private input", "description": "private input"},
+            ]}],
+        }})
+    client = httpx.AsyncClient(transport=httpx.MockTransport(respond), trust_env=False)
+    monkeypatch.setattr(ai_service.httpx, "AsyncClient", lambda **kwargs: client)
+    provider = ai_service.GeminiAIService("fixture", "gemini-3.5-flash-lite")
+    observation = telemetry.Observation()
+    token = telemetry.current.set(observation)
+    try:
+        with telemetry.provider_phase("defence_evaluation", 1, False):
+            with pytest.raises(httpx.HTTPStatusError) as failure:
+                await provider._call("synthetic", None, json_mode=True, response_schema={"type": "object"})
+        assert ai_service.generation_provider_failure(failure.value) == "provider_configuration_error"
+    finally:
+        telemetry.current.reset(token)
+    assert len(requests) == 1
+    diagnostic = observation.requests[0]["usage"]["diagnostic"]
+    assert diagnostic["retry_decision"] == "stop_non_transient"
+    assert diagnostic["provider_error_code"] == 400
+    assert diagnostic["provider_parameter"] == "generationConfig.responseJsonSchema"
+    assert diagnostic["provider_field_violations"] == [{"field": "generationConfig.responseJsonSchema"}]
+    assert "private input" not in repr(diagnostic)

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiClient } from "../api/client";
+import { workspaceUrl } from "../lib/internshipWorkspaceRoutes";
 
 export default function InternshipDefence({ workspace, sprint, refresh, mutable, overdue, lifecycleRevision, onRunning, onAssessment }) {
   const path = `/api/internships-v2/workspaces/${workspace.id}/sprints/${sprint.number}/defence`;
@@ -93,11 +95,22 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
     setBusy(true);
     setError("");
     try {
-      const { data } = await apiClient.post(path + "/" + name, body, { timeout: 125000 });
+      const { data } = await apiClient.post(path + "/" + name, body, { timeout: name === "evaluate" ? 245000 : 125000 });
       update(data, true);
       if (data.status === "reviewed") await refresh();
     } catch (failure) {
       setError(failure.message);
+      if (name === "evaluate" && !failure.status) {
+        // An interrupted POST may have reached the API. Check the saved operation
+        // before offering another submission; never replay the write automatically.
+        try {
+          const { data } = await apiClient.get(path);
+          update(data, true);
+          if (["evaluating", "reviewed"].includes(data?.status)) setError("");
+        } catch {
+          // Keep the transport error and saved answers visible while disconnected.
+        }
+      }
       await refresh().catch(() => {});
     } finally {
       setBusy(false);
@@ -123,7 +136,10 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
         {state ? "Retry question preparation" : "Prepare defence"}
       </button>}
     {["generating", "evaluating"].includes(state?.status) && <p role="status">Processing defence…</p>}
-    {state?.failure_code && <p role="status">{state.failure_code.replaceAll("_", " ")}</p>}
+    {state?.status === "evaluation_failed" && <div role="alert" className="space-y-2">
+      <p>{state.failure_code === "answer_integrity_unverified" ? "The saved answer record could not be verified. Contact support before retrying; no score has been assigned." : state.failure_code?.startsWith("provider_") ? "The AI service is unavailable. Your submitted answers are saved. You can retry evaluation when ready." : "We could not complete the Technical Defence evaluation. Your submitted answers are saved. You can retry evaluation when ready."}</p>
+    </div>}
+    {state?.status === "generation_failed" && <p role="alert">We could not prepare the Defence questions. Retry question preparation to continue.</p>}
     {state?.status === "ready" && <>
       <p>Answer five written questions about your sprint work. The 30-minute timer starts when you select Start defence and continues if you leave this page.</p>
       {canAct && <button className="btn-primary" disabled={busy || overdue} onClick={() => action("start")}>Start defence</button>}
@@ -143,6 +159,13 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
     </>}
     {canAct && ["submitted", "evaluation_failed"].includes(state?.status) && <button className="btn-primary" disabled={busy || overdue}
       onClick={() => action("evaluate")}>{state.status === "submitted" ? "Evaluate defence" : "Retry evaluation"}</button>}
+    {["submitted", "evaluation_failed", "reviewed"].includes(state?.status) && state.questions?.length > 0 &&
+      <details><summary>View saved Defence answers</summary>
+        {state.questions.map(item => <div key={item.id} className="space-y-1 py-2">
+          <p className="font-semibold">{item.text}</p>
+          <p className="whitespace-pre-wrap">{state.answers[item.id] || "Unanswered"}</p>
+        </div>)}
+      </details>}
     {state?.accepted_work.map(item => <details key={item.ref}>
       <summary>{item.title} · Initial {item.initial_correctness ?? "—"} · Accepted {item.accepted_correctness}</summary>
       {Object.entries(item.evidence).map(([name, content]) => <div key={name}>
@@ -151,6 +174,7 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
     </details>)}
     {result && <div className="space-y-3">
       <h3 className="text-lg font-bold">Sprint Review Performance · {result.review_performance}/100</h3>
+      {result.defence_scoring && <p>{result.defence_scoring.answered} of {result.defence_scoring.question_count} answers submitted · evidence-based score ceiling {result.defence_scoring.ceiling}/100.</p>}
       <ul>{result.findings.map(item => <li key={item.question_id}>{item.question_id} · {item.feedback}</li>)}</ul>
       {["sprint", "cumulative"].map(scope => <details key={scope}><summary>{scope} competency assessment</summary>
         <ul>{result[scope + "_competencies"].map(item => <li key={item.id}>
@@ -161,6 +185,8 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
       {!result.satisfaction.timing_available && <p>Authoritative timing evidence was unavailable.</p>}
       <ul>{result.satisfaction.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       {result.adaptation && <p>Next sprint · {result.adaptation.difficulty} · {result.adaptation.rationale}</p>}
+      {sprint.status === "completed" && workspace.sprints.find(item => item.number === sprint.number + 1)?.status === "active" &&
+        <Link className="btn-primary inline-block" to={workspaceUrl(workspace.id, "tasks")}>Open Sprint {sprint.number + 1} tasks</Link>}
       {result.learning.map(item => <p key={item.dimension}>{item.dimension.replaceAll("_", " ")} · {item.observation}</p>)}
       {result.coverage_plan.map(item => <p key={item.competency_id}>
         {state.competency_labels?.[item.competency_id] ?? item.competency_id} · {item.recommendation}</p>)}

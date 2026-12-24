@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import InternshipBlueprint, InternshipSlot, InternshipTaskSpec, TechnicalProfileRevision, WorkplaceAgent, WorkplaceEvent, WorkplaceMessage
+from app.models import InternshipBlueprint, InternshipDefence, InternshipSlot, InternshipTaskSpec, TechnicalProfileRevision, WorkplaceAgent, WorkplaceEvent, WorkplaceMessage
 from app.schemas.internship_blueprint import Detail, StrictModel
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_artifacts import latest_artifacts
@@ -50,6 +50,7 @@ def _message(row: WorkplaceMessage, active: bool):
         "id": row.id, "request_id": row.request_id, "agent_id": row.agent_id, "message": row.message,
         "status": row.status, "reply": row.reply if active else None, "refused": row.refused,
         "failure_code": row.failure_code, "created_at": row.created_at,
+        "finished_at": row.finished_at,
     }
 
 
@@ -75,6 +76,14 @@ def _consumed(db: Session, slot_id: UUID) -> int:
     ))
 
 
+def _defence_running(db: Session, workspace) -> bool:
+    return workspace.status == "sprint_review" and db.scalar(select(InternshipDefence.id).where(
+        InternshipDefence.workspace_id == workspace.id,
+        InternshipDefence.status == "started",
+        InternshipDefence.deadline_at > now(),
+    ).limit(1)) is not None
+
+
 def chat_state(db: Session, student: str, workspace_id: UUID, slot_id: UUID | None = None):
     lock_student(db, student, require_active_student=True)
     workspace = owned_workspace(db, student, workspace_id)
@@ -85,6 +94,7 @@ def chat_state(db: Session, student: str, workspace_id: UUID, slot_id: UUID | No
         if not slot or slot.workspace_id != workspace_id:
             fail(404, "WORKPLACE_CHAT_NOT_FOUND")
     active = workspace.status == "active"
+    defence_running = _defence_running(db, workspace)
     messages = _messages(db, slot.id) if slot else []
     for row in messages:
         reconcile_operation(row)
@@ -92,14 +102,29 @@ def chat_state(db: Session, student: str, workspace_id: UUID, slot_id: UUID | No
     history = db.execute(select(InternshipSlot.id, InternshipSlot.sequence).join(
         WorkplaceMessage, WorkplaceMessage.slot_id == InternshipSlot.id,
     ).where(InternshipSlot.workspace_id == workspace_id).distinct().order_by(InternshipSlot.sequence))
+    can_send = bool(active and spec and slot and slot.id == current_slot_id)
+    remaining = CHAT_LIMIT - _consumed(db, slot.id) if slot else None
+    if defence_running:
+        unavailable_reason = "technical_defence"
+    elif not active:
+        unavailable_reason = workspace.status
+    elif slot_id and slot.id != current_slot_id:
+        unavailable_reason = "history"
+    elif not can_send:
+        unavailable_reason = "no_current_task"
+    elif remaining == 0:
+        unavailable_reason = "allowance_exhausted"
+    else:
+        unavailable_reason = None
     response = {
         "agents": [{"id": key, "name": agents[key].name, "responsibility": agents[key].responsibility} for key in _AGENT_ORDER],
         "slot_id": slot.id if slot else None,
         "task_id": spec.id if spec and slot and slot.id == current_slot_id else None,
-        "can_send": bool(active and spec and slot and slot.id == current_slot_id),
-        "remaining": CHAT_LIMIT - _consumed(db, slot.id) if slot else 0,
+        "can_send": can_send, "remaining": remaining, "message_limit": CHAT_LIMIT,
+        "unavailable_reason": unavailable_reason,
+        "task_sequence": slot.sequence if slot else None, "task_title": spec.content["title"] if can_send else None,
         "history_slots": [{"id": slot_id, "sequence": number} for slot_id, number in history],
-        "messages": [_message(row, workspace.status != "paused") for row in reversed(messages)],
+        "messages": [_message(row, workspace.status != "paused" and not defence_running) for row in reversed(messages)],
     }
     db.commit()
     return response
@@ -197,6 +222,6 @@ async def send_chat(db: Session, student: str, workspace_id: UUID, payload: Chat
             row.finished_at = now()
             finish_operation(row, "completed", model=model)
             mark_published(db, token)
-    response = _message(row, workspace.status != "paused")
+    response = _message(row, workspace.status != "paused" and not _defence_running(db, workspace))
     db.commit()
     return response

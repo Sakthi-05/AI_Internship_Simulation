@@ -19,7 +19,7 @@ from app.services.internship_blueprint_lifecycle import CandidateView, current_c
 from app.services.internship_framework import FRAMEWORKS, RoleFramework
 from app.services.internship_tasks import TaskView, current_task, generate_current, start_task
 from app.services.internship_workspace import (
-    WorkspaceSummary, WorkspaceView, confirm, current_workspace, history, owned_workspace, workspace_view,
+    WorkspaceSummary, WorkspaceView, confirm, current_workspace, history, owned_workspace, reconciled_workspace, workspace_view,
 )
 
 
@@ -104,7 +104,9 @@ def get_current_internship(db: Session = Depends(get_db), student: str = Depends
 
 @router.get("/workspaces/{workspace_id}", response_model=WorkspaceView)
 def get_workspace(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
-    return workspace_view(db, owned_workspace(db, student, workspace_id))
+    response = workspace_view(db, reconciled_workspace(db, student, workspace_id))
+    db.commit()
+    return response
 
 
 @router.get("/workspaces/{workspace_id}/artifacts", response_model=list[ArtifactReference])

@@ -799,22 +799,29 @@ async def generate_structured_json(provider: AIService, payload: dict, instructi
     """Constrain Gemini's wire response while retaining the provider fixture interface."""
     prompt = json.dumps(payload, ensure_ascii=False)
     if isinstance(provider, GeminiAIService):
-        return await provider.generate_json(prompt, instructions, response_schema=compact_wire_schema(payload["schema"]))
+        schema = payload["schema"]
+        return await provider.generate_json(
+            prompt, instructions, response_schema=compact_wire_schema(schema, array_bounds=schema.get("title") == "Synthesis"),
+        )
     return await provider.generate_json(prompt, instructions)
 
 
-def compact_wire_schema(schema: dict) -> dict:
+def compact_wire_schema(schema: dict, *, array_bounds: bool = False) -> dict:
     """Keep the native grammar small. The full schema and domain checks still apply locally."""
+    def compact(child):
+        return compact_wire_schema(child, array_bounds=array_bounds)
+
     return {
         key: (
-            {name: compact_wire_schema(child) for name, child in value.items()}
+            {name: compact(child) for name, child in value.items()}
             if key in {"properties", "$defs"} else
-            compact_wire_schema(value) if key == "items" and isinstance(value, dict) else
-            [compact_wire_schema(child) for child in value] if key in {"anyOf", "prefixItems"} else value
+            compact(value) if key == "items" and isinstance(value, dict) else
+            [compact(child) for child in value] if key in {"anyOf", "prefixItems"} else value
         )
         for key, value in schema.items()
         if key in {"properties", "$defs", "$ref", "items", "anyOf", "prefixItems",
                    "type", "enum", "const", "required", "additionalProperties"}
+        or (array_bounds and key in {"minItems", "maxItems"})
     }
 
 

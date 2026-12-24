@@ -10,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.schemas.internship_blueprint import BlueprintReview
 from app.schemas.internship_workplace import OptionalEvent, ResponseEvaluation
-from app.services.ai.ai_service import GeminiAuthenticationError, MalformedAIJSONError, MockAIService, generate_structured_json, get_ai_service
+from app.services.ai.ai_service import GeminiAuthenticationError, MalformedAIJSONError, MockAIService, generate_structured_json, generation_provider_failure, get_ai_service
 from app.services.ai.structured_response import bind_evidence_paths, revision_response_schema, validation_diagnostic
 from app.services.baseline_lifecycle import now
 
@@ -20,14 +20,16 @@ Result = TypeVar("Result", bound=BaseModel)
 
 
 class WorkplaceFailure(Exception):
-    def __init__(self, code: str, model: str | None = None, *, diagnostic: str | None = None):
+    def __init__(self, code: str, model: str | None = None, *, diagnostic: str | None = None, stage: str | None = None):
         self.code = code
         self.model = model
         self.diagnostic = diagnostic
+        self.stage = stage
         super().__init__(code)
 
 
-async def request_json(schema: type[Result], context: dict, instructions: str, *, response_schema: dict | None = None) -> tuple[Result, str]:
+async def request_json(schema: type[Result], context: dict, instructions: str, *, response_schema: dict | None = None,
+                       normalize=None) -> tuple[Result, str]:
     from app.services.simulation_capabilities import CAPABILITIES
 
     instructions = CAPABILITIES + " " + instructions
@@ -50,22 +52,34 @@ async def request_json(schema: type[Result], context: dict, instructions: str, *
                 raw = await generate_structured_json(provider, payload, system)
             else:
                 raw = await provider.generate_json(json.dumps(payload, ensure_ascii=False), system)
+            if normalize is not None:
+                try:
+                    raw = normalize(raw)
+                except ValueError as exc:
+                    from app.services.internship_telemetry import validation_failed
+
+                    diagnostic = validation_diagnostic(exc)
+                    validation_failed("invalid_provider_response", detail={"reason": diagnostic})
+                    raise WorkplaceFailure("invalid_provider_response", model, diagnostic=diagnostic,
+                                           stage="evidence_resolution") from None
             return schema.model_validate(raw), model
+    except WorkplaceFailure:
+        raise
     except GeminiAuthenticationError:
         raise WorkplaceFailure("provider_authentication_failed", model) from None
-    except (ValidationError, MalformedAIJSONError) as exc:
+    except (ValidationError, MalformedAIJSONError, ValueError) as exc:
         from app.services.internship_telemetry import validation_failed
 
-        validation_failed("invalid_provider_response")
         diagnostic = validation_diagnostic(exc)
+        validation_failed("invalid_provider_response", detail={"reason": diagnostic})
         logger.info("Rejected workplace response schema=%s issue=%s", schema.__name__, diagnostic)
-        raise WorkplaceFailure("invalid_provider_response", model, diagnostic=diagnostic) from None
+        raise WorkplaceFailure("invalid_provider_response", model, diagnostic=diagnostic, stage="response_schema") from None
     except TimeoutError:
         raise WorkplaceFailure("provider_timeout", model) from None
     except HTTPException:
         raise
-    except Exception:
-        raise WorkplaceFailure("provider_unavailable", model) from None
+    except Exception as exc:
+        raise WorkplaceFailure(generation_provider_failure(exc), model) from None
 
 
 def start_operation(row, token, lease_until):

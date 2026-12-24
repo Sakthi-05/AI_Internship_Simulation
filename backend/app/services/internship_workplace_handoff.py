@@ -125,7 +125,7 @@ def workplace_handoff(db: Session, student: str, workspace_id: UUID, sprint_numb
     observations = list(db.scalars(select(WorkplaceEvidence).where(
         WorkplaceEvidence.workspace_id == workspace_id, WorkplaceEvidence.sprint_number == sprint_number,
     ).order_by(WorkplaceEvidence.created_at, WorkplaceEvidence.id)))
-    exclusions = {event.id: event.failure_code or event.status for event in events if event.status in {"cancelled", "skipped"}}
+    exclusions = {event.id: event.failure_code or event.status for event in events if event.status in {"cancelled", "skipped", "failed"} or not event.delivered_at}
     response_to_event = {row["id"]: event["id"] for event in history for row in event["responses"]}
     corrected_tasks = db.scalars(select(InternshipProgressionEvent.details["task_id"].astext).where(
         InternshipProgressionEvent.workspace_id == workspace_id, InternshipProgressionEvent.kind == "task_correction",

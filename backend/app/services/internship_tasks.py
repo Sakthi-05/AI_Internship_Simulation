@@ -1,5 +1,6 @@
 """Reserve, publish and start the eligible practical task for an internship."""
 
+from collections import defaultdict
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -10,7 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
-    ApplicableSkillSnapshot, InternshipEvaluation, InternshipProgressionEvent, InternshipSlot, InternshipSprint,
+    ApplicableSkillSnapshot, InternshipDefence, InternshipEvaluation, InternshipProgressionEvent, InternshipSlot, InternshipSprint,
     InternshipSubmission, InternshipTaskOperation,
     InternshipTaskSpec, InternshipWorkspace, TechnicalProfileRevision,
 )
@@ -130,6 +131,9 @@ def _reconcile(db: Session, slot: InternshipSlot) -> None:
 def current_task(db: Session, student: str, workspace_id: UUID) -> TaskView | None:
     lock_student(db, student, require_active_student=True)
     workspace = owned_workspace(db, student, workspace_id)
+    from app.services.internship_progression import reconcile_sprint_review
+
+    reconcile_sprint_review(db, workspace)
     slot = current_slot(db, workspace)
     if slot:
         _reconcile(db, slot)
@@ -141,6 +145,47 @@ def current_task(db: Session, student: str, workspace_id: UUID) -> TaskView | No
     response = _view(db, slot) if slot else None
     db.commit()
     return response
+
+
+def _practical_adaptation_history(db: Session, workspace_id: UUID, sequence: int) -> list[dict]:
+    """Describe earlier practical evidence without turning scores into a difficulty policy."""
+    rows = db.execute(select(InternshipSlot, InternshipTaskSpec, InternshipEvaluation).join(
+        InternshipTaskSpec, InternshipTaskSpec.slot_id == InternshipSlot.id,
+    ).join(InternshipSubmission, InternshipSubmission.task_id == InternshipTaskSpec.id).join(
+        InternshipEvaluation, InternshipEvaluation.submission_id == InternshipSubmission.id,
+    ).where(
+        InternshipSlot.workspace_id == workspace_id, InternshipSlot.sequence < sequence,
+        InternshipSlot.status.in_(("accepted", "conditional_pass")),
+        InternshipEvaluation.status == "completed",
+        InternshipEvaluation.outcome.in_(("APPROVED", "CONDITIONALLY_APPROVED", "CHANGES_REQUESTED")),
+    ).order_by(InternshipSlot.sequence, InternshipTaskSpec.version, InternshipSubmission.version))
+    attempts_by_slot = defaultdict(list)
+    for slot, spec, evaluation in rows:
+        if evaluation.result and evaluation.result.get("score") is not None:
+            attempts_by_slot[slot.sequence].append((slot, spec, evaluation))
+
+    history = []
+    for attempts in attempts_by_slot.values():
+        accepted = [row for row in attempts if row[2].outcome in ("APPROVED", "CONDITIONALLY_APPROVED")]
+        if not accepted:
+            continue
+        slot, spec, evaluation = accepted[-1]
+        initial, result = attempts[0][2].result, evaluation.result
+        mandatory = {criterion["id"] for criterion in spec.content["criteria"]
+                     if criterion["classification"] == "mandatory"}
+        history.append({
+            "slot_id": slot.framework_slot_id, "evaluation_id": str(evaluation.id),
+            "objective": spec.content["objective"], "difficulty": spec.content["difficulty"],
+            "initial_score": initial["score"], "accepted_score": result["score"],
+            "academic_attempts": len(attempts), "outcome": evaluation.outcome,
+            "initial_defects": initial["defects"], "remaining_defects": result["defects"],
+            "strengths": result["strengths"],
+            "mandatory_outcomes": {item["criterion_id"]: item["status"] for item in result["findings"]
+                                   if item["criterion_id"] in mandatory},
+            "assigned_competencies": spec.content["competency_ids"], "assigned_skills": spec.content["skill_ids"],
+            "prior_adaptation": spec.adaptation,
+        })
+    return history
 
 
 def _context(
@@ -227,14 +272,21 @@ def _context(
         allowed = list(DIFFICULTIES[max(0, index - 1):index + 2])
     workplace_event = planned_prompt(db, workspace) if adaptation else None
     prior_review = None
-    if slot.number == 1 and slot.sprint_number > 1:
-        from app.models import InternshipDefence
-
+    if slot.sprint_number > 1 and (slot.number == 1 or adaptation):
         prior_review = db.scalar(select(InternshipDefence.assessment).where(
             InternshipDefence.workspace_id == workspace.id,
             InternshipDefence.sprint_number == slot.sprint_number - 1,
             InternshipDefence.status == "reviewed",
         ))
+    if adaptation:
+        adaptation["practical_history"] = _practical_adaptation_history(db, workspace.id, slot.sequence)
+        if prior_review:
+            adaptation["prior_sprint_review"] = {
+                "sprint_number": slot.sprint_number - 1, "defence_score": prior_review["review_performance"],
+                "sprint_competencies": prior_review["sprint_competencies"],
+                "cumulative_competencies": prior_review["cumulative_competencies"],
+                "macro_adaptation": prior_review["adaptation"],
+            }
     from app.services.simulation_capabilities import CAPABILITIES
 
     return {

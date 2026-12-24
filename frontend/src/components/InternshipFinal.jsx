@@ -180,9 +180,13 @@ export default function InternshipFinal({ workspace, refresh, canGenerate }) {
     </p>}
     {result?.status === "blocked" && <ul className="list-disc pl-5">{result.blockers.map(gap =>
       <li key={gap.competency || gap.code}>{gap.competency
-        ? `${gap.label ?? label(gap.competency)} · ${gap.strength} evidence, ${gap.observations} of ${gap.required_observations} observations${gap.substantial_required && !gap.substantial_available ? ", substantial demonstration missing" : ""}`
+        ? `${gap.label ?? label(gap.competency)} · ${gap.evidence_unavailable ? "Unassessed" : gap.strength + " evidence"}, ${gap.observations} of ${gap.required_observations} observations${gap.substantial_required && !gap.substantial_available ? ", substantial demonstration missing" : ""}${gap.system_unavailable_events ? "; system-unavailable workplace opportunities recorded" : ""}`
         : label(gap.code)}</li>)}</ul>}
-    {result?.status === "failed" && <p role="alert">The {result.stage} could not finish. Your evidence is saved.</p>}
+    {result?.status === "failed" && <p role="alert">{result.failure_code?.startsWith("provider_")
+      ? "The assessment service could not complete the request. Your evidence is saved. You can retry."
+      : result.stage === "report"
+        ? "The PDF could not be generated. Your assessment is saved. Retry to generate the report."
+        : "The generated assessment could not be verified against your evidence. Your evidence is saved. You can retry."}</p>}
     {canGenerate && ["ready", "failed"].includes(result?.status) && <button className="btn-primary" disabled={busy} onClick={generate}>
       {result.status === "ready" ? "Generate final report" : result.stage === "report" ? "Retry PDF" : "Retry final evaluation"}
     </button>}

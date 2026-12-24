@@ -17,6 +17,132 @@ async function openWorkspaceSection(page, name) {
   }
 }
 
+test("final assessment distinguishes evidence rejection from provider failure and retries explicitly", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "final-retry", role: "student", token: "synthetic",
+  })));
+  let posts = 0;
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const suffix = new URL(route.request().url()).pathname.split("/workspaces/final-retry")[1];
+    if (suffix === "") return route.fulfill({ json: {
+      id: "final-retry", title: "Final assessment fixture", status: "sprint_review", locked_stack: [],
+      sprints: Array.from({ length: 4 }, (_, i) => ({
+        number: i + 1, name: "Sprint " + (i + 1), status: "completed", accepted_tasks: 5,
+        slots: Array.from({ length: 5 }, (_, j) => ({ id: `${i}-${j}`, status: "accepted", objective: "Test" })),
+      })),
+    } });
+    if (suffix === "/final") {
+      if (route.request().method() === "POST") posts++;
+      return route.fulfill({ json: { status: "failed", stage: "synthesis",
+        failure_code: posts ? "provider_unavailable" : "incompatible_workplace_competencies_evidence_basis" } });
+    }
+    if (suffix === "/task" || suffix?.endsWith("/defence")) return route.fulfill({ body: "null", contentType: "application/json" });
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=final-retry&section=reviews");
+  await expect(page.getByText("The generated assessment could not be verified against your evidence.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Retry final evaluation" }).click();
+  await expect(page.getByText("The assessment service could not complete the request.", { exact: false })).toBeVisible();
+  expect(posts).toBe(1);
+});
+
+test("completed sprint explains workplace blocker, resolves it and unlocks the next sprint after Defence", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "sprint-gate", role: "student", token: "synthetic",
+  })));
+  let stage = "blocked";
+  let overdue = false;
+  let defence = null;
+  let evaluationAttempts = 0;
+  const event = { id: "ack", sprint_number: 1, category: "light", status: "delivered", acknowledged_at: null,
+    specification: { mode: "acknowledgement", event_type: "requirement_clarification",
+      description: "Manager requests confirmation of validation steps.", action: "Acknowledge these steps.",
+      acknowledgement_hours: 24, resolution_policy: "within_24_active_hours" } };
+  const state = () => stage === "review" ? "sprint_review" : "active";
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const suffix = new URL(route.request().url()).pathname.split("/workspaces/sprint-gate")[1];
+    const method = route.request().method();
+    if (suffix === "") return route.fulfill({ json: {
+      id: "sprint-gate", title: "Backend project", status: state(), locked_stack: [],
+      sprints: [1, 2, 3, 4].map(number => ({
+        number, name: "Sprint " + number, planned_days: 7,
+        status: number === 1 ? (stage === "next" ? "completed" : stage === "review" ? "review" : "active")
+          : number === 2 && stage === "next" ? "active" : "locked",
+        accepted_tasks: number === 1 ? 5 : 0, review_ready: number === 1 && stage === "review",
+        outstanding_workplace_actions: number === 1 && stage === "blocked" ?
+          [{ id: event.id, mode: event.specification.mode, status: event.status, description: event.specification.description,
+            action: event.specification.action, acknowledged: false }] : [],
+        slots: Array.from({ length: 5 }, (_, index) => ({ id: number + "-" + index, objective: "Core task",
+          status: number === 1 ? "accepted" : number === 2 && stage === "next" && index === 0 ? "eligible" : "locked" })),
+      })),
+    } });
+    if (suffix === "/timing") {
+      if (method === "POST") overdue = false;
+      return route.fulfill({ json: { status: state(), planned_seconds: 2419200, elapsed_seconds: 20, pause_count: 0,
+        sprints: [{ number: 1, overdue, elapsed_seconds: 20, remaining_seconds: overdue ? 0 : 100 }] } });
+    }
+    if (suffix === "/task") return route.fulfill({ json: stage === "next" ? { status: "eligible" } : null });
+    if (suffix === "/workplace/events") return route.fulfill({ json: { events: [event], eligible: false } });
+    if (suffix === "/workplace/events/ack/acknowledge") {
+      event.status = "resolved";
+      event.acknowledged_at = new Date().toISOString();
+      stage = "review";
+      overdue = true;
+      return route.fulfill({ json: event });
+    }
+    if (suffix === "/sprints/1/defence") return route.fulfill({ json: defence });
+    if (suffix?.startsWith("/sprints/1/defence/")) {
+      const now = new Date();
+      if (suffix.endsWith("/prepare")) defence = { id: "review", status: "ready", questions: [], answers: {},
+        answer_revision: 0, accepted_work: [], server_time: now.toISOString() };
+      if (suffix.endsWith("/start")) defence = { ...defence, status: "started",
+        questions: [{ id: "q1", text: "Explain the API." }], deadline_at: new Date(now.getTime() + 1800000).toISOString() };
+      if (suffix.endsWith("/submit")) defence = { ...defence, status: "submitted" };
+      if (suffix.endsWith("/evaluate")) {
+        if (++evaluationAttempts === 1) {
+          defence = { ...defence, status: "evaluation_failed", failure_kind: "processing",
+            failure_code: "demonstrated_requires_specific_answer_evidence" };
+          return route.fulfill({ json: defence });
+        }
+        stage = "next";
+        defence = { ...defence, status: "reviewed", failure_kind: null, failure_code: null, competency_labels: {}, assessment: { review_performance: 90,
+          findings: [], sprint_competencies: [], cumulative_competencies: [], levels: { sprint: {}, cumulative: {} },
+          satisfaction: { category: "Neutral", reasons: [] }, learning: [], coverage_plan: [],
+          adaptation: { difficulty: "INTERMEDIATE", rationale: "Progress demonstrated" } } };
+      }
+      return route.fulfill({ json: defence });
+    }
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=sprint-gate&section=tasks");
+  await expect(page.getByText("5 of 5 core tasks fully approved.")).toBeVisible();
+  await expect(page.getByText("Acknowledgement required")).toBeVisible();
+  await page.getByRole("link", { name: "Open workplace inbox" }).click();
+  await page.getByRole("button", { name: "Acknowledge event" }).click();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("button", { name: "Prepare defence" })).toBeVisible();
+  await expect(page.getByText(/sprint time budget is overdue/)).toBeVisible();
+  await page.getByRole("button", { name: "Prepare defence" }).click();
+  await expect(page.getByRole("button", { name: "Start defence" })).toBeDisabled();
+  await page.getByRole("link", { name: "Open timing and extension controls" }).click();
+  await page.getByRole("button", { name: "Request extension" }).click();
+  await page.getByLabel("Reason and recovery plan").fill("Complete Defence");
+  await page.getByRole("button", { name: "Submit recovery plan" }).click();
+  await openWorkspaceSection(page, "Sprint reviews");
+  await expect(page.getByRole("button", { name: "Start defence" })).toBeEnabled();
+  await page.getByRole("button", { name: "Start defence" }).click();
+  await page.getByRole("button", { name: "Finalize saved answers" }).click();
+  await page.getByRole("button", { name: "Evaluate defence" }).click();
+  await expect(page.getByText(/Your submitted answers are saved/)).toBeVisible();
+  await expect(page.getByText("demonstrated requires specific answer evidence")).toHaveCount(0);
+  await expect(page.getByText("View saved Defence answers")).toBeVisible();
+  await page.getByRole("button", { name: "Retry evaluation" }).click();
+  await page.getByRole("link", { name: "Open Sprint 2 tasks" }).click();
+  await expect(page.getByRole("button", { name: "Prepare task" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Prepare task" })).toBeVisible();
+});
+
 test("versioned shell preserves section URLs, drafts and Defence across navigation", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
@@ -1021,4 +1147,104 @@ test("restores the backend workspace after a browser restart and explicit sign-o
   } finally {
     await restarted.close();
   }
+});
+
+
+test("workplace distinguishes chat restrictions and filters event history on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "workplace-audit", role: "student", token: "synthetic",
+  })));
+  let status = "active";
+  const time = "2026-10-01T09:00:00Z";
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const suffix = new URL(route.request().url()).pathname.split("/workspaces/workplace-audit")[1];
+    if (suffix === "") return route.fulfill({ json: {
+      id: "workplace-audit", title: "Backend project", status, locked_stack: [],
+      sprints: [1, 2, 3, 4].map(number => ({ number, name: "Sprint " + number,
+        status: number === 1 ? "completed" : number === 2 ? status === "active" ? "active" : "review" : "locked",
+        slots: [], accepted_tasks: 0 })),
+    } });
+    if (suffix === "/workplace/chat") return route.fulfill({ json: {
+      can_send: status === "active", remaining: status === "active" ? 0 : null, message_limit: 10,
+      unavailable_reason: status === "active" ? "allowance_exhausted" : "sprint_review",
+      agents: [{ id: "manager", name: "Manager" }, { id: "technical_lead", name: "Technical Lead" },
+        { id: "quality_reviewer", name: "QA Engineer" }, { id: "peer", name: "Peer Teammate" }],
+      messages: [{ id: "qa", agent_id: "quality_reviewer", status: "completed",
+        message: "How should I verify ownership?", reply: "Review both allowed and forbidden cases.", created_at: time, finished_at: time }],
+    } });
+    if (suffix === "/workplace/events") return route.fulfill({ json: { eligible: status === "active", recovery: { unavailable: 1, required: status === "active", eligible: status === "active", missing: ["adaptability"] }, events: [
+      { id: "resolved", sprint_number: 1, category: "light", status: "resolved",
+        specification: { mode: "informational", agent_id: "manager", event_type: "requirement_clarification", description: "Review the milestone." } },
+      { id: "skipped", sprint_number: 2, category: "substantial", status: "skipped", failure_code: "event_references_invalid", system_unavailable: true },
+    ] } });
+    if (suffix === "/task" || suffix?.endsWith("/defence")) return route.fulfill({ json: null });
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=workplace-audit&section=workplace");
+  await expect(page.getByText("You have used all ten messages for this task.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Prepare replacement assessment" })).toBeVisible();
+  await expect(page.getByText("Evidence still needed: adaptability.")).toBeVisible();
+  await page.getByRole("button", { name: "QA Engineer" }).click();
+  await expect(page.getByText("Review both allowed and forbidden cases.")).toBeVisible();
+  await expect(page.locator(`time[datetime="${time}"]`)).toHaveCount(2);
+  await page.getByLabel("Sprint", { exact: true }).selectOption("2");
+  await page.getByLabel("Event status").selectOption("skipped");
+  await page.getByText("substantial workplace event").click();
+  await expect(page.getByText("The generated event cited invalid project evidence.")).toBeVisible();
+  await expect(page.getByText("requirement clarification")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole("complementary", { name: "Team members" })).toBeVisible();
+  status = "sprint_review";
+  await page.reload();
+  await expect(page.getByText("Team chat is unavailable during sprint review.")).toBeVisible();
+  await expect(page.getByText(/messages remaining for this core task/)).toHaveCount(0);
+});
+
+
+test("passive timing outage recovers and never hides a finalized Defence retry", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "defence-connectivity", role: "student", token: "synthetic",
+  })));
+  let timingUnavailable = false;
+  let posted = 0;
+  const defence = { id: "defence", status: "evaluation_failed", failure_code: "invalid_assessment_contract",
+    questions: [{ id: "q1", text: "Explain the transaction." }], answers: { q1: "Saved answer." },
+    answer_revision: 5, accepted_work: [], server_time: new Date().toISOString() };
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const suffix = new URL(route.request().url()).pathname.split("/workspaces/connectivity")[1];
+    if (suffix === "") return route.fulfill({ json: {
+      id: "connectivity", title: "Connectivity fixture", status: "sprint_review", locked_stack: [],
+      sprints: [{ number: 3, name: "Sprint 3", status: "review", planned_days: 7, accepted_tasks: 5,
+        review_ready: true, slots: Array.from({ length: 5 }, (_, index) => ({ id: String(index), status: "accepted", objective: "Test" })) }],
+    } });
+    if (suffix === "/timing") {
+      if (timingUnavailable) return route.abort("connectionrefused");
+      return route.fulfill({ json: { status: "sprint_review", planned_seconds: 2419200, elapsed_seconds: 20,
+        pause_count: 0, sprints: [{ number: 3, overdue: false, remaining_seconds: 100 }] } });
+    }
+    if (suffix === "/sprints/3/defence") return route.fulfill({ json: defence });
+    if (suffix === "/sprints/3/defence/evaluate") {
+      expect(route.request().method()).toBe("POST");
+      posted++;
+      return route.abort("connectionrefused");
+    }
+    if (suffix === "/task") return route.fulfill({ json: null });
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=connectivity&section=reviews");
+  const retry = page.getByRole("button", { name: "Retry evaluation" });
+  await expect(retry).toBeEnabled();
+  timingUnavailable = true;
+  const warning = page.getByText("Could not refresh internship timing.", { exact: false });
+  await expect(warning).toBeVisible();
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  await expect.poll(() => posted).toBe(1);
+  await expect(retry).toBeEnabled();
+  timingUnavailable = false;
+  await expect(warning).toHaveCount(0);
+  await expect(retry).toBeEnabled();
+  expect(posted).toBe(1);
 });

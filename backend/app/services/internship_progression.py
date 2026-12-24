@@ -128,23 +128,47 @@ def apply_evaluation(db: Session, student: str, workspace_id: UUID, result: Eval
     consider_sprint_review(db, workspace, sprint)
 
 
-def workplace_review_blockers(db: Session, workspace_id: UUID, sprint_number: int) -> list[UUID]:
-    return list(db.scalars(select(WorkplaceEvent.id).where(
+def workplace_review_events(db: Session, workspace_id: UUID, sprint_number: int) -> list[WorkplaceEvent]:
+    return list(db.scalars(select(WorkplaceEvent).where(
         WorkplaceEvent.workspace_id == workspace_id, WorkplaceEvent.sprint_number == sprint_number,
         WorkplaceEvent.status.in_(("delivered", "deferred")), WorkplaceEvent.mode != "informational",
+    ).order_by(WorkplaceEvent.created_at, WorkplaceEvent.id)))
+
+
+def workplace_review_blockers(db: Session, workspace_id: UUID, sprint_number: int) -> list[UUID]:
+    return [event.id for event in workplace_review_events(db, workspace_id, sprint_number)]
+
+
+def sprint_tasks_accepted(db: Session, workspace_id: UUID, sprint_number: int) -> bool:
+    states = list(db.scalars(select(InternshipSlot.status).where(
+        InternshipSlot.workspace_id == workspace_id, InternshipSlot.sprint_number == sprint_number,
     )))
+    return states == ["accepted"] * 5
 
 
 def consider_sprint_review(db: Session, workspace, sprint: InternshipSprint) -> None:
     if workspace.status != "active" or sprint.status != "active":
         return
     db.flush()
-    states = list(db.scalars(select(InternshipSlot.status).where(
-        InternshipSlot.workspace_id == workspace.id, InternshipSlot.sprint_number == sprint.number,
-    )))
-    if states == ["accepted"] * 5 and not workplace_review_blockers(db, workspace.id, sprint.number):
+    if sprint_tasks_accepted(db, workspace.id, sprint.number) and not workplace_review_blockers(db, workspace.id, sprint.number):
+        if sprint.number == 4:
+            from app.services.internship_workplace_events import recovery_state
+            if recovery_state(db, workspace, sprint)["required"]:
+                return
         sprint.status = "review"
         workspace.status = "sprint_review"
+        db.flush()
+
+
+def reconcile_sprint_review(db: Session, workspace) -> None:
+    """Recover an eligible active sprint under the existing student write lock."""
+    if workspace.status != "active":
+        return
+    sprint = db.scalar(select(InternshipSprint).where(
+        InternshipSprint.workspace_id == workspace.id, InternshipSprint.status == "active",
+    ))
+    if sprint:
+        consider_sprint_review(db, workspace, sprint)
 
 
 def apply_sprint_review(db: Session, student: str, workspace_id: UUID, result: FinalizedSprintReview) -> None:

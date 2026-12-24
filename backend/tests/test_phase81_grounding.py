@@ -39,7 +39,7 @@ def test_scope_cannot_add_uncited_sprint_and_real_pair_is_accepted():
 
 def test_generic_answer_is_rejected_as_demonstrated_even_when_cited():
     finding = SimpleNamespace(question_id="q1", status="demonstrated", strengths=[],
-                              evidence_refs=["answer:q1"])
+                              evidence_refs=["answer:q1"], answer_evidence_ids=[], answer_excerpts=[])
     result = SimpleNamespace(findings=[finding])
     with pytest.raises(ValueError, match="demonstrated_requires_specific_answer_evidence"):
         validate_assessment(result, {}, [{"id": "q1", "task_ref": "task:1"}], {"q1": "I tested edge cases."}, {})

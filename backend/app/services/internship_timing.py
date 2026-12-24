@@ -141,6 +141,11 @@ def transition(db, student, workspace_id, action, reason=None, request_id=None):
         publish_deferred(db, student, workspace_id)
         from app.services.internship_defence import publish_deferred_review
         publish_deferred_review(db, student, workspace)
+        from app.services.internship_workplace_responses import deliver_completed_responses
+        from app.services.internship_progression import reconcile_sprint_review
+
+        deliver_completed_responses(db, workspace)
+        reconcile_sprint_review(db, workspace)
     elif action == "discontinue" and state in {"active", "paused", "sprint_review"}:
         if not reason:
             fail(422, "DISCONTINUATION_REASON_REQUIRED")

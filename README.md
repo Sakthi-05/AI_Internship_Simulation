@@ -39,7 +39,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env
 alembic upgrade head
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 In a second terminal:
@@ -52,8 +52,8 @@ npm run dev
 ```
 
 Frontend: http://localhost:5173
-API: http://localhost:8000
-Swagger: http://localhost:8000/docs
+API: http://127.0.0.1:8000
+Swagger: http://127.0.0.1:8000/docs
 
 PowerShell helpers are in `scripts/`.
 

@@ -107,6 +107,52 @@ function AcceptedArtifact({ workspaceId, artifact }) {
 const slotLabels = { accepted: "fully approved", conditional_pass: "conditionally approved",
   awaiting_evaluation: "awaiting evaluation", revision_required: "revision required" };
 
+function SprintCompletion({ workspace, sprint, timing, section, refresh, mutable }) {
+  if (!sprint) return null;
+  const accepted = sprint.accepted_tasks ?? sprint.slots.filter(slot => slot.status === "accepted").length;
+  const complete = sprint.slots.length > 0 && accepted === sprint.slots.length;
+  const blockers = sprint.outstanding_workplace_actions ?? [];
+  const clock = timing?.sprints.find(item => item.number === sprint.number);
+  const ready = sprint.review_ready ?? (workspace.status === "sprint_review" && sprint.status === "review");
+  if (!complete && !ready && section !== "reviews") return null;
+  const link = destination => workspaceUrl(workspace.id, destination);
+  return <section className="card space-y-3 p-5">
+    <h2 className="text-lg font-semibold">Sprint {sprint.number} completion</h2>
+    <p>{accepted} of {sprint.slots.length} core tasks fully approved.</p>
+    {!complete && !ready && <>
+      <p>Finish all remaining core tasks and resolve any required workplace actions to open Technical Defence.</p>
+      <Link className="underline" to={link("tasks")}>Open tasks</Link>
+    </>}
+    {blockers.length > 0 ? <>
+      <p role="status">Complete the {blockers.length === 1 ? "required workplace action" : blockers.length + " required workplace actions"} before Technical Defence can open.</p>
+      <ul className="space-y-2">{blockers.map(item => <li key={item.id} className="rounded border border-current/20 p-3">
+        <strong>{item.status === "deferred" ? "Workplace action awaiting delivery" :
+          item.mode === "acknowledgement" ? "Acknowledgement required" : "Workplace response required"}</strong>
+        {item.description && <p>{item.description}</p>}
+        {item.action && <p>{item.action}</p>}
+      </li>)}</ul>
+      <Link className="btn-primary inline-block" to={link("workplace")}>Open workplace inbox</Link>
+      {workspace.status === "paused" && <p>Resume the internship from Overview to resolve the outstanding action.</p>}
+    </> : sprint.workplace_recovery_required ? <>
+      <p role="status">Workplace assessment opportunities must be completed before final Sprint Defence.</p>
+      <Link className="btn-primary inline-block" to={link("workplace")}>Open workplace inbox</Link>
+    </> : ready ? <>
+      <p role="status">Technical Defence is ready. Complete the review to unlock {sprint.number === workspace.sprints.length ? "the final internship report" : "Sprint " + (sprint.number + 1)}.</p>
+      {section !== "reviews" && <Link className="btn-primary inline-block" to={link("reviews")}>Open sprint review</Link>}
+    </> : workspace.status === "paused" ? <>
+      <p role="status">Resume the internship to continue sprint completion.</p>
+      {section !== "overview" && <Link className="underline" to={link("overview")}>Open internship overview</Link>}
+    </> : complete ? <>
+      <p role="status">All required tasks are approved. Checking saved sprint progression.</p>
+      <button className="btn-secondary" disabled={!mutable} onClick={() => refresh().catch(() => {})}>Refresh sprint progression</button>
+    </> : null}
+    {clock?.overdue && <div role="alert">
+      <p>The sprint time budget is overdue. Request an extension before starting or evaluating Technical Defence.</p>
+      {section !== "overview" && <Link className="underline" to={link("overview")}>Open timing and extension controls</Link>}
+    </div>}
+  </section>;
+}
+
 function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, statusCheck, lifecycleRevision,
   run, refresh, transition, section, history, profile }) {
   const [selectedTask, setSelectedTask] = useState(null);
@@ -148,6 +194,8 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
         <Link className="underline" to={workspaceUrl(workspace.id, "brief")}>View accepted project brief</Link>
       </section>
       <InternshipTiming workspace={workspace} timing={timing} statusCheck={statusCheck} transition={transition} busy={busy} defenceRunning={defenceRunning} />
+      {section === "overview" && !terminal && <SprintCompletion workspace={workspace} sprint={currentSprint} timing={timing}
+        section={section} refresh={refresh} mutable={mutable} />}
       {!terminal && <section className="card space-y-3 p-5">
         <h2 className="text-lg font-semibold">Current assignment</h2>
         {task?.task && <p>{task.task.title} · Current task difficulty · {humanize(task.task.difficulty)}</p>}
@@ -173,6 +221,8 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
             </li>)}</ol>
         </details>)}
       </nav>
+      {section === "tasks" && !terminal && <SprintCompletion workspace={workspace} sprint={currentSprint} timing={timing}
+        section={section} refresh={refresh} mutable={mutable} />}
       {!terminal && <TaskPanel workspace={workspace} assigned={task} busy={busy} run={run} canWork={canWork}
         recovery={section === "tasks" && <AssignmentRecovery assigned={task} preparing={preparing} blocked={retryBlock}
           run={run} workspaceId={["paused", "active"].includes(workspace.status) && !statusCheck ? workspace.id : null} />} />}
@@ -201,15 +251,15 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
     </div>
     <div className="iw-panel" hidden={section !== "workplace"}>
       <InternshipWorkplace workspace={workspace} task={task} refresh={refresh} mutable={mutable}
-        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} />
+        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} defenceRunning={defenceRunning} />
     </div>
     <div className="iw-panel" hidden={section !== "reviews"}>
       <section className="card space-y-2 p-5">
         <h2 className="text-lg font-semibold">Sprint progression</h2>
         <ol>{workspace.sprints.map(sprint => <li key={sprint.number}>Sprint {sprint.number} · {sprint.name} · {humanize(sprint.status)}</li>)}</ol>
-        {!terminal && currentSprint?.status === "active" &&
-          <p>Sprint review opens after all core tasks are fully approved and required workplace actions are resolved.</p>}
       </section>
+      {section === "reviews" && !terminal && <SprintCompletion workspace={workspace} sprint={currentSprint} timing={timing}
+        section={section} refresh={refresh} mutable={mutable} />}
       {workspace.sprints.filter(sprint => sprint.status === "review" || sprint.status === "completed").map(sprint =>
         <InternshipDefence key={sprint.number} workspace={workspace} sprint={sprint} refresh={refresh} mutable={mutable}
           overdue={overdue} lifecycleRevision={lifecycleRevision} onAssessment={saveAssessment}
@@ -287,7 +337,7 @@ function OpenedWorkspace({ workspaceId }) {
   const section = workspaceSection(rawSection);
   const [history, setHistory] = useState([]);
   const [profile, setProfile] = useState(null);
-  const { data, error, notice, busy, statusCheck, lifecycleRevision, refresh, transition, runTask } = useVersionedWorkspace(workspaceId);
+  const { data, error, notice, busy, statusCheck, pollError, lifecycleRevision, refresh, transition, runTask } = useVersionedWorkspace(workspaceId);
   useEffect(() => {
     const controller = new AbortController();
     apiClient.get(base + "/history", { signal: controller.signal }).then(({ data }) => {
@@ -322,6 +372,9 @@ function OpenedWorkspace({ workspaceId }) {
   return <InternshipWorkspaceShell workspace={data.workspace} role={profile?.revision.role_label} section={section}>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
+    {pollError && !statusCheck && <div role="status" className="iw-state">
+      <p>Could not refresh internship timing. Showing the last saved status; retrying automatically.</p>
+    </div>}
     {section !== "overview" && statusCheck === "unresolved" && <div role="alert" className="iw-state">
       <p>The saved internship status could not be verified.</p>
       <button className="btn-secondary" onClick={() => transition()}>Retry status check</button>

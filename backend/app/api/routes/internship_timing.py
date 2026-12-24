@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import require_student
 from app.services.internship_timing import timing_view, transition
-from app.services.internship_workspace import owned_workspace
+from app.services.internship_workspace import reconciled_workspace
 
 router = APIRouter(prefix="/api/internships-v2/workspaces/{workspace_id}/timing", tags=["Internship timing"])
 
@@ -28,8 +28,10 @@ class Change(BaseModel):
 
 @router.get("")
 def read(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
-    workspace = owned_workspace(db, student, workspace_id)
-    return timing_view(db, workspace) | {"status": workspace.status}
+    workspace = reconciled_workspace(db, student, workspace_id)
+    response = timing_view(db, workspace) | {"status": workspace.status}
+    db.commit()
+    return response
 
 
 @router.post("")

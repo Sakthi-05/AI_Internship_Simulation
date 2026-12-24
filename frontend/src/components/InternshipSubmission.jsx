@@ -22,7 +22,7 @@ function EvaluationHistory({ model }) {
       {item.excluded && <p>Historical evidence from a superseded task specification.</p>}
       {item.failure_code && <p role="alert">{item.failure_code === "provider_authentication_failed"
         ? "The evaluation provider rejected its credentials. Your submission is saved."
-        : evaluationFailureMessage}</p>}
+        : item.failure_code.startsWith("provider_") ? "The AI service is unavailable. Your submission is saved and can be retried." : evaluationFailureMessage}</p>}
       {item.evaluation && !containsInternalDiagnostic(item.evaluation) && <div className="space-y-2">
         {item.evaluation.score != null && <p><strong>Correctness {item.evaluation.score}/100</strong></p>}
         <p>{item.evaluation.justification}</p>

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { API_BASE_URL } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { invalidateWorkspaceQueries, shouldRefreshWorkspaceForPush } from "../lib/workspaceSync";
 
-const WS_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/^http/, "ws");
+const WS_BASE = API_BASE_URL.replace(/^http/, "ws");
 
 /**
  * FEATURE 17: subscribes to /ws/companies/{id} and invalidates the relevant

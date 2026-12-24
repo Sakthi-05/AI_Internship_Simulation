@@ -40,6 +40,15 @@ class SlotView(BaseModel):
     pending_improvements: list[str]
 
 
+class SprintWorkplaceAction(BaseModel):
+    id: UUID
+    mode: str | None
+    status: str
+    action: str | None
+    description: str | None
+    acknowledged: bool
+
+
 class SprintView(BaseModel):
     number: int
     name: str
@@ -47,6 +56,10 @@ class SprintView(BaseModel):
     status: Literal["locked", "active", "review", "completed"]
     planned_days: int
     slots: list[SlotView]
+    accepted_tasks: int
+    review_ready: bool
+    outstanding_workplace_actions: list[SprintWorkplaceAction]
+    workplace_recovery_required: bool = False
 
 
 class LockedTechnology(NormalizedTechnology):
@@ -74,6 +87,8 @@ def _summary(row: InternshipWorkspace, title: str) -> dict:
 
 
 def workspace_view(db: Session, row: InternshipWorkspace) -> WorkspaceView:
+    from app.services.internship_progression import workplace_review_events
+
     candidate = owned_candidate(db, row.student_id, row.blueprint_id)
     blueprint = Blueprint.model_validate(candidate.content)
     sprints = db.scalars(select(InternshipSprint).where(
@@ -99,6 +114,8 @@ def workspace_view(db: Session, row: InternshipWorkspace) -> WorkspaceView:
                     criterion["description"] for criterion in spec.content["criteria"]
                     if criterion["classification"] == "improvement" and event.details["criteria"][criterion["id"]] == "unmet"
                 ]
+    from app.services.internship_workplace_events import recovery_state
+
     return WorkspaceView(
         **_summary(row, blueprint.title), blueprint=blueprint,
         profile_revision_id=candidate.profile_revision_id, confirmed_stack_id=candidate.confirmed_stack_id,
@@ -110,6 +127,17 @@ def workspace_view(db: Session, row: InternshipWorkspace) -> WorkspaceView:
                 number=sprint.number, name=SPRINT_NAMES[sprint.number - 1],
                 milestone=blueprint.milestones[sprint.number - 1].description,
                 status=sprint.status, planned_days=SPRINT_DAYS,
+                accepted_tasks=sum(slot.sprint_number == sprint.number and slot.status == "accepted" for slot in slots),
+                review_ready=row.status == "sprint_review" and sprint.status == "review",
+                workplace_recovery_required=(sprint.status == "active" and sprint.number == 4
+                    and recovery_state(db, row, sprint)["required"]),
+                outstanding_workplace_actions=[
+                    SprintWorkplaceAction(
+                        id=event.id, mode=event.mode, status=event.status, acknowledged=event.acknowledged_at is not None,
+                        action=(event.specification or {}).get("action") if event.delivered_at else None,
+                        description=(event.specification or {}).get("description") if event.delivered_at else None,
+                    ) for event in workplace_review_events(db, row.id, sprint.number)
+                ] if sprint.status == "active" else [],
                 slots=[
                     SlotView(id=slot.id, framework_slot_id=slot.framework_slot_id, sequence=slot.sequence,
                              status=slot.status, objective=slot.coverage["objective"],
@@ -131,10 +159,27 @@ def owned_workspace(db: Session, student: str, workspace_id: UUID) -> Internship
 
 
 def current_workspace(db: Session, student: str) -> WorkspaceView | None:
+    from app.services.internship_progression import reconcile_sprint_review
+
+    lock_student(db, student, require_active_student=True)
     row = db.scalar(select(InternshipWorkspace).where(
         InternshipWorkspace.student_id == student, InternshipWorkspace.status.in_(IN_PROGRESS_WORKSPACE_STATES),
     ))
-    return workspace_view(db, row) if row else None
+    if row:
+        reconcile_sprint_review(db, row)
+    response = workspace_view(db, row) if row else None
+    db.commit()
+    return response
+
+
+def reconciled_workspace(db: Session, student: str, workspace_id: UUID) -> InternshipWorkspace:
+    """Read current owner state and reconcile eligible sprint progression before returning."""
+    from app.services.internship_progression import reconcile_sprint_review
+
+    lock_student(db, student, require_active_student=True)
+    row = owned_workspace(db, student, workspace_id)
+    reconcile_sprint_review(db, row)
+    return row
 
 
 def history(db: Session, student: str, limit: int, offset: int) -> list[WorkspaceSummary]:
