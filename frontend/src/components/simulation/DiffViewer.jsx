@@ -80,20 +80,20 @@ export default function DiffViewer({ original, updated, readOnly = false }) {
       <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-surface-2/50">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-text">Diff Viewer</span>
-          <span className="text-[10px] text-status-completed">+{stats.added}</span>
-          <span className="text-[10px] text-status-blocked">-{stats.removed}</span>
+          <span className="text-[11px] text-status-completed">+{stats.added}</span>
+          <span className="text-[11px] text-status-blocked">-{stats.removed}</span>
         </div>
-        <div className="flex gap-2 text-[10px]">
+        <div className="flex gap-2 text-[11px]">
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-status-blocked/40 inline-block" /> Removed</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-status-completed/40 inline-block" /> Added</span>
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-surface-2 inline-block" /> Unchanged</span>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-[#1e1e1e] text-[12px] font-mono">
+      <div className="flex-1 overflow-auto bg-surface text-[12px] font-mono">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="text-[10px] text-text-faint border-b border-border/20">
+            <tr className="text-[11px] text-text-faint border-b border-border/20">
               <th className="w-10 px-2 py-1 text-right">#</th>
               <th className="px-2 py-1 text-left w-[45%]">Original</th>
               <th className="w-10 px-2 py-1 text-right">#</th>
@@ -106,18 +106,18 @@ export default function DiffViewer({ original, updated, readOnly = false }) {
                 key={i}
                 className={
                   d.type === "removed"
-                    ? "bg-[#3d1f1f]"
+                    ? "bg-status-blocked/10"
                     : d.type === "added"
-                      ? "bg-[#1f3d2a]"
+                      ? "bg-status-completed/10"
                       : d.type === "changed"
-                        ? "bg-[#3d3a1f]"
+                        ? "bg-status-warning/10"
                         : ""
                 }
               >
                 <td className="px-2 py-0.5 text-right text-text-faint/40 select-none">{d.origNum || ""}</td>
-                <td className="px-2 py-0.5 text-[#d4d4d4] whitespace-pre">{d.orig ?? ""}</td>
+                <td className="px-2 py-0.5 text-text whitespace-pre">{d.orig ?? ""}</td>
                 <td className="px-2 py-0.5 text-right text-text-faint/40 select-none">{d.updNum || ""}</td>
-                <td className="px-2 py-0.5 text-[#d4d4d4] whitespace-pre">{d.upd ?? ""}</td>
+                <td className="px-2 py-0.5 text-text whitespace-pre">{d.upd ?? ""}</td>
               </tr>
             ))}
           </tbody>
@@ -130,7 +130,7 @@ export default function DiffViewer({ original, updated, readOnly = false }) {
           onChange={(e) => setOrigText(e.target.value)}
           readOnly={readOnly}
           placeholder="Original code..."
-          className="flex-1 bg-[#1a1a2e] text-[#d4d4d4] p-2 rounded text-[11px] font-mono resize-none border border-border/20 outline-none"
+          className="flex-1 bg-surface-3 text-text p-2 rounded text-[11px] font-mono resize-none border border-border/20 outline-none"
           rows={3}
         />
         <textarea
@@ -138,7 +138,7 @@ export default function DiffViewer({ original, updated, readOnly = false }) {
           onChange={(e) => setUpdText(e.target.value)}
           readOnly={readOnly}
           placeholder="Updated code..."
-          className="flex-1 bg-[#1a1a2e] text-[#d4d4d4] p-2 rounded text-[11px] font-mono resize-none border border-border/20 outline-none"
+          className="flex-1 bg-surface-3 text-text p-2 rounded text-[11px] font-mono resize-none border border-border/20 outline-none"
           rows={3}
         />
       </div>

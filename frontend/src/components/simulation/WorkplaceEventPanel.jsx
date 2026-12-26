@@ -10,14 +10,14 @@ export default function WorkplaceEventPanel({ events, activeEvent, onRespond, is
   if (!events || events.length === 0) {
     return (
       <div className="card flex h-full flex-col overflow-hidden">
-        <div className="border-b border-white/[0.06] bg-white/[0.02] p-3.5">
+        <div className="border-b border-border bg-surface-3 p-3.5">
           <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-text-faint">
             ⚡ Workplace Events
           </h3>
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="p-4 text-center text-text-muted">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-brand-500/15 to-accent-cyan/10 text-xl shadow-[0_0_30px_-10px_rgba(124,108,246,0.6)]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-3 text-xl">
               ⚡
             </div>
             <p className="text-sm font-semibold text-text">All quiet on the floor</p>
@@ -75,11 +75,11 @@ export default function WorkplaceEventPanel({ events, activeEvent, onRespond, is
   return (
     <div className="card flex h-full flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] p-3.5">
+      <div className="flex items-center justify-between border-b border-border bg-surface-3 p-3.5">
         <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-text-faint">
           ⚡ Workplace Events
         </h3>
-        <span className="chip chip-glow font-mono text-[10px]!">
+        <span className="chip chip-glow tabular-nums text-[11px]!">
           {events.length} live
         </span>
       </div>
@@ -94,9 +94,9 @@ export default function WorkplaceEventPanel({ events, activeEvent, onRespond, is
             transition={{ type: "spring", stiffness: 300, damping: 28 }}
             className={`rounded-xl border p-3 backdrop-blur-sm transition-all duration-200 ${
               event.id === activeEvent?.id
-                ? "border-brand-400/60 shadow-[0_0_32px_-10px_rgba(124,108,246,0.9)]"
+                ? "border-brand-400/60"
                 : "hover:-translate-y-px"
-            } ${eventTypeColors[event.event_type] || "border-white/[0.07] bg-white/[0.03]"}`}
+            } ${eventTypeColors[event.event_type] || "border-border bg-surface-3"}`}
           >
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
@@ -110,7 +110,7 @@ export default function WorkplaceEventPanel({ events, activeEvent, onRespond, is
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-sm">{eventTypeLabels[event.event_type] || event.event_type}</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wide ${event.status === "pending" ? "bg-status-warning/20 text-status-warning" : "bg-status-completed/20 text-status-completed"}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-[11px] tabular-nums uppercase tracking-wide ${event.status === "pending" ? "bg-status-warning/20 text-status-warning" : "bg-status-completed/20 text-status-completed"}`}>
                     {event.status}
                   </span>
                 </div>

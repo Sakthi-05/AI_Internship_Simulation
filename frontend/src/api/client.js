@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8017";
 
 // Bound requests so REST-backed views can leave their loading state and show
 // an error/retry action when the API is unreachable.
@@ -41,7 +41,7 @@ apiClient.interceptors.response.use(
       ? "The API did not respond. Check that the backend is running and retry."
       : typeof detail === "string" ? detail : detail?.message || detail?.code || JSON.stringify(detail);
     const failure = new Error(message);
-    failure.code = detail?.code;
+    failure.code = detail?.code || error?.code;
     failure.status = error?.response?.status;
     failure.detail = detail;
     return Promise.reject(failure);

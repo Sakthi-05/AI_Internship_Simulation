@@ -40,14 +40,14 @@ export default function ProgressIndicator({ simulation, progress, scenario, curr
 
           <div className="flex shrink-0 items-center gap-2">
             <div className="progress-count progress-count-done">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-text-faint">Completed</p>
-              <p className="font-mono text-base font-bold text-status-completed">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-text-faint">Completed</p>
+              <p className="tabular-nums text-base font-bold text-status-completed">
                 {progress.completed_tasks}<span className="text-xs text-text-faint">/{progress.total_tasks}</span>
               </p>
             </div>
             <div className="progress-count">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-text-faint">Remaining</p>
-              <p className="font-mono text-base font-bold text-text-muted">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-text-faint">Remaining</p>
+              <p className="tabular-nums text-base font-bold text-text-muted">
                 {progress.remaining_tasks}
               </p>
             </div>
@@ -77,13 +77,13 @@ export default function ProgressIndicator({ simulation, progress, scenario, curr
           <div className="flex items-center gap-3">
             <div className="h-2 w-2 shrink-0 rounded-full bg-brand-500" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-text-faint">Now working on</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-text-faint">Now working on</p>
               <p className="truncate text-sm font-semibold">{currentTask.title}</p>
             </div>
             {currentTask.remaining_time && (
               <div className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-right ${currentTask.deadline_missed ? "border-status-blocked/25 bg-status-blocked/5" : currentDeadlineWarning ? "border-status-progress/25 bg-status-progress/5" : "border-border bg-white"}`}>
-                <p className="text-[9px] font-semibold uppercase tracking-wider text-text-faint">{currentTask.deadline_missed ? "Deadline" : currentDeadlineWarning ? "Due soon" : "Time left"}</p>
-                <p className={`font-mono text-xs font-bold tabular-nums ${currentTask.deadline_missed ? "text-status-blocked" : currentDeadlineWarning ? "text-status-progress" : "text-text"}`}>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-faint">{currentTask.deadline_missed ? "Deadline" : currentDeadlineWarning ? "Due soon" : "Time left"}</p>
+                <p className={`tabular-nums text-xs font-bold ${currentTask.deadline_missed ? "text-status-blocked" : currentDeadlineWarning ? "text-status-progress" : "text-text"}`}>
                   {currentTask.deadline_missed ? "Expired" : currentTask.remaining_time.formatted.replace(/^Warning:\s*/, "")}
                 </p>
               </div>
@@ -118,7 +118,7 @@ function ScenarioProgressTab({ scenario, isActive, isCompleted }) {
           {scenario.title.length > 20 ? scenario.title.slice(0, 20) + "..." : scenario.title}
         </span>
         {isCompleted ? (
-          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-status-completed text-[10px] text-white">✓</span>
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-status-completed text-[11px] text-white">✓</span>
         ) : isActive ? (
           <span className="h-2 w-2 shrink-0 rounded-full bg-brand-500" />
         ) : null}
@@ -131,7 +131,7 @@ function ScenarioProgressTab({ scenario, isActive, isCompleted }) {
           transition={{ duration: 0.6 }}
         />
       </div>
-      <p className="mt-1 text-[10px] font-medium">
+      <p className="mt-1 text-[11px] font-medium">
         {scenario.completed_tasks} / {scenario.total_tasks} tasks
       </p>
     </motion.button>

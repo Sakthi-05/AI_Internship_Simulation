@@ -10,6 +10,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.models.company import Company
 from app.models.project import Project
 from app.models.project_state import ProjectState
+from app.services.manager_satisfaction import manager_assessment
 from app.schemas.project import ProjectRead, ProjectStateRead
 
 router = APIRouter(prefix="/api/projects", tags=["Projects"])
@@ -57,4 +58,6 @@ def get_project_state(
     state = db.execute(stmt).scalar_one_or_none()
     if state is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project state not found")
-    return state
+    result = ProjectStateRead.model_validate(state)
+    result.manager_satisfaction_category, result.manager_satisfaction_reason = manager_assessment(state)
+    return result

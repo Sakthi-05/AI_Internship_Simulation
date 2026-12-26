@@ -27,10 +27,10 @@ function AssessmentFeedback({ evaluation }) {
   return (
     <div className="mt-3 space-y-2">
       {answers.map((answer, index) => (
-        <article key={answer.question_id || `${answer.competency || "answer"}-${index}`} className="rounded-xl border border-white/[0.06] bg-ink/40 p-3">
+        <article key={answer.question_id || `${answer.competency || "answer"}-${index}`} className="rounded-xl border border-border bg-ink/40 p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-text-faint">{answer.competency?.replaceAll("_", " ") || "Assessment question"}</p>
-            <span className="chip font-mono">{scoreLabel(answer.score)}</span>
+            <span className="chip tabular-nums">{scoreLabel(answer.score)}</span>
           </div>
           {answer.question && <p className="mt-2 text-sm text-text">{answer.question}</p>}
           {answer.response && <p className="mt-2 text-xs text-text-muted"><span className="font-semibold text-text">Your answer:</span> {answer.response}</p>}
@@ -49,7 +49,7 @@ function CompetencyComparison({ attempts }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[34rem] text-left text-xs">
         <thead>
-          <tr className="border-b border-white/[0.08] text-text-faint">
+          <tr className="border-b border-border text-text-faint">
             <th className="py-2 pr-3 font-semibold">Competency</th>
             {attempts.map((attempt) => (
               <th key={attempt.attempt_id} className="px-2 py-2 font-medium">{formatDate(attempt.completed_at)}</th>
@@ -58,10 +58,10 @@ function CompetencyComparison({ attempts }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.name} className="border-b border-white/[0.04] last:border-0">
+            <tr key={row.name} className="border-b border-border last:border-0">
               <th scope="row" className="py-2 pr-3 font-medium capitalize text-text-muted">{row.name.replaceAll("_", " ")}</th>
               {row.values.map((entry, index) => (
-                <td key={`${row.name}-${attempts[index].attempt_id}`} className="px-2 py-2 font-mono text-text-muted">
+                <td key={`${row.name}-${attempts[index].attempt_id}`} className="px-2 py-2 tabular-nums text-text-muted">
                   {entry.label}
                 </td>
               ))}
@@ -179,7 +179,7 @@ export default function AssessmentHistory() {
                   key={item.attempt_id}
                   aria-pressed={selected}
                   onClick={() => selectAttempt(item.attempt_id)}
-                  className={`rounded-xl border p-3 text-left transition-colors ${selected ? "border-brand-400/50 bg-brand-500/10" : "border-white/[0.06] bg-white/[0.02] hover:border-brand-400/30"}`}
+                  className={`rounded-xl border p-3 text-left transition-colors ${selected ? "border-brand-400/50 bg-brand-500/10" : "border-border bg-surface-3 hover:border-brand-400/30"}`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-text">{formatDate(item.completed_at)}</span>
@@ -194,7 +194,7 @@ export default function AssessmentHistory() {
 
           {historyLoading && <p className="text-xs text-text-faint" role="status">Loading another page…</p>}
 
-          <div className="border-t border-white/[0.07] pt-4">
+          <div className="border-t border-border pt-4">
             {resultLoading && <p className="py-3 text-xs text-text-faint" role="status">Loading selected assessment…</p>}
             {resultError && (
               <div className="rounded-xl border border-status-blocked/25 bg-status-blocked/[0.06] p-3 text-xs text-status-blocked" role="alert">
@@ -209,7 +209,7 @@ export default function AssessmentHistory() {
                   <span className="chip capitalize">{selectedResult.historical_data_status || "Historical status unavailable"}</span>
                 </div>
                 {selectedResult.historical_data_status === "legacy" && (
-                  <p className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs text-text-muted">
+                  <p className="rounded-lg border border-border bg-surface-3 px-3 py-2 text-xs text-text-muted">
                     Some historical information may not have been retained for this assessment. Missing values are shown as unavailable.
                   </p>
                 )}
@@ -228,9 +228,9 @@ export default function AssessmentHistory() {
                   <h4 className="text-[11px] font-semibold uppercase tracking-wider text-text-faint">Competency results</h4>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {selectedCompetencyRows.map((row) => (
-                      <div key={row.name} className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-xs">
+                      <div key={row.name} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-3 px-3 py-2 text-xs">
                         <span className="capitalize text-text-muted">{row.name.replaceAll("_", " ")}</span>
-                        <span className="font-mono text-text">{row.values[0].label}</span>
+                        <span className="tabular-nums text-text">{row.values[0].label}</span>
                       </div>
                     ))}
                     {selectedCompetencyRows.length === 0 && <p className="text-xs text-text-faint">Unavailable</p>}
@@ -249,7 +249,7 @@ export default function AssessmentHistory() {
           </div>
 
           {comparisonAttempts.length > 1 && (
-            <div className="border-t border-white/[0.07] pt-4">
+            <div className="border-t border-border pt-4">
               <h3 className="font-display text-sm font-semibold text-text">Competency comparison</h3>
               <p className="mt-1 text-xs text-text-faint">Scores are compared across the attempts on this page. Missing values are not treated as zero.</p>
               <div className="mt-2"><CompetencyComparison attempts={comparisonAttempts} /></div>
@@ -257,7 +257,7 @@ export default function AssessmentHistory() {
           )}
 
           {pagination && history.total > history.limit && (
-            <div className="flex items-center justify-between border-t border-white/[0.07] pt-3">
+            <div className="flex items-center justify-between border-t border-border pt-3">
               <p className="text-xs text-text-faint">Showing {history.offset + 1}–{Math.min(history.offset + history.items.length, history.total)} of {history.total}</p>
               <div className="flex gap-2">
                 <button type="button" className="btn-ghost" disabled={!pagination.canPrevious || historyLoading} onClick={() => setOffset(pagination.previousOffset)}>Previous</button>
@@ -273,8 +273,8 @@ export default function AssessmentHistory() {
 
 function HistoricalField({ label, value }) {
   return (
-    <div className="rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-text-faint">{label}</p>
+    <div className="rounded-lg border border-border bg-surface-3 px-3 py-2">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-text-faint">{label}</p>
       <p className="mt-1 text-xs text-text-muted">{displayHistoricalValue(value)}</p>
     </div>
   );

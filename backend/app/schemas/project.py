@@ -2,9 +2,10 @@ import uuid
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import DifficultyLevel, ProjectStatus
+from app.models.project_state import satisfaction_category
 
 
 class ProjectRead(BaseModel):
@@ -41,3 +42,8 @@ class ProjectStateRead(BaseModel):
     manager_satisfaction: int
     team_satisfaction: int
     current_sprint_number: int
+
+    manager_satisfaction_category: str = Field(
+        default_factory=lambda data: satisfaction_category(data["manager_satisfaction"])
+    )
+    manager_satisfaction_reason: str | None = None

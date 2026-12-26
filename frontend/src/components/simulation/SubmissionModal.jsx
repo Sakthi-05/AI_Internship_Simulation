@@ -76,7 +76,7 @@ export default function SubmissionModal({ task, onClose, onSubmit, isSubmitting,
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="submission-title">
       <motion.div
-        className="absolute inset-0 z-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 z-0 bg-text/50 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         onClick={onClose}
@@ -85,10 +85,10 @@ export default function SubmissionModal({ task, onClose, onSubmit, isSubmitting,
         initial={{ opacity: 0, scale: 0.94, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="card relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden border-brand-400/25! shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9),0_0_60px_-20px_rgba(124,108,246,0.6)]"
+        className="card relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden border-brand-400/25! shadow-xl"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-brand-500/15 to-transparent" />
-        <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.06] p-4">
+
+        <div className="relative flex items-center justify-between gap-3 border-b border-border p-4">
           <div>
             <p className="eyebrow">Ship it 🚀</p>
             <h2 id="submission-title" className="font-display text-lg font-bold">

@@ -146,7 +146,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
     <section className="card overflow-hidden">
       <button
         type="button"
-        className="flex w-full items-center justify-between p-5 text-left transition hover:bg-white/[0.02]"
+        className="flex w-full items-center justify-between p-5 text-left transition hover:bg-surface-3"
         onClick={() => setOpen((prev) => !prev)}
       >
         <span>
@@ -162,7 +162,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
       </button>
 
       {open && (
-        <div className="space-y-4 border-t border-white/[0.06] p-5">
+        <div className="space-y-4 border-t border-border p-5">
           {/* Header Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -187,7 +187,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
               <label className="flex items-center gap-2 text-xs text-text-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  className="rounded border-white/20 bg-ink/50 text-brand-500"
+                  className="rounded border-border bg-ink/50 text-brand-500"
                   checked={filters.include_inactive}
                   onChange={(e) =>
                     setFilters((f) => ({ ...f, include_inactive: e.target.checked }))
@@ -232,7 +232,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
           <div className="overflow-x-auto">
             <table className="table-premium w-full min-w-[800px] text-left text-sm">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-ink/40 text-[10px] uppercase tracking-wider text-text-faint">
+                <tr className="border-b border-border bg-ink/40 text-[11px] uppercase tracking-wider text-text-faint">
                   <th className="p-3">Company Name</th>
                   <th className="p-3">Type & Scale</th>
                   <th className="p-3">Industry / Dept</th>
@@ -245,7 +245,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
                 {templates.map((tpl) => (
                   <tr
                     key={tpl.id}
-                    className="border-b border-white/[0.04] last:border-0 hover:bg-white/[0.01]"
+                    className="border-b border-border last:border-0 hover:bg-surface-3"
                   >
                     <td className="p-3">
                       <p className="font-medium text-text">{tpl.name}</p>
@@ -263,13 +263,13 @@ export default function CompanyTemplates({ defaultOpen = true }) {
                         {tpl.technology_stack?.slice(0, 4).map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-md bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-text-muted border border-white/[0.05]"
+                            className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] text-text-muted border border-border"
                           >
                             {tech}
                           </span>
                         ))}
                         {(tpl.technology_stack?.length || 0) > 4 && (
-                          <span className="text-[10px] text-text-faint">
+                          <span className="text-[11px] text-text-faint">
                             +{tpl.technology_stack.length - 4}
                           </span>
                         )}
@@ -316,7 +316,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
 
           {/* Pagination */}
           {pagination.pages > 1 && (
-            <div className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-text-muted">
+            <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-text-muted">
               <span>
                 Page {pagination.page} of {pagination.pages} ({pagination.total} total)
               </span>
@@ -345,7 +345,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
           {modalMode && (
             <div className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4 backdrop-blur-sm">
               <div className="card w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                <div className="flex items-center justify-between border-b border-border pb-3">
                   <h3 className="font-display text-lg font-semibold">
                     {modalMode === "create" ? "Create Reusable Company Template" : "Edit Company Template"}
                   </h3>
@@ -443,7 +443,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
                       onChange={(e) => handleFormChange("technology_stack", e.target.value)}
                       placeholder="Comma-separated: Python, FastAPI, React, PostgreSQL"
                     />
-                    <p className="mt-0.5 text-[10px] text-text-faint">
+                    <p className="mt-0.5 text-[11px] text-text-faint">
                       Separate technologies with commas
                     </p>
                   </div>
@@ -476,7 +476,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
                     )}
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.06]">
+                  <div className="flex justify-end gap-2 pt-3 border-t border-border">
                     <button
                       type="button"
                       className="btn-ghost"
@@ -509,7 +509,7 @@ export default function CompanyTemplates({ defaultOpen = true }) {
                   Deactivating will hide this template from new simulations. Existing student simulations
                   and generated historical records will not be affected.
                 </p>
-                <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.06]">
+                <div className="flex justify-end gap-2 pt-3 border-t border-border">
                   <button
                     type="button"
                     className="btn-ghost"

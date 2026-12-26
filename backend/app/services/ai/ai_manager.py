@@ -17,6 +17,7 @@ from app.models.manager import Manager
 from app.models.message import Message
 from app.models.project import Project
 from app.models.project_state import ProjectState
+from app.services.manager_satisfaction import manager_assessment
 from app.services.ai.ai_service import AIService
 
 _PERSONALITY_VOICE = {
@@ -33,7 +34,7 @@ def _state_summary(state: ProjectState | None) -> str:
     return (
         f"completed_tasks={state.completed_tasks}, pending_tasks={state.pending_tasks}, "
         f"missed_deadlines={state.missed_deadlines}, bug_count={state.bug_count}, "
-        f"manager_satisfaction={state.manager_satisfaction}/100, "
+        f"manager_satisfaction={manager_assessment(state).category}, "
         f"team_satisfaction={state.team_satisfaction}/100, "
         f"stress_level={state.stress_level}/100, current_sprint={state.current_sprint_number}/4"
     )

@@ -121,7 +121,7 @@ export default function WorkplaceSimulation({
           </form>
         )}
         {phase === "verify" && (
-          <p className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-text-muted">
+          <p className="rounded-lg border border-border bg-surface-3 p-3 text-xs text-text-muted">
             Your adaptation is saved. Submit task work that meets criteria version {change.criteria_version_number ?? "—"} to provide verifiable evidence.
           </p>
         )}
@@ -135,11 +135,11 @@ export default function WorkplaceSimulation({
               <div key={event.id} className="workplace-other-event rounded-lg border p-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm text-text">{event.title || event.event_type}</p>
-                  <span className="text-[10px] capitalize text-text-faint">{event.status}</span>
+                  <span className="text-[11px] capitalize text-text-faint">{event.status}</span>
                 </div>
                 <p className="text-xs text-text-muted">{event.message}</p>
                 {(event.subsequent_actions || []).filter((item) => item.action === "adapted_work").map((item, index) => (
-                  <div key={`${item.at || index}-${index}`} className="mt-2 border-t border-white/[0.06] pt-2">
+                  <div key={`${item.at || index}-${index}`} className="mt-2 border-t border-border pt-2">
                     <p className="text-[11px] text-text-faint">Adaptation saved for criteria v{item.criteria_version_number ?? "?"}</p>
                     <p className="text-xs text-text-muted">{item.detail}</p>
                   </div>
@@ -158,7 +158,7 @@ export default function WorkplaceSimulation({
 
 function AssessmentSummary({ assessment }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] p-3 text-sm">
+    <div className="rounded-xl border border-border p-3 text-sm">
       <p className="text-xs uppercase tracking-wider text-text-faint">Soft-skill evidence</p>
       <p className="mt-2">Communication: {observationLabel(assessment.communication)}</p>
       <p>Adaptability: {observationLabel(assessment.adaptability)}</p>
@@ -174,7 +174,7 @@ function AssessmentSummary({ assessment }) {
 function RequirementPopup({ event, onAcknowledge, isAcknowledging }) {
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="requirement-change-title">
-      <div className="fixed inset-0 bg-black/70" />
+      <div className="fixed inset-0 bg-text/50" />
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -186,7 +186,7 @@ function RequirementPopup({ event, onAcknowledge, isAcknowledging }) {
         </div>
         <p className="text-sm text-text-muted">{event.message}</p>
         {event.original_requirement && (
-          <div className="rounded-lg border border-white/[0.06] p-3">
+          <div className="rounded-lg border border-border p-3">
             <p className="text-xs text-text-faint">Previous criteria</p>
             <p className="mt-1 whitespace-pre-wrap text-sm text-text-muted line-through">{event.original_requirement}</p>
           </div>

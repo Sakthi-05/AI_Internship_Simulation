@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -297,8 +297,18 @@ async def test_review_by_manager_progresses_when_current_task_id_desynced(db_ses
     db_session.add(ai_review)
     db_session.commit()
 
+    # A decision after the deadline must use the student's submission time.
+    ver.submitted_at -= timedelta(days=2)
+    task1.deadline = ver.submitted_at + timedelta(hours=1)
+    db_session.flush()
     service = ReviewService(MockAIService())
     res = await service.review_by_manager(db_session, ver)
+
+    state = db_session.scalar(select(ProjectState).where(ProjectState.project_id == project.id))
+    manager = db_session.scalar(select(Manager).where(Manager.company_id == project.company_id))
+    assert state.manager_satisfaction == manager.satisfaction_score == 72
+    assert state.completed_tasks == 1
+    assert state.missed_deadlines == 0
 
     assert res["manager_result"] == "approved"
     assert res["final_task_status"] == "completed"
@@ -311,3 +321,52 @@ async def test_review_by_manager_progresses_when_current_task_id_desynced(db_ses
 
     db_session.refresh(p1)
     assert p1.status == TaskStatus.COMPLETED
+
+
+def test_manager_communication_and_deadlines(db_session, mock_sim_setup):
+    from app.api.routes.projects import get_project_state
+    from app.services.activity_log_service import log_activity
+    from app.services.manager_satisfaction import manager_assessment
+
+    db = db_session
+    sim = mock_sim_setup["simulation"]
+    now = datetime.now(timezone.utc)
+    sim.status = SimulationStatus.IN_PROGRESS
+    sim.started_at = now - timedelta(days=4)
+    task = Task(sprint_id=mock_sim_setup["sprint"].id, sequence=1, title="Delivered", description="Example",
+                status=TaskStatus.COMPLETED, completed_at=now - timedelta(days=2),
+                deadline=now, priority=TaskPriority.MEDIUM, task_type=TaskType.CODING,
+                difficulty=DifficultyLevel.BEGINNER)
+    db.add(task)
+    db.flush()
+    db.add(SimulationTaskPath(simulation_id=sim.id, task_id=task.id, sequence=1,
+                              status=TaskStatus.COMPLETED))
+    db.flush()
+    state = db.scalar(select(ProjectState).where(ProjectState.project_id == sim.project_id))
+
+    def log(action, hours, sender="student"):
+        entry = log_activity(db, sim.company_id, sim.student_id, action, sender_type=sender)
+        entry.created_at = now - timedelta(hours=hours)
+        db.flush()
+
+    def category():
+        return manager_assessment(state, now=now).category
+
+    log("chat:team", 30)
+    assert category() == "Neutral"
+    log("chat:manager", 29)
+    log("chat:proactive:question", 28, "team_member")
+    log("chat:proactive:welcome", 27, "manager")
+    log("chat:proactive:checkin", 23, "manager")
+    assert category() == "Satisfied"
+    log("chat:proactive:question", 24, "manager")
+    assert category() == "Dissatisfied"
+    log("chat:manager", 2)
+    assert category() == "Satisfied"
+    task.deadline = now - timedelta(days=3)
+    db.flush()
+    assert category() == "Neutral"
+    log("chat:manager", 1)
+    assert category() == "Neutral"
+    assert get_project_state(mock_sim_setup["project"], db).manager_satisfaction_category == "Neutral"
+    assert state.manager_satisfaction == 70

@@ -51,7 +51,7 @@ export default function Timeline() {
                 className="card card-hover relative flex gap-3 p-3.5"
               >
                 <span
-                  className="absolute -left-6 top-4 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink text-[10px]"
+                  className="absolute -left-6 top-4 flex h-5 w-5 items-center justify-center rounded-full border-2 border-ink text-[11px]"
                   style={{ backgroundColor: meta.color, boxShadow: `0 0 14px 1px ${meta.color}` }}
                 />
                 <span
@@ -64,7 +64,7 @@ export default function Timeline() {
                   <p className="text-sm font-semibold">{entry.title}</p>
                   {entry.detail && <p className="truncate text-xs text-text-muted">{entry.detail}</p>}
                 </div>
-                <span className="chip shrink-0 font-mono text-[10px]!">
+                <span className="chip shrink-0 tabular-nums text-[11px]!">
                   {new Date(entry.timestamp).toLocaleString(undefined, {
                     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
                   })}
@@ -95,7 +95,7 @@ export default function Timeline() {
                 <p className="font-display text-[11px] font-bold uppercase tracking-wider text-brand-300">
                   {m.meeting_type.replace(/_/g, " ")}
                 </p>
-                <span className="chip font-mono text-[10px]!">
+                <span className="chip tabular-nums text-[11px]!">
                   📅 {m.scheduled_at ? new Date(m.scheduled_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "TBD"}
                 </span>
               </div>

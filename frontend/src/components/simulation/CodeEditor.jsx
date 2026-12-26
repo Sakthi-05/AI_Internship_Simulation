@@ -135,7 +135,7 @@ export default function CodeEditor({ task, project, onCodeChange, onWorkChange, 
           {stack.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1">
               {stack.slice(0, 5).map((tech) => (
-                <span key={tech} className="px-1.5 py-0.5 rounded bg-surface-3 text-[10px] text-text-muted">
+                <span key={tech} className="px-1.5 py-0.5 rounded bg-surface-3 text-[11px] text-text-muted">
                   {tech}
                 </span>
               ))}
@@ -145,7 +145,7 @@ export default function CodeEditor({ task, project, onCodeChange, onWorkChange, 
       )}
       <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-surface-2/50">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wide bg-status-todo/10 text-status-todo">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wide bg-status-todo/10 text-status-todo">
             {language}
           </span>
           <span className="text-xs text-text-faint">{lines.length} lines</span>
@@ -157,7 +157,7 @@ export default function CodeEditor({ task, project, onCodeChange, onWorkChange, 
           >
             A-
           </button>
-          <span className="text-[10px] text-text-faint font-mono">{fontSize}px</span>
+          <span className="text-[11px] text-text-faint font-mono">{fontSize}px</span>
           <button
             onClick={() => setFontSize((s) => Math.min(24, s + 2))}
             className="w-6 h-6 flex items-center justify-center rounded text-text-faint hover:bg-surface-2"
@@ -167,10 +167,10 @@ export default function CodeEditor({ task, project, onCodeChange, onWorkChange, 
         </div>
       </div>
 
-      <div className="flex-1 flex overflow-auto bg-[#1e1e1e]">
-        <div className="py-3 px-2 text-right select-none bg-[#1a1a2e] border-r border-border/20">
+      <div className="flex-1 flex overflow-auto bg-surface">
+        <div className="py-3 px-2 text-right select-none bg-surface-3 border-r border-border/20">
           {lines.map((_, i) => (
-            <div key={i} className="text-[11px] font-mono leading-[1.6] text-text-faint/50">
+            <div key={i} className="text-[11px] font-mono leading-[1.6] text-text-faint">
               {i + 1}
             </div>
           ))}
@@ -192,7 +192,7 @@ export default function CodeEditor({ task, project, onCodeChange, onWorkChange, 
           aria-readonly={readOnly}
           title={readOnly ? "Start the task to edit your work." : undefined}
           spellCheck={false}
-          className="flex-1 bg-transparent text-[#d4d4d4] p-3 font-mono resize-none outline-none leading-[1.6]"
+          className="flex-1 bg-transparent text-text p-3 font-mono resize-none outline-none leading-[1.6]"
           style={{ fontSize: `${fontSize}px`, tabSize: 2, minHeight: "100%" }}
         />
       </div>

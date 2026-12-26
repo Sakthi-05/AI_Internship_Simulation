@@ -19,6 +19,7 @@ from app.models.message import Message
 from app.models.manager import Manager
 from app.models.project import Project
 from app.models.project_state import ProjectState
+from app.services.manager_satisfaction import manager_assessment
 from app.models.simulation import Simulation, WorkflowEvent
 from app.models.simulation_interaction import SimulationInteraction
 from app.models.soft_skill import SoftSkillEvidence
@@ -129,7 +130,7 @@ class AgentContextManager:
                     "pending_tasks": state.pending_tasks,
                     "missed_deadlines": state.missed_deadlines,
                     "bug_count": state.bug_count,
-                    "manager_satisfaction": state.manager_satisfaction,
+                    "manager_satisfaction": manager_assessment(state).category,
                     "team_satisfaction": state.team_satisfaction,
                     "stress_level": state.stress_level,
                     "current_sprint_number": state.current_sprint_number,

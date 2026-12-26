@@ -293,7 +293,7 @@ export default function InternshipWorkplace({ workspace, task, refresh, mutable,
           <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
             {chat.agents.map(item => <button type="button" key={item.id} aria-pressed={agent === item.id}
               className={`rounded-lg border px-3 py-2 text-left text-sm font-medium ${agent === item.id
-                ? "border-[var(--color-brand-400)] bg-[var(--color-brand-200)] text-slate-900"
+                ? "border-[var(--color-brand-400)] bg-surface-3 text-text"
                 : "border-transparent hover:border-[var(--color-border)]"}`}
               onClick={() => setAgent(item.id)}>{team[item.id] || item.name}</button>)}
           </div>
@@ -315,7 +315,7 @@ export default function InternshipWorkplace({ workspace, task, refresh, mutable,
           <div className="min-h-40 max-h-96 space-y-4 overflow-y-auto p-4" aria-label="Conversation messages">
             {conversation.length === 0 && <p className="text-sm text-[var(--color-text-muted)]">No messages in this conversation.</p>}
             {conversation.map(item => <div className="space-y-2" key={item.id}>
-              <div className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-tr-sm bg-[var(--color-brand-200)] px-4 py-2 text-slate-900">
+              <div className="ml-auto w-fit max-w-[92%] rounded-2xl rounded-tr-sm bg-brand-500 px-4 py-2 text-white">
                 <p className="text-xs font-semibold">You</p>
                 <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{item.message}</p>
                 <Timestamp value={item.created_at} />

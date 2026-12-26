@@ -618,8 +618,8 @@ class GeminiAIService(AIService):
 
     provider_name = "gemini"
 
-    # Three total requests means at most two retries. This matches the review
-    # endpoint's total timeout (3 * 20s plus 1s + 2s backoff, with headroom).
+    # A full rubric can take longer than a short chat response.
+    REVIEW_READ_TIMEOUT_SECONDS = 60.0
     OVERLOAD_MAX_ATTEMPTS = 3
     REQUEST_TIMEOUT_SECONDS = 20.0
     OVERLOAD_RETRY_DELAYS_SECONDS = (1.0, 2.0)
@@ -640,12 +640,13 @@ class GeminiAIService(AIService):
         if system_prompt and not uses_native_instructions:
             contents.append({"role": "user", "parts": [{"text": f"[SYSTEM]\n{system_prompt}"}]})
         contents.append({"role": "user", "parts": [{"text": prompt}]})
+        is_review_request = "senior engineering reviewer" in (system_prompt or "").lower()
         is_baseline = "baseline assessment" in (system_prompt or "").lower()
         is_evaluation = "answer evaluator" in (system_prompt or "").lower()
         generation: Dict[str, Any] = {
             # Review JSON contains a full rubric plus criterion-by-criterion
             # evidence; 512 tokens can truncate valid reviews before parsing.
-            "maxOutputTokens": 8192 if uses_native_instructions else (4096 if is_baseline else (2048 if json_mode else 256)),
+            "maxOutputTokens": 8192 if uses_native_instructions or is_review_request else (4096 if is_baseline else (2048 if json_mode else 256)),
         }
         # Gemini 3.5+ deprecates sampling controls; omit temperature for those
         # models to avoid forward-incompatible request errors.
@@ -655,15 +656,17 @@ class GeminiAIService(AIService):
             generation["responseMimeType"] = "application/json"
             if response_schema is not None:
                 generation["responseJsonSchema"] = response_schema
-            elif "senior engineering reviewer" in (system_prompt or "").lower():
+            elif is_review_request:
                 generation["responseSchema"] = AI_REVIEW_RESPONSE_SCHEMA
 
         request_body = {"contents": contents, "generationConfig": generation}
         if uses_native_instructions:
             request_body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
-        is_review_request = "senior engineering reviewer" in (system_prompt or "").lower()
         max_attempts = self.OVERLOAD_MAX_ATTEMPTS if is_review_request else 2
-        async with httpx.AsyncClient(timeout=45.0 if uses_native_instructions else self.REQUEST_TIMEOUT_SECONDS) as client:
+        timeout = 45.0 if uses_native_instructions else self.REQUEST_TIMEOUT_SECONDS
+        if is_review_request:
+            timeout = httpx.Timeout(self.REQUEST_TIMEOUT_SECONDS, read=self.REVIEW_READ_TIMEOUT_SECONDS)
+        async with httpx.AsyncClient(timeout=timeout) as client:
             last_error: Optional[Exception] = None
             for attempt in range(max_attempts):
                 from app.services.internship_telemetry import transport_result

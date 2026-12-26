@@ -16,6 +16,7 @@ export default function TaskPanel({
   onStart,
   onSubmit,
   onRetryReview,
+  isReviewing,
   onComplete,
   showSubmissionModal,
   setShowSubmissionModal,
@@ -143,7 +144,7 @@ export default function TaskPanel({
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-2">Current task</p>
             <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-              <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusColors[task.status]}`}>
+              <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusColors[task.status]}`}>
                 {statusLabels[task.status] || task.status}
               </span>
               {task.difficulty && (
@@ -291,14 +292,14 @@ export default function TaskPanel({
         )}
 
         {task.task_metadata?.recommended_team_role && (
-          <section className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 text-sm">
+          <section className="rounded-xl border border-border bg-surface-3 p-3 text-sm">
             <span className="font-semibold text-text-faint">Team Member Available for Help: </span>
             <span className="text-brand-300 font-medium">{task.task_metadata.recommended_team_role}</span>
           </section>
         )}
 
         {task.task_metadata?.generation_reason && (
-          <section className="rounded-xl border border-white/[0.06] bg-ink/30 p-3 text-xs text-text-faint">
+          <section className="rounded-xl border border-border bg-ink/30 p-3 text-xs text-text-faint">
             <span className="font-semibold">Dynamic Journey Note: </span>
             <span>{task.task_metadata.generation_reason}</span>
           </section>
@@ -328,9 +329,9 @@ export default function TaskPanel({
           </h3>
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <dt className="text-text-faint">Task ID</dt>
-            <dd className="font-mono text-xs">{task.task_id?.slice(0, 8)}...</dd>
+            <dd className="tabular-nums text-xs">{task.task_id?.slice(0, 8)}...</dd>
             <dt className="text-text-faint">Simulation</dt>
-            <dd className="font-mono text-xs">{simulation?.title}</dd>
+            <dd className="tabular-nums text-xs">{simulation?.title}</dd>
             <dt className="text-text-faint">Scenario</dt>
             <dd>{scenario?.title}</dd>
             <dt className="text-text-faint">Difficulty</dt>
@@ -396,10 +397,10 @@ export default function TaskPanel({
 
         {task.status === "under_review" && (
           <div className="p-3 bg-status-review/10 border border-status-review/20 rounded text-center">
-            {task.review_status === "failed" ? (
+            {!isReviewing && (task.review_interrupted || ["failed", "not_started"].includes(task.review_status)) ? (
               <>
                 <p className="text-sm text-status-blocked" role="alert">
-                  {task.review_error || "Technical review failed. Your submission is saved; no score was assigned."}
+                  {task.review_error || "Your submission is saved. Resume the review to get feedback."}
                 </p>
                 {onRetryReview && task.review_version_id && (
                   <button className="btn-ghost mt-2" onClick={() => onRetryReview(task.review_version_id)}>
@@ -505,7 +506,7 @@ function ReviewFeedbackPanel({ feedback }) {
             {feedback.is_previous_review ? "Previous AI feedback" : "Changes requested"}
           </p>
           {feedback.score != null && (
-            <span className="chip font-mono text-[11px]!">
+            <span className="chip tabular-nums text-[11px]!">
               AI score <strong className="text-status-progress">{feedback.score}/100</strong>
             </span>
           )}
@@ -568,7 +569,7 @@ function ReviewFeedbackPanel({ feedback }) {
                   transition={{ delay: Math.min(i * 0.06, 0.3) }}
                   className="flex items-start gap-2.5 rounded-lg border border-border bg-white px-3.5 py-2.5"
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-progress/10 font-mono text-[11px] font-bold text-status-progress">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-progress/10 tabular-nums text-[11px] font-bold text-status-progress">
                     {i + 1}
                   </span>
                   <span className="text-[13px] leading-relaxed text-text">{change}</span>
@@ -583,7 +584,7 @@ function ReviewFeedbackPanel({ feedback }) {
             <h4 className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-status-progress">
               🧪 What to test before resubmitting
             </h4>
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 text-[13px] leading-relaxed text-text-muted">
+            <div className="rounded-xl border border-border bg-surface-3 px-3.5 py-2.5 text-[13px] leading-relaxed text-text-muted">
               {feedback.testing_feedback && <p>{feedback.testing_feedback}</p>}
               {testItems.length > 0 && (
                 <ul className="mt-1.5 space-y-1">

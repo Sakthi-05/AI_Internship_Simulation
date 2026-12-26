@@ -28,15 +28,3 @@ export const PRIORITY_META = {
   high: { label: "High", color: "var(--color-priority-high)" },
   critical: { label: "Critical", color: "var(--color-priority-critical)" },
 };
-
-export function moodColor(score) {
-  if (score >= 65) return "var(--color-mood-good)";
-  if (score >= 40) return "var(--color-mood-ok)";
-  return "var(--color-mood-bad)";
-}
-
-export function moodLabel(score) {
-  if (score >= 65) return "satisfied";
-  if (score >= 40) return "watching closely";
-  return "unhappy";
-}

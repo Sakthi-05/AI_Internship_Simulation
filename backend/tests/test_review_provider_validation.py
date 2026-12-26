@@ -12,6 +12,8 @@ from app.services.ai.ai_service import (
 from app.services.ai.prompt_builder import build_review_prompt
 from app.services.ai.review_service import (
     REVIEW_PROVIDER_TIMEOUT_SECONDS,
+    REVIEW_AGENT_TIMEOUT_SECONDS,
+    REVIEW_STALE_CLAIM_SECONDS,
     classify_provider_failure,
     validate_provider_review,
 )
@@ -132,6 +134,7 @@ def test_gemini_review_schema_requires_evaluation_fields_and_score_range():
 
 class _FakeGeminiResponse:
     def __init__(self, text=None, status_code=200):
+        self.headers = httpx.Headers()
         self.status_code = status_code
         self.text = text
         self.request = httpx.Request("POST", "https://provider.test/generate")
@@ -198,6 +201,29 @@ def test_gemini_review_uses_structured_schema_and_returns_real_provider_evaluati
     assert validated["summary"] == payload["summary"]
     assert len(requests) == 1
     assert requests[0]["generationConfig"]["responseSchema"] == AI_REVIEW_RESPONSE_SCHEMA
+    assert requests[0]["generationConfig"]["maxOutputTokens"] == 8192
+
+
+def test_review_recovers_from_overload_then_slow_response(monkeypatch):
+    requests = _fake_provider(monkeypatch, [
+        _FakeGeminiResponse(status_code=503),
+        httpx.ReadTimeout("slow response"),
+        _FakeGeminiResponse(_valid_provider_review_text()),
+    ])
+    fake = httpx.AsyncClient
+    timeouts = []
+
+    def capture_timeout(**kwargs):
+        timeouts.append(kwargs["timeout"])
+        return fake(**kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", capture_timeout)
+    provider = GeminiAIService("test-key", "gemini-3.6-flash")
+    result = _run_immediate(provider.generate_json("review", "You are a senior engineering reviewer"))
+    assert result["score"] == 68
+    assert len(requests) == 3
+    assert timeouts[0].read == 60
+    assert timeouts[0].connect == 20
 
 
 def test_timeout_retries_once_then_accepts_success(monkeypatch):
@@ -266,11 +292,12 @@ def test_provider_failures_are_classified_without_fabricating_results(error, cat
 
 
 def test_review_timeout_allows_three_bounded_provider_requests_and_backoff():
-    provider_budget = 3 * GeminiAIService.REQUEST_TIMEOUT_SECONDS + sum(
+    provider_budget = 3 * GeminiAIService.REVIEW_READ_TIMEOUT_SECONDS + sum(
         GeminiAIService.OVERLOAD_RETRY_DELAYS_SECONDS
     )
     assert REVIEW_PROVIDER_TIMEOUT_SECONDS >= provider_budget
-    assert REVIEW_PROVIDER_TIMEOUT_SECONDS < 90
+    assert REVIEW_PROVIDER_TIMEOUT_SECONDS < REVIEW_AGENT_TIMEOUT_SECONDS < REVIEW_STALE_CLAIM_SECONDS
+    assert REVIEW_STALE_CLAIM_SECONDS < 245
 
 
 def test_rate_limit_is_distinguished_from_invalid_response():

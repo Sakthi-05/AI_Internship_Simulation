@@ -27,7 +27,7 @@ export default function Column({ status, meta, tasks, onOpenTask }) {
           {meta.label}
         </h3>
         <span
-          className="ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold"
+          className="ml-auto rounded-full px-2 py-0.5 tabular-nums text-[11px] font-bold"
           style={{ color: meta.color, backgroundColor: `color-mix(in srgb, ${meta.color} 14%, transparent)` }}
         >
           {tasks.length}

@@ -4,8 +4,8 @@ export default function SimulationHeader({ simulation, progress }) {
   if (!simulation) return null;
 
   const statusColors = {
-    not_started: "border-white/15 bg-white/[0.05] text-text-faint",
-    in_progress: "border-brand-400/40 bg-brand-500/15 text-brand-200 shadow-[0_0_16px_-6px_rgba(124,108,246,0.8)]",
+    not_started: "border-border bg-surface-3 text-text-faint",
+    in_progress: "border-brand-400/40 bg-brand-500/15 text-brand-500",
     completed: "border-status-completed/40 bg-status-completed/10 text-status-completed",
     abandoned: "border-status-blocked/40 bg-status-blocked/10 text-status-blocked",
   };
@@ -21,14 +21,14 @@ export default function SimulationHeader({ simulation, progress }) {
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative flex items-center justify-between gap-4 overflow-hidden border-b border-white/[0.06] bg-ink/50 p-4 backdrop-blur-xl"
+      className="relative flex items-center justify-between gap-4 overflow-hidden border-b border-border bg-ink/50 p-4 backdrop-blur-xl"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="truncate font-display text-lg font-bold">{simulation.title}</h1>
           <span
-            className={`rounded-full border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide ${statusColors[simulation.status] || "border-white/15 bg-white/[0.05] text-text-faint"}`}
+            className={`rounded-full border px-2 py-0.5 tabular-nums text-[11px] uppercase tracking-wide ${statusColors[simulation.status] || "border-border bg-surface-3 text-text-faint"}`}
           >
             ● {statusLabels[simulation.status] || simulation.status}
           </span>
@@ -45,15 +45,15 @@ export default function SimulationHeader({ simulation, progress }) {
       <div className="flex shrink-0 items-center gap-3">
         {/* Timer/Progress */}
         <div className="hidden rounded-xl border border-brand-400/25 bg-brand-500/10 px-3.5 py-1.5 text-right sm:block">
-          <p className="text-[10px] uppercase tracking-wider text-text-faint">Overall Progress</p>
-          <p className="gradient-text font-mono text-xl font-bold">{progress?.overall_progress || 0}%</p>
+          <p className="text-[11px] uppercase tracking-wider text-text-faint">Overall Progress</p>
+          <p className="gradient-text tabular-nums text-xl font-bold">{progress?.overall_progress || 0}%</p>
         </div>
 
         {/* Time elapsed */}
         {simulation.started_at && (
-          <div className="hidden rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-1.5 text-right md:block">
-            <p className="text-[10px] uppercase tracking-wider text-text-faint">Time Elapsed</p>
-            <p className="font-mono text-lg font-semibold tabular-nums" id="elapsed-timer">
+          <div className="hidden rounded-xl border border-border bg-surface-3 px-3.5 py-1.5 text-right md:block">
+            <p className="text-[11px] uppercase tracking-wider text-text-faint">Time Elapsed</p>
+            <p className="tabular-nums text-lg font-semibold" id="elapsed-timer">
               {formatElapsedTime(simulation.started_at)}
             </p>
           </div>
@@ -115,14 +115,14 @@ export function SimulationHeaderWithTimer({ simulation, progress }) {
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative flex items-center justify-between gap-4 overflow-hidden border-b border-white/[0.06] bg-ink/50 p-4 backdrop-blur-xl"
+      className="relative flex items-center justify-between gap-4 overflow-hidden border-b border-border bg-ink/50 p-4 backdrop-blur-xl"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="truncate font-display text-lg font-bold">{simulation?.title}</h1>
           <span
-            className={`rounded-full border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide ${statusColors[simulation?.status] || "border-white/15 bg-white/[0.05] text-text-faint"}`}
+            className={`rounded-full border px-2 py-0.5 tabular-nums text-[11px] uppercase tracking-wide ${statusColors[simulation?.status] || "border-border bg-surface-3 text-text-faint"}`}
           >
             ● {statusLabels[simulation?.status] || simulation?.status}
           </span>
@@ -138,14 +138,14 @@ export function SimulationHeaderWithTimer({ simulation, progress }) {
 
       <div className="flex shrink-0 items-center gap-3">
         <div className="hidden rounded-xl border border-brand-400/25 bg-brand-500/10 px-3.5 py-1.5 text-right sm:block">
-          <p className="text-[10px] uppercase tracking-wider text-text-faint">Overall Progress</p>
-          <p className="gradient-text font-mono text-xl font-bold">{progress?.overall_progress || 0}%</p>
+          <p className="text-[11px] uppercase tracking-wider text-text-faint">Overall Progress</p>
+          <p className="gradient-text tabular-nums text-xl font-bold">{progress?.overall_progress || 0}%</p>
         </div>
 
         {simulation?.started_at && (
-          <div className="hidden rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-1.5 text-right md:block">
-            <p className="text-[10px] uppercase tracking-wider text-text-faint">Time Elapsed</p>
-            <p className="font-mono text-lg font-semibold tabular-nums">{elapsed || formatElapsedTime(simulation.started_at)}</p>
+          <div className="hidden rounded-xl border border-border bg-surface-3 px-3.5 py-1.5 text-right md:block">
+            <p className="text-[11px] uppercase tracking-wider text-text-faint">Time Elapsed</p>
+            <p className="tabular-nums text-lg font-semibold">{elapsed || formatElapsedTime(simulation.started_at)}</p>
           </div>
         )}
       </div>

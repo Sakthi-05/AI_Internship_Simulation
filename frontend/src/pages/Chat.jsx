@@ -24,7 +24,7 @@ export default function Chat() {
   ];
 
   return (
-    <div className="flex h-full gap-3 p-3">
+    <div className="chat-workspace flex gap-3 p-3">
       <aside className="card flex w-60 shrink-0 flex-col gap-1 overflow-y-auto p-2">
         <p className="eyebrow px-2 pb-1 pt-2">Workplace channels</p>
         {threads.map((t, i) => {
@@ -39,21 +39,21 @@ export default function Chat() {
               onClick={() => setActiveThread(t.id)}
               className={`relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-sm transition-all duration-200 ${
                 active
-                  ? "border border-brand-400/40 bg-gradient-to-r from-brand-500/20 to-accent-cyan/10 text-text shadow-[0_0_28px_-10px_rgba(124,108,246,0.8)]"
-                  : "border border-transparent text-text-muted hover:border-white/[0.06] hover:bg-white/[0.03] hover:text-text"
+                  ? "border border-brand-400/40 bg-surface-3 text-text"
+                  : "border border-transparent text-text-muted hover:border-border hover:bg-surface-3 hover:text-text"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="chat-thread-glow"
-                  className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-gradient-to-b from-brand-300 to-accent-cyan shadow-[0_0_10px_2px_rgba(124,108,246,0.8)]"
+                  className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-300"
                 />
               )}
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white ${
                   isManager
-                    ? "bg-gradient-to-br from-brand-500 to-accent-cyan shadow-[0_0_18px_-4px_rgba(124,108,246,0.9)]"
-                    : "bg-gradient-to-br from-surface-3 to-brand-600 shadow-[0_0_14px_-6px_rgba(124,108,246,0.7)]"
+                    ? "bg-brand-500"
+                    : "bg-brand-400"
                 }`}
               >
                 {t.label?.[0] || "?"}
@@ -62,11 +62,11 @@ export default function Chat() {
                 <span className="block truncate font-medium leading-tight">{t.label}</span>
                 {t.sub && <span className="block truncate text-xs text-text-faint">{t.sub}</span>}
               </span>
-              <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-status-completed shadow-[0_0_8px_rgba(62,214,149,0.9)] animate-pulse-soft" />
+              <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-status-completed animate-pulse-soft" />
             </motion.button>
           );
         })}
-        <div className="mt-auto rounded-xl border border-white/[0.05] bg-ink/40 p-2.5 text-[11px] leading-relaxed text-text-faint">
+        <div className="mt-auto rounded-xl border border-border bg-ink/40 p-2.5 text-[11px] leading-relaxed text-text-faint">
           <span className="text-brand-300">✦ Live workplace</span>
           <br />Teammates post updates on their own — no prompt needed.
         </div>
@@ -129,14 +129,14 @@ function ChatThread({ kind, companyId, teammateId, title, nameFor }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-cyan font-display text-base font-bold text-white shadow-[0_0_24px_-6px_rgba(124,108,246,0.9)]">
+      <div className="flex items-center gap-3 border-b border-border bg-surface-3 px-4 py-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 font-display text-base font-bold text-white">
           {title?.[0] || "?"}
         </span>
         <div className="min-w-0">
           <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
           <p className="flex items-center gap-1.5 text-xs text-text-faint">
-            <span className="h-1.5 w-1.5 rounded-full bg-status-completed shadow-[0_0_8px_rgba(62,214,149,0.9)] animate-pulse-soft" />
+            <span className="h-1.5 w-1.5 rounded-full bg-status-completed animate-pulse-soft" />
             online · posts updates on its own
           </p>
         </div>
@@ -169,7 +169,7 @@ function ChatThread({ kind, companyId, teammateId, title, nameFor }) {
         </AnimatePresence>
         {messages.length === 0 && (
           <div className="flex flex-col items-center py-10 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-brand-500/15 to-accent-cyan/10 text-2xl shadow-[0_0_36px_-10px_rgba(124,108,246,0.6)]">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-surface-3 text-2xl">
               💬
             </div>
             <p className="text-sm font-medium text-text-muted">Quiet… for now</p>
@@ -178,9 +178,9 @@ function ChatThread({ kind, companyId, teammateId, title, nameFor }) {
         )}
       </div>
 
-      <form onSubmit={handleSend} className="flex gap-2 border-t border-white/[0.06] bg-ink/40 p-3">
+      <form onSubmit={handleSend} className="flex gap-2 border-t border-border bg-ink/40 p-3">
         <input
-          className="input rounded-full! px-4!"
+          className="input min-w-0"
           placeholder="Type a message..."
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -189,12 +189,12 @@ function ChatThread({ kind, companyId, teammateId, title, nameFor }) {
         <motion.button
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
-          className="btn-primary rounded-full! px-5"
+          className="btn-primary shrink-0 whitespace-nowrap"
           disabled={send.isPending || !draft.trim()}
         >
           {send.isPending ? (
             <span className="flex items-center gap-1.5">
-              <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" style={{ animationDuration: "0.7s" }} />
+              <span className="h-3.5 w-3.5 rounded-full border-2 border-border border-t-white animate-spin" style={{ animationDuration: "0.7s" }} />
             </span>
           ) : (
             "Send ↑"

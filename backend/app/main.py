@@ -27,6 +27,7 @@ from app.agents.specialists.competency_agent import register_competency_agent
 from app.agents.specialists.adaptation_agent import register_adaptation_agent
 from app.agents.specialists.career_insights_agent import register_career_insights_agent
 from app.agents.specialists.manager_agent import register_manager_agent
+from app.services.manager_progress import check_active_progress
 from app.services.scheduler_jobs import check_high_stress_projects, send_proactive_workplace_messages
 
 # Configure logging
@@ -74,6 +75,7 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(send_proactive_workplace_messages, "interval", seconds=90, id="proactive_workplace_chat")
     scheduler.add_job(reconcile_baseline_deadlines, "interval", seconds=30, id="baseline_expiry", max_instances=1)
     scheduler.add_job(reconcile_internship_timing, "interval", seconds=60, id="internship_timing", max_instances=1)
+    scheduler.add_job(check_active_progress, "interval", seconds=30, id="manager_progress", max_instances=1)
     scheduler.start()
     logger.info("Application startup complete")
     yield

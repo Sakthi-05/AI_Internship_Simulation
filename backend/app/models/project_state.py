@@ -8,6 +8,15 @@ from app.core.database import Base
 from app.models.base import TimestampMixin, UUIDPKMixin
 
 
+def satisfaction_category(value: int) -> str:
+    """Use the same three categories in the workspace and manager conversations."""
+    if value >= 65:
+        return "Satisfied"
+    if value >= 40:
+        return "Neutral"
+    return "Dissatisfied"
+
+
 class ProjectState(Base, UUIDPKMixin, TimestampMixin):
     """
     Single source of truth for the stateful workflow engine.

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSimulation } from "../context/SimulationContext";
+import { reviewVersion } from "../api/review";
 import { apiClient } from "../api/client";
 import {
   useSimulation as useSimulationQuery,
@@ -152,6 +153,19 @@ export default function SimulationWorkspace() {
     navigate("/simulation");
   };
 
+  const [reviewingVersion, setReviewingVersion] = useState(null);
+  const runReview = async (versionId) => {
+    setActionError("");
+    setReviewingVersion(versionId);
+    try {
+      await reviewVersion(apiClient, simulation.projectId, versionId);
+    } catch (error) {
+      setActionError(error.message || "Your submission is saved. Check its review status.");
+    } finally {
+      setReviewingVersion(null);
+    }
+  };
+
   // Handle task submission
   const handleSubmitTask = async (files, metadata) => {
     setActionError("");
@@ -165,25 +179,8 @@ export default function SimulationWorkspace() {
         queryClient.invalidateQueries({ queryKey: ["board", simulation?.projectId] }),
         queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] }),
         queryClient.invalidateQueries({ queryKey: ["taskEvents", simulationId, currentTaskData?.task_id] }),
+        result.version_id && simulation?.projectId && runReview(result.version_id),
       ]);
-      if (result.version_id && simulation?.projectId) {
-        try {
-          const review = await apiClient.post(
-            `/api/projects/${simulation.projectId}/reviews/versions/${result.version_id}`
-          );
-          // The engineering manager review is the second persisted review
-          // step. It records the final decision and, on approval, completes
-          // the task and advances the simulation.
-          if (["approved", "changes_required", "rejected"].includes(review.data?.result)) {
-            await apiClient.post(
-              `/api/projects/${simulation.projectId}/reviews/versions/${result.version_id}/manager-review`
-            );
-          }
-        } catch (reviewError) {
-          const reviewDetail = reviewError?.response?.data?.detail;
-          setActionError(`Work was submitted, but its review could not start: ${typeof reviewDetail === "string" ? reviewDetail : reviewError.message || "Please retry the review."}`);
-        }
-      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["board", simulation?.projectId] }),
         queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] }),
@@ -225,25 +222,13 @@ export default function SimulationWorkspace() {
   };
 
   const handleRetryReview = async (versionId) => {
-    setActionError("");
-    try {
-      const review = await apiClient.post(
-        `/api/projects/${simulation.projectId}/reviews/versions/${versionId}`
-      );
-      if (["approved", "changes_required", "rejected"].includes(review.data?.result)) {
-        await apiClient.post(
-          `/api/projects/${simulation.projectId}/reviews/versions/${versionId}/manager-review`
-        );
-      }
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] }),
-        queryClient.invalidateQueries({ queryKey: ["board", simulation?.projectId] }),
-        queryClient.invalidateQueries({ queryKey: ["simulationProgress", simulationId] }),
-      ]);
-      await invalidateWorkspaceQueries(queryClient);
-    } catch (error) {
-      setActionError(error.message || "Technical review could not be retried. Your submission remains saved.");
-    }
+    await runReview(versionId);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] }),
+      queryClient.invalidateQueries({ queryKey: ["board", simulation?.projectId] }),
+      queryClient.invalidateQueries({ queryKey: ["simulationProgress", simulationId] }),
+    ]);
+    await invalidateWorkspaceQueries(queryClient);
   };
 
   // Handle event response
@@ -277,7 +262,9 @@ export default function SimulationWorkspace() {
   }
 
   // Show loading while fetching
-  if (simError) {
+  // Keep the editor mounted when a background refresh loses connectivity.
+  const blockingError = (error, data) => data !== undefined && !error?.status ? null : error;
+  if (simError && blockingError(simLoadError, simData)) {
     return (
       <div className="mx-auto max-w-xl p-6">
         <motion.div
@@ -285,7 +272,7 @@ export default function SimulationWorkspace() {
           animate={{ opacity: 1, scale: 1 }}
           className="card border-status-blocked/30 p-6 text-center text-sm text-status-blocked"
         >
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-status-blocked/15 text-xl shadow-[0_0_28px_-6px_rgba(239,91,91,0.7)]">⚠</div>
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-status-blocked/15 text-xl">⚠</div>
           {simLoadError?.message || "The simulation could not be loaded."}
           <button className="btn-ghost mt-3 block w-full" onClick={() => queryClient.invalidateQueries({ queryKey: ["simulation", simulationId] })}>Retry</button>
         </motion.div>
@@ -297,7 +284,8 @@ export default function SimulationWorkspace() {
     return <LoadingScreen label="Loading simulation workspace" />;
   }
 
-  const queryError = simLoadError || taskLoadError || scenarioError || progressError;
+  const queryError = blockingError(taskLoadError, currentTaskData)
+    || blockingError(scenarioError, scenarioData) || blockingError(progressError, progressData);
   if (queryError) {
     return <div className="mx-auto max-w-xl p-6"><div className="card space-y-3 p-6 text-sm text-status-blocked" role="alert">
       <p>Simulation data could not be loaded: {queryError.message}</p>
@@ -358,7 +346,7 @@ export default function SimulationWorkspace() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
-              className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-status-completed to-accent-cyan shadow-[0_0_40px_-8px_rgba(62,214,149,0.9)]"
+              className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-status-completed"
             >
               <svg className="h-8 w-8 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -388,7 +376,7 @@ export default function SimulationWorkspace() {
             <div className="animate-pulse-soft text-sm text-text-faint">Loading next task...</div>
             <button
               type="button"
-              className="btn-ghost text-xs text-brand-300 hover:text-brand-200"
+              className="btn-ghost text-xs text-brand-300 hover:text-brand-500"
               onClick={() => {
                 queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] });
                 queryClient.invalidateQueries({ queryKey: ["simulation", simulationId] });
@@ -411,7 +399,7 @@ export default function SimulationWorkspace() {
             animate={{ opacity: 1, scale: 1 }}
             className="card mx-auto max-w-md p-8"
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-brand-400/30 bg-brand-500/10 text-2xl text-brand-300 shadow-[0_0_32px_-10px_rgba(124,108,246,0.8)]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-brand-400/30 bg-brand-500/10 text-2xl text-brand-300">
               ◈
             </div>
             <h2 className="mb-2 font-display text-xl font-bold">Loading Next Task</h2>
@@ -439,7 +427,7 @@ export default function SimulationWorkspace() {
           <div className="animate-pulse-soft text-sm text-text-faint">Loading next task...</div>
           <button
             type="button"
-            className="btn-ghost text-xs text-brand-300 hover:text-brand-200"
+            className="btn-ghost text-xs text-brand-300 hover:text-brand-500"
             onClick={() => {
               queryClient.invalidateQueries({ queryKey: ["currentTask", simulationId] });
               queryClient.invalidateQueries({ queryKey: ["simulation", simulationId] });
@@ -468,6 +456,9 @@ export default function SimulationWorkspace() {
           currentTask={currentTask}
         />
       </div>
+      {(simLoadError || taskLoadError || scenarioError || progressError) && (
+        <p role="status">Connection interrupted. Showing saved data while reconnecting.</p>
+      )}
       {actionError && (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
@@ -489,6 +480,7 @@ export default function SimulationWorkspace() {
             onStart={handleStartTask}
             onSubmit={handleSubmitTask}
             onRetryReview={handleRetryReview}
+            isReviewing={reviewingVersion != null && reviewingVersion === currentTask.review_version_id}
             onComplete={handleCompleteTask}
             showSubmissionModal={showSubmissionModal}
             setShowSubmissionModal={setShowSubmissionModal}
@@ -622,7 +614,7 @@ function SimulationSelectionScreen({ onStartSimulation, isStarting = false, erro
             >
               {isStarting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-white" />
                   Starting simulation…
                 </span>
               ) : (
@@ -709,12 +701,12 @@ function SimulationCompletionScreen({ simulation, progress, onNewSimulation }) {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="card overflow-hidden p-8 text-center"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-status-completed/15 via-status-completed/[0.05] to-transparent" />
+
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.15 }}
-          className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-status-completed to-accent-cyan shadow-[0_0_60px_-8px_rgba(62,214,149,0.9)]"
+          className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-status-completed"
         >
           <svg className="h-10 w-10 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -738,7 +730,7 @@ function SimulationCompletionScreen({ simulation, progress, onNewSimulation }) {
               className="simulation-completion-stat rounded-xl border p-4"
             >
               <p className="text-xs text-text-faint">{k}</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-text">{v}</p>
+              <p className="mt-1 tabular-nums text-2xl font-bold text-text">{v}</p>
             </motion.div>
           ))}
         </div>
@@ -752,7 +744,7 @@ function SimulationCompletionScreen({ simulation, progress, onNewSimulation }) {
           </a>
         </div>
       </motion.div>
-      {confirmNew && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="new-simulation-title"><div className="card w-full max-w-lg space-y-4 p-6"><h2 id="new-simulation-title" className="font-display text-xl font-semibold">Start a New Simulation?</h2><p className="text-sm leading-6 text-text-muted">This creates a separate internship simulation. Your current simulation and its progress will be preserved.</p>{newSimulationError && <p className="text-sm text-status-blocked" role="alert">{newSimulationError}</p>}<div className="flex justify-end gap-3"><button className="btn-ghost" onClick={() => { setConfirmNew(false); setNewSimulationError(""); }} disabled={creatingNew}>Cancel</button><button className="btn-primary" onClick={confirmStartNew} disabled={creatingNew}>{creatingNew ? "Creating..." : "Start New Simulation"}</button></div></div></div>}
+      {confirmNew && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-text/50 p-4" role="dialog" aria-modal="true" aria-labelledby="new-simulation-title"><div className="card w-full max-w-lg space-y-4 p-6"><h2 id="new-simulation-title" className="font-display text-xl font-semibold">Start a New Simulation?</h2><p className="text-sm leading-6 text-text-muted">This creates a separate internship simulation. Your current simulation and its progress will be preserved.</p>{newSimulationError && <p className="text-sm text-status-blocked" role="alert">{newSimulationError}</p>}<div className="flex justify-end gap-3"><button className="btn-ghost" onClick={() => { setConfirmNew(false); setNewSimulationError(""); }} disabled={creatingNew}>Cancel</button><button className="btn-primary" onClick={confirmStartNew} disabled={creatingNew}>{creatingNew ? "Creating..." : "Start New Simulation"}</button></div></div></div>}
     </div>
   );
 }

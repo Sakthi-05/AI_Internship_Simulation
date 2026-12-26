@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Any, Optional
 from uuid import UUID
 
@@ -28,11 +29,21 @@ from app.models.sprint import Sprint
 from app.models.submission import AIReview, Submission, SubmissionVersion
 from app.models.task import Task
 from app.services.ai.ai_service import AIService, get_ai_service
-from app.services.ai.review_service import ReviewService
+from app.services.ai.review_service import ReviewEvaluationError, ReviewService
 from app.services.context.context_builder import build_review_context
 
 logger = logging.getLogger(__name__)
-_REQUEST_RUNTIME: ContextVar[tuple[Session, Optional[AIService], Any] | None] = ContextVar(
+
+
+@dataclass
+class ReviewRuntime:
+    db: Session
+    ai_service: Optional[AIService]
+    orchestrator: Any
+    evaluation_error: Optional[ReviewEvaluationError] = None
+
+
+_REQUEST_RUNTIME: ContextVar[ReviewRuntime | None] = ContextVar(
     "technical_review_runtime", default=None
 )
 
@@ -41,9 +52,10 @@ _REQUEST_RUNTIME: ContextVar[tuple[Session, Optional[AIService], Any] | None] = 
 def bind_technical_review_runtime(db: Session, ai_service: Optional[AIService] = None,
                                   orchestrator: Any = None):
     """Bind request-scoped dependencies while reusing the app-owned agent."""
-    token = _REQUEST_RUNTIME.set((db, ai_service, orchestrator))
+    runtime = ReviewRuntime(db, ai_service, orchestrator)
+    token = _REQUEST_RUNTIME.set(runtime)
     try:
-        yield
+        yield runtime
     finally:
         _REQUEST_RUNTIME.reset(token)
 
@@ -152,9 +164,9 @@ class TechnicalReviewAgent(BaseAgent):
     async def execute(self, payload: TechnicalReviewInput,
                       context: Optional[AgentContext] = None) -> TechnicalReviewOutput:
         runtime = _REQUEST_RUNTIME.get()
-        db = self.db or (runtime[0] if runtime else None)
-        ai_service = self.ai_service or (runtime[1] if runtime else None) or get_ai_service()
-        orchestrator = runtime[2] if runtime else None
+        db = self.db or (runtime.db if runtime else None)
+        ai_service = self.ai_service or (runtime.ai_service if runtime else None) or get_ai_service()
+        orchestrator = runtime.orchestrator if runtime else None
         if db is None:
             raise TechnicalReviewContextError("Review database context is unavailable")
         # Owner scoped context construction also validates simulation/company
@@ -230,7 +242,14 @@ class TechnicalReviewAgent(BaseAgent):
 
         # The established service owns provider evaluation, review-row writes,
         # progression, notifications, failure recovery and idempotency.
-        result = await ReviewService(ai_service, orchestrator=orchestrator).review_submission_version(db, version)
+        try:
+            result = await ReviewService(ai_service, orchestrator=orchestrator).review_submission_version(db, version)
+        except ReviewEvaluationError as exc:
+            # Preserve the typed failure for this route only. The shared
+            # orchestrator deliberately sanitizes exceptions in its response.
+            if runtime is not None:
+                runtime.evaluation_error = exc
+            raise
         raw = result.get("raw") or {}
         criteria_entries = raw.get("acceptance_criteria", []) if isinstance(raw, dict) else []
         findings = [entry for entry in criteria_entries if isinstance(entry, dict)]

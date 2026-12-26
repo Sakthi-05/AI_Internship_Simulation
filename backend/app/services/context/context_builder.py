@@ -14,6 +14,7 @@ from app.models.company import Company
 from app.models.criteria_version import AcceptanceCriteriaVersion
 from app.models.project import Project
 from app.models.project_state import ProjectState
+from app.services.manager_satisfaction import manager_assessment
 from app.models.sprint import Sprint
 from app.models.submission import Submission, SubmissionVersion
 from app.models.task import Task
@@ -73,7 +74,7 @@ def build_project_context(db: Session, project: Project) -> Dict[str, Any]:
             "missed_deadlines": state.missed_deadlines if state else 0,
             "bug_count": state.bug_count if state else 0,
             "stress_level": state.stress_level if state else 0,
-            "manager_satisfaction": state.manager_satisfaction if state else 0,
+            "manager_satisfaction": manager_assessment(state).category if state else "Neutral",
             "team_satisfaction": state.team_satisfaction if state else 0,
             "current_sprint_number": state.current_sprint_number if state else 1,
         },

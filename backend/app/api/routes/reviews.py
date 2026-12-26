@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -25,13 +25,12 @@ from app.models.submission import AIReview, ReviewHistory, Submission, Submissio
 from app.models.task import Task
 from app.models.task_path import SimulationTaskPath
 from app.services.ai.ai_service import AIService, get_ai_service
-from app.services.ai.review_service import ReviewEvaluationError, ReviewService
+from app.services.ai.review_service import (
+    REVIEW_AGENT_TIMEOUT_SECONDS, ReviewEvaluationError, ReviewService, review_claim_expired,
+)
 
 router = APIRouter(prefix="/api/projects/{project_id}/reviews", tags=["Reviews"])
 logger = logging.getLogger(__name__)
-# Must exceed the 68s provider budget plus persistence work, so a valid retry
-# never races a still-running request for the same submission version.
-REVIEW_STALE_CLAIM_SECONDS = 90
 
 
 def _get_owned_project(project_id: uuid.UUID, db: Session, user: CurrentUser) -> Project:
@@ -99,10 +98,7 @@ async def create_review(
             detail="This submission version is no longer current and cannot affect task progression.",
         )
     if existing_review is not None and existing_review.status == ReviewStatus.IN_PROGRESS:
-        started_at = existing_review.updated_at or existing_review.created_at
-        if started_at is not None and started_at.tzinfo is None:
-            started_at = started_at.replace(tzinfo=timezone.utc)
-        if started_at is None or started_at > datetime.now(timezone.utc) - timedelta(seconds=REVIEW_STALE_CLAIM_SECONDS):
+        if not review_claim_expired(existing_review):
             return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content={
                 "review_id": str(existing_review.id),
                 "version_id": str(version.id),
@@ -152,7 +148,7 @@ async def create_review(
 
         # Bind request-scoped dependencies to the one app-owned agent instance.
         # ContextVar isolates concurrent requests without rebuilding registries.
-        with bind_technical_review_runtime(db, ai_service, orchestrator):
+        with bind_technical_review_runtime(db, ai_service, orchestrator) as runtime:
             agent_response = await orchestrator.execute(AgentRequest(
                 agent_id="technical_review",
                 simulation_id=simulation.id,
@@ -163,9 +159,14 @@ async def create_review(
                     "submission_version_id": str(version.id),
                     "task_id": str(task.id),
                 },
-                timeout_seconds=85,
+                timeout_seconds=REVIEW_AGENT_TIMEOUT_SECONDS,
             ))
         if agent_response.status != ExecutionStatus.SUCCEEDED or not agent_response.result:
+            if runtime.evaluation_error is not None:
+                raise runtime.evaluation_error
+            if agent_response.status == ExecutionStatus.TIMED_OUT:
+                raise ReviewEvaluationError("provider_timeout", getattr(ai_service, "provider_name", "unknown"),
+                                            getattr(ai_service, "model", None), TimeoutError())
             code = agent_response.error.code if agent_response.error else "agent_execution_failed"
             raise RuntimeError(f"Technical review agent failed: {code}")
 

@@ -136,6 +136,8 @@ async def send_manager_message(
                 f"Description: {current_task.description or 'No description provided.'}. "
                 f"Acceptance criteria: {current_task.acceptance_criteria or 'No criteria provided.'}"
             )
+    log_activity(db, company_id, actor=user.student_id, action="chat:manager",
+                 detail=payload.content[:200], project_id=str(project.id))
     manager_text = None
     if simulation is not None and simulation.current_task_id is not None:
         try:
@@ -159,7 +161,6 @@ async def send_manager_message(
 
     state.communication_frequency += 1
     db.add(state)
-    log_activity(db, company_id, actor=user.student_id, action="chat:manager", detail=payload.content[:200])
 
     from app.services.workplace_scenarios import announce_requirement_change, issue_requirement_change
 

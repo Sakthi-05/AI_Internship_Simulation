@@ -13,6 +13,7 @@ from app.models.project import Project
 from app.models.project_state import ProjectState
 from app.models.submission import Submission, SubmissionVersion
 from app.models.task import Task
+from app.services.manager_progress import record_progress
 from app.services.file_storage import FileStorageService, FileValidationError
 from app.services.engines.task_state_machine import InvalidTransitionError, validate_transition
 
@@ -118,6 +119,8 @@ class SubmissionService:
 
         task.status = TaskStatus.SUBMITTED
         db.add(task)
+
+        record_progress(db, task, project.id)
 
         # Update project state stress level
         state = db.execute(

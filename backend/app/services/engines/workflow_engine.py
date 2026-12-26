@@ -22,6 +22,7 @@ from app.models.project_state import ProjectState
 from app.models.sprint import Sprint
 from app.models.task import Task
 from app.services.engines.events_engine import trigger_event
+from app.services.manager_progress import TRACKING_KEY, sync_manager_score
 
 MISSED_DEADLINE_EMERGENCY_THRESHOLD = 3
 BUG_EMERGENCY_THRESHOLD = 3
@@ -38,10 +39,9 @@ async def evaluate_after_task_transition(
     new_status: TaskStatus,
 ) -> None:
     if new_status == TaskStatus.COMPLETED and previous_status != TaskStatus.COMPLETED:
-        missed = bool(task.deadline and task.completed_at and task.completed_at > task.deadline)
+        missed = (task.task_metadata or {}).get(TRACKING_KEY, {}).get("late", False)
 
         if missed:
-            state.manager_satisfaction = max(0, state.manager_satisfaction - 8)
             state.stress_level = min(100, state.stress_level + 10)
             db.add(state)
             db.flush()
@@ -58,7 +58,6 @@ async def evaluate_after_task_transition(
                     "to reset priorities.",
                 )
         else:
-            state.manager_satisfaction = min(100, state.manager_satisfaction + 2)
             state.team_satisfaction = min(100, state.team_satisfaction + 2)
             db.add(state)
             db.flush()
@@ -73,6 +72,7 @@ async def evaluate_after_task_transition(
             )
             if sprint_finished_early:
                 state.manager_satisfaction = min(100, state.manager_satisfaction + 6)
+                sync_manager_score(db, project.id, state.manager_satisfaction)
                 db.add(state)
                 db.flush()
                 await trigger_event(
@@ -94,6 +94,7 @@ async def report_bug(db: Session, project: Project, state: ProjectState, descrip
     state.bug_count += 1
     state.stress_level = min(100, state.stress_level + 6)
     state.manager_satisfaction = max(0, state.manager_satisfaction - 3)
+    sync_manager_score(db, project.id, state.manager_satisfaction)
     db.add(state)
     db.flush()
 

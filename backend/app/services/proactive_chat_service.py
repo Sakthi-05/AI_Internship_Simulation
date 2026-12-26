@@ -716,7 +716,7 @@ def persist_proactive_message(
     # future messages of the same kind.
     log_activity(
         db, company_id, actor=actor, action=_proactive_action(category),
-        detail=content[:200], event_id=event_id,
+        detail=content[:200], event_id=event_id, sender_type=sender_type.value,
     )
     db.commit()
     db.refresh(msg)

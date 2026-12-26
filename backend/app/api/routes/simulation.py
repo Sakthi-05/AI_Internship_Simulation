@@ -957,7 +957,7 @@ async def get_current_task(
     # Latest AI review feedback for resubmission guidance (None until a
     # submitted version has actually been reviewed). Read-only; the
     # frontend renders it in the Changes Requested section.
-    from app.services.ai.review_service import get_task_review_feedback
+    from app.services.ai.review_service import get_task_review_feedback, review_claim_expired
     review_feedback = get_task_review_feedback(db, task)
     latest_version = db.execute(
         select(SubmissionVersion)
@@ -998,6 +998,7 @@ async def get_current_task(
         "deadline_missed": deadline_missed,
         "review_feedback": review_feedback,
         "review_version_id": str(latest_version.id) if latest_version else None,
+        "review_interrupted": latest_review is not None and review_claim_expired(latest_review),
         "review_status": latest_review.status.value if latest_review else ("not_started" if latest_version else None),
         "review_error": (latest_review.raw_payload or {}).get("message") if latest_review and latest_review.status.value == "failed" else None,
         "active_workplace_event": {
@@ -1961,6 +1962,8 @@ async def complete_simulation_task(
     validate_transition(task.status, TaskStatus.COMPLETED)
     task.status = TaskStatus.COMPLETED
     task.completed_at = datetime.now(timezone.utc)
+    from app.services.manager_progress import record_progress
+    record_progress(db, task, simulation.project_id)
 
     # Mark task path entry as completed only after manager approval.
     path_entry = db.execute(

@@ -30,7 +30,7 @@ function Report({ result }) {
   const series = data.tasks.map((task, index) => ({
     label: index + 1, initial: task.initial_correctness, final: task.accepted_correctness,
   }));
-  const score = [["score", "Score", "#16847d"]];
+  const score = [["score", "Score", "#36569A"]];
   const profiles = [
     ["Common technical competencies", item => !data.skills.includes(item.id) && !data.workplace_dimensions.includes(item.id)],
     ["Domain skills", item => data.skills.includes(item.id)],
@@ -51,7 +51,7 @@ function Report({ result }) {
     {data.milestones?.length > 0 && <section><h3 className="text-lg font-semibold">Project portfolio</h3>
       <ul>{data.milestones.map(item => <li key={item.sprint_number}>Sprint {item.sprint_number} · {item.description}</li>)}</ul></section>}
     <Scores title="Task correctness" data={series}
-      fields={[["initial", "Initial evaluated", "#16847d"], ["final", "Final accepted", "#5274c1"]]} />
+      fields={[["initial", "Initial evaluated", "#36569A"], ["final", "Final accepted", "#142B66"]]} />
     <section>
       <h3 className="text-lg font-semibold">Practical difficulty trajectory</h3>
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">

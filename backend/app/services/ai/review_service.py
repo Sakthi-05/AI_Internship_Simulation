@@ -5,7 +5,7 @@ import asyncio
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select
@@ -19,19 +19,36 @@ from app.models.project_state import ProjectState
 from app.models.submission import AIReview, ReviewHistory, SubmissionVersion
 from app.models.task import Task
 from app.schemas.review import AIManagerDecision, AIReviewResponse
-from app.services.ai.ai_service import AIProviderResponseError, AIService, MalformedAIJSONError, MockAIService
+from app.services.ai.ai_service import AIProviderResponseError, AIService, GeminiAIService, MalformedAIJSONError, MockAIService
 from app.services.ai.prompt_builder import build_review_prompt
 from app.services.content_extraction import extract_all_submission_files
 from app.services.context.context_builder import build_review_context
 from app.services.engines.events_engine import trigger_event
 from app.services.file_storage import FileStorageService
+from app.services.manager_progress import record_progress
 from app.services.notification_service import notify
 from app.services.engines.task_state_machine import validate_transition
 
 logger = logging.getLogger(__name__)
-# 3 provider requests * 20s plus 1s and 2s backoff = 63s. Leave 5s for
-# parsing/persistence; the route's stale-claim lease is longer than this.
-REVIEW_PROVIDER_TIMEOUT_SECONDS = 68.0
+# Bound the entire call, including transport setup, retries and backoff.
+REVIEW_PROVIDER_TIMEOUT_SECONDS = (
+    GeminiAIService.OVERLOAD_MAX_ATTEMPTS * GeminiAIService.REVIEW_READ_TIMEOUT_SECONDS
+    + sum(GeminiAIService.OVERLOAD_RETRY_DELAYS_SECONDS) + 12
+)
+REVIEW_AGENT_TIMEOUT_SECONDS = REVIEW_PROVIDER_TIMEOUT_SECONDS + 20
+# Leave time for persistence before another worker can reclaim this review.
+REVIEW_STALE_CLAIM_SECONDS = REVIEW_AGENT_TIMEOUT_SECONDS + 15
+
+
+def review_claim_expired(review: AIReview) -> bool:
+    if review.status != ReviewStatus.IN_PROGRESS:
+        return False
+    started = review.updated_at or review.created_at
+    if started is None:
+        return False
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=timezone.utc)
+    return started <= datetime.now(timezone.utc) - timedelta(seconds=REVIEW_STALE_CLAIM_SECONDS)
 
 
 def _candidate_followup_sprints(current_sprint, project_sprints, objective_complete: bool):
@@ -1017,6 +1034,7 @@ class ReviewService:
 
         # If task was approved and completed, trigger simulation progression
         if final_result == ReviewResult.APPROVED:
+            record_progress(db, task, project.id)
             from app.models.simulation import Simulation
             from app.services.simulation.progression_service import progress_to_next_task
             simulation = db.execute(

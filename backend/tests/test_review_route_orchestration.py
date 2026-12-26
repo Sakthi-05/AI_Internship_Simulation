@@ -209,3 +209,31 @@ def test_orchestrator_failure_uses_existing_safe_503_error_path(monkeypatch):
         run(reviews.create_review(project.id, version.id, db, user, MockAIService(), FailedOrchestrator()))
     assert getattr(caught.value, "status_code", None) == 503
     assert db.commits == 1
+
+
+def test_expired_review_can_resume_on_the_same_version(monkeypatch):
+    from datetime import timedelta
+
+    started = reviews.datetime.now(reviews.timezone.utc) - timedelta(minutes=5)
+    stalled = SimpleNamespace(id=uuid4(), status=ReviewStatus.IN_PROGRESS,
+                              updated_at=started, raw_payload={})
+    db, project, version, _, user, orchestrator, _ = make_route_case(monkeypatch, existing_review=stalled)
+    response = run(reviews.create_review(project.id, version.id, db, user, MockAIService(), orchestrator))
+    assert response["review_id"] == str(stalled.id)
+    assert len(CountingReviewService.calls) == 1
+
+
+def test_provider_failure_survives_orchestration_without_leaking_details(monkeypatch):
+    async def fail(*args):
+        cause = ValueError("private provider data")
+        raise reviews.ReviewEvaluationError("malformed_response", "gemini", "test", cause) from cause
+
+    monkeypatch.setattr(CountingReviewService, "review_submission_version", fail)
+    db, project, version, _, user, orchestrator, _ = make_route_case(monkeypatch)
+    with pytest.raises(reviews.HTTPException) as caught:
+        run(reviews.create_review(project.id, version.id, db, user, MockAIService(), orchestrator))
+    assert caught.value.status_code == 503
+    failed = next(row for row in db.added if isinstance(row, AIReview))
+    assert failed.raw_payload["error"] == "malformed_response"
+    assert "private provider data" not in str(failed.raw_payload)
+    assert failed.score is None

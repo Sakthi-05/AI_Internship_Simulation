@@ -17,6 +17,7 @@ from app.models.simulation import Scenario, ScenarioTask, Simulation, WorkflowEv
 from app.models.task import Task, TaskDependency
 from app.models.task_path import SimulationTaskPath
 from app.schemas.task import TaskRead, TaskStatusUpdate
+from app.services.manager_progress import record_progress
 from app.services.engines import workflow_engine
 from app.services.engines.task_state_machine import (
     InvalidTransitionError,
@@ -402,17 +403,8 @@ def _sync_project_state(db: Session, task: Task, previous_status: TaskStatus, ne
     if state is None:
         return
 
-    if new_status == TaskStatus.COMPLETED and previous_status != TaskStatus.COMPLETED:
-        state.completed_tasks += 1
-        if task.deadline and task.completed_at and task.completed_at > task.deadline:
-            state.missed_deadlines += 1
-        if task.started_at and task.completed_at:
-            hours = (task.completed_at - task.started_at).total_seconds() / 3600
-            # rolling average
-            n = max(state.completed_tasks, 1)
-            state.avg_completion_time_hours = round(
-                ((state.avg_completion_time_hours * (n - 1)) + hours) / n, 2
-            )
+    if new_status in (TaskStatus.SUBMITTED, TaskStatus.COMPLETED) and previous_status != new_status:
+        record_progress(db, task, sprint.project_id)
 
     remaining_stmt = (
         select(Task)

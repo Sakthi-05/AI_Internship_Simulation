@@ -115,7 +115,10 @@ export function useManagerChat(companyId) {
   const send = useMutation({
     mutationFn: async (content) =>
       (await apiClient.post(`/api/companies/${companyId}/chat/manager`, { content })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["chat", "manager", companyId] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["chat", "manager", companyId] }),
+      queryClient.invalidateQueries({ queryKey: ["projectState"] }),
+    ]),
   });
   return { history, send };
 }
@@ -143,7 +146,8 @@ export function useNotifications(companyId) {
     queryKey: ["notifications", companyId],
     queryFn: async () => (await apiClient.get(`/api/companies/${companyId}/notifications`)).data,
     enabled: Boolean(companyId),
-    refetchInterval: 10000,
+    // Fallback for notifications without a WebSocket push.
+    refetchInterval: 3000,
   });
   const markRead = useMutation({
     mutationFn: async (notificationId) =>

@@ -21,7 +21,7 @@ export default function SimulationChatPanel({ companyId }) {
           onClick={() => setCollapsed(false)}
           className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm transition-all hover:bg-brand-500/10"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-accent-cyan text-xs shadow-[0_0_16px_-4px_rgba(124,108,246,0.9)]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500 text-xs">
             💬
           </span>
           <span className="font-medium text-text-muted">Team chat</span>
@@ -33,14 +33,14 @@ export default function SimulationChatPanel({ companyId }) {
 
   return (
     <div className="card flex flex-col overflow-hidden" style={{ height: "100%" }}>
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-gradient-to-r from-brand-500/[0.1] to-transparent px-3 py-2">
+      <div className="flex items-center justify-between border-b border-border bg-surface-3 px-3 py-2">
         <span className="flex items-center gap-1.5 text-xs font-bold">
-          <span className="h-1.5 w-1.5 rounded-full bg-status-completed shadow-[0_0_8px_rgba(62,214,149,0.9)] animate-pulse-soft" />
+          <span className="h-1.5 w-1.5 rounded-full bg-status-completed animate-pulse-soft" />
           Team Chat
         </span>
         <button
           onClick={() => setCollapsed(true)}
-          className="flex h-5 w-5 items-center justify-center rounded-md text-text-faint transition-colors hover:bg-white/10 hover:text-text"
+          className="flex h-5 w-5 items-center justify-center rounded-md text-text-faint transition-colors hover:bg-surface-3 hover:text-text"
         >
           <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -48,14 +48,14 @@ export default function SimulationChatPanel({ companyId }) {
         </button>
       </div>
 
-      <div className="flex border-b border-white/[0.05] bg-ink/30">
+      <div className="flex border-b border-border bg-ink/30">
         {threads.slice(0, 4).map((t) => (
           <button
             key={t.id}
             onClick={() => setActiveThread(t.id)}
-            className={`relative flex-1 px-2 py-2 text-[10px] font-semibold transition-all duration-200 ${
+            className={`relative flex-1 px-2 py-2 text-[11px] font-semibold transition-all duration-200 ${
               activeThread === t.id
-                ? "text-brand-200"
+                ? "text-brand-500"
                 : "text-text-faint hover:text-text-muted"
             }`}
           >
@@ -63,7 +63,7 @@ export default function SimulationChatPanel({ companyId }) {
             {activeThread === t.id && (
               <motion.span
                 layoutId={`sim-thread-${companyId}`}
-                className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-brand-400 to-accent-cyan shadow-[0_0_10px_2px_rgba(124,108,246,0.7)]"
+                className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-brand-400"
               />
             )}
           </button>
@@ -135,7 +135,7 @@ function ChatThread({ kind, companyId, teammateId, managerName, team, activeLabe
                 className={`flex ${mine ? "justify-end" : "justify-start"}`}
               >
                 <div className={`max-w-[88%] ${mine ? "text-right" : "text-left"}`}>
-                  <p className="mb-0.5 text-[10px] font-medium text-text-faint">
+                  <p className="mb-0.5 text-[11px] font-medium text-text-faint">
                     {nameFor(m)}{m.created_at ? ` · ${formatTime(m.created_at)}` : ""}
                   </p>
                   <div
@@ -154,18 +154,18 @@ function ChatThread({ kind, companyId, teammateId, managerName, team, activeLabe
         </AnimatePresence>
         {messages.length === 0 && (
           <div className="flex flex-col items-center px-2 py-6 text-center">
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-brand-500/15 to-accent-cyan/10 text-base">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-surface-3 text-base">
               💬
             </div>
             <p className="text-[11px] font-medium text-text-muted">Quiet channel… for now</p>
-            <p className="mt-0.5 text-[10px] text-text-faint">The team posts updates on its own</p>
+            <p className="mt-0.5 text-[11px] text-text-faint">The team posts updates on its own</p>
           </div>
         )}
       </div>
 
-      <form onSubmit={handleSend} className="flex gap-1.5 border-t border-white/[0.06] bg-ink/40 p-2">
+      <form onSubmit={handleSend} className="flex gap-1.5 border-t border-border bg-ink/40 p-2">
         <input
-          className="input rounded-full! border-white/10! bg-white/[0.04]! px-3! py-1.5! text-xs!"
+          className="input rounded-full! border-border! bg-surface-3! px-3! py-1.5! text-xs!"
           placeholder="Type..."
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -173,7 +173,7 @@ function ChatThread({ kind, companyId, teammateId, managerName, team, activeLabe
         />
         <motion.button
           whileTap={{ scale: 0.92 }}
-          className="shrink-0 rounded-full bg-gradient-to-r from-brand-500 to-brand-400 px-3 py-1.5 text-xs font-bold text-white shadow-[0_6px_18px_-6px_rgba(124,108,246,0.9)] transition-all hover:brightness-110 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-brand-500 px-3 py-1.5 text-xs font-bold text-white transition-all hover:brightness-110 disabled:opacity-50"
           disabled={send.isPending || !draft.trim()}
         >
           {send.isPending ? "…" : "↑"}

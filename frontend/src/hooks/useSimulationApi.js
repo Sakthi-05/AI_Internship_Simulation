@@ -119,7 +119,7 @@ export function useSubmitSimulationTask(simulationId) {
         formData.append("metadata", JSON.stringify(metadata));
       }
       // Let the browser attach the multipart boundary required by FastAPI.
-      const res = await apiClient.post(`/api/simulations/${simulationId}/tasks/${taskId}/submit`, formData);
+      const res = await apiClient.post(`/api/simulations/${simulationId}/tasks/${taskId}/submit`, formData, { timeout: 105_000 });
       return res.data;
     },
   });
