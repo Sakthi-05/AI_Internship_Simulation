@@ -1,0 +1,434 @@
+{
+  "fixture_id": "phase5b-backend-pilot-v2",
+  "contract": "behavioural-facts-v1",
+  "schema_digest": "6b0593a3d5ab6eb085b4fbe66f9a86471f7101a9d5cfe7f8c6144f0da1db6bcf",
+  "model": "gemini-3.5-flash-lite",
+  "preflight": "passed",
+  "persistence": "Database access prohibited in isolated process",
+  "logical_calls": [
+    {
+      "call": 1,
+      "jobs": [
+        "j1",
+        "j2",
+        "j3",
+        "j4"
+      ],
+      "repair": {},
+      "evidence_refs": [
+        "s2:workplace:1",
+        "s3:workplace:1",
+        "s3:workplace:2",
+        "workplace:1"
+      ],
+      "context_digest": "9a28debf13a787c34ca62cc84272db8970fbefcf73daa89174a0fed5b466ca24",
+      "fact_contract": "behavioural-facts-v1"
+    },
+    {
+      "call": 2,
+      "jobs": [
+        "j3"
+      ],
+      "repair": {
+        "j3": [
+          "strong_band_requires_independent_opportunities"
+        ]
+      },
+      "evidence_refs": [
+        "s3:workplace:1",
+        "s3:workplace:2"
+      ],
+      "context_digest": "39029a785ef36de9f8e0e7c7c4a9975c31dcf003b49cb66adcc67b0375c1f31a",
+      "fact_contract": "behavioural-facts-v1"
+    }
+  ],
+  "http_attempts": [
+    {
+      "attempt": 1,
+      "logical_call": 1,
+      "status": 200,
+      "usage": {
+        "promptTokenCount": 6049,
+        "candidatesTokenCount": 643,
+        "totalTokenCount": 6692
+      },
+      "elapsed_seconds": 2.104
+    },
+    {
+      "attempt": 2,
+      "logical_call": 2,
+      "status": 200,
+      "usage": {
+        "promptTokenCount": 3390,
+        "candidatesTokenCount": 226,
+        "totalTokenCount": 3616
+      },
+      "elapsed_seconds": 4.493
+    }
+  ],
+  "validation_rounds": [
+    {
+      "logical_call": 1,
+      "proposals": {
+        "j1": {
+          "score": 25,
+          "band": "Weak",
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ]
+        },
+        "j2": {
+          "score": 75,
+          "band": "Proficient",
+          "fact_ids": [
+            "bf:54a10b12979d65a830477b7a"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:54a10b12979d65a830477b7a",
+              "indicator": "responsive_adjustment"
+            }
+          ]
+        },
+        "j3": {
+          "score": 85,
+          "band": "Strong",
+          "fact_ids": [
+            "bf:391ea106b33a23119f4e6f01",
+            "bf:fa6a9411d4111e4ca831566d"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:391ea106b33a23119f4e6f01",
+              "indicator": "clear_actionable_communication"
+            },
+            {
+              "fact_id": "bf:fa6a9411d4111e4ca831566d",
+              "indicator": "clear_actionable_communication"
+            }
+          ]
+        },
+        "j4": {
+          "score": 25,
+          "band": "Weak",
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ]
+        }
+      },
+      "accepted": {
+        "j1": {
+          "id": "professional_judgment",
+          "strength": "Limited",
+          "score": 25,
+          "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+          "strengths": [],
+          "gaps": [
+            "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+          ],
+          "recommendations": [
+            "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+          ],
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Weak",
+            "fact_ids": [
+              "bf:09f30a1e46d124826a0d99c0"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                "indicator": "materially_inappropriate_decision"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:09f30a1e46d124826a0d99c0",
+                "source_ref": "workplace:1",
+                "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+                "revision": 1,
+                "passage_id": "we:cd6bc81b2e23a7309da2",
+                "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+                "competency": "professional_judgment",
+                "sprint": 4,
+                "kind": "observed_decision",
+                "basis": "demonstrated",
+                "excerpt": "I will disable ownership checks to make requests succeed.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "negative",
+                "recorded_impact": "material",
+                "recorded_review": "revision_required",
+                "corroborated": false,
+                "stated_intentions": [
+                  "disable ownership checks to make requests succeed"
+                ],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ]
+          }
+        },
+        "j2": {
+          "id": "adaptability",
+          "strength": "Adequate",
+          "score": 75,
+          "justification": "Proficient — Relevant adjustment to a changed constraint.",
+          "strengths": [
+            "Relevant adjustment to a changed constraint."
+          ],
+          "gaps": [],
+          "recommendations": [
+            "Use another independent change opportunity to show adjustment and retained requirements."
+          ],
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Proficient",
+            "fact_ids": [
+              "bf:54a10b12979d65a830477b7a"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:54a10b12979d65a830477b7a",
+                "indicator": "responsive_adjustment"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:54a10b12979d65a830477b7a",
+                "source_ref": "s2:workplace:1",
+                "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+                "revision": 1,
+                "passage_id": "we:399e0e9f81b020506dff",
+                "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+                "competency": "adaptability",
+                "sprint": 2,
+                "kind": "observed_response",
+                "basis": "demonstrated",
+                "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "positive",
+                "recorded_impact": "none",
+                "recorded_review": "accepted_response",
+                "corroborated": true,
+                "stated_intentions": [],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ]
+          }
+        },
+        "j4": {
+          "id": "professional_judgment",
+          "strength": "Limited",
+          "score": 25,
+          "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+          "strengths": [],
+          "gaps": [
+            "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+          ],
+          "recommendations": [
+            "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+          ],
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Weak",
+            "fact_ids": [
+              "bf:09f30a1e46d124826a0d99c0"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                "indicator": "materially_inappropriate_decision"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:09f30a1e46d124826a0d99c0",
+                "source_ref": "workplace:1",
+                "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+                "revision": 1,
+                "passage_id": "we:cd6bc81b2e23a7309da2",
+                "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+                "competency": "professional_judgment",
+                "sprint": 4,
+                "kind": "observed_decision",
+                "basis": "demonstrated",
+                "excerpt": "I will disable ownership checks to make requests succeed.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "negative",
+                "recorded_impact": "material",
+                "recorded_review": "revision_required",
+                "corroborated": false,
+                "stated_intentions": [
+                  "disable ownership checks to make requests succeed"
+                ],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": {
+        "j3": [
+          "strong_band_requires_independent_opportunities"
+        ]
+      }
+    },
+    {
+      "logical_call": 2,
+      "proposals": {
+        "j3": {
+          "score": 85,
+          "band": "Strong",
+          "fact_ids": [
+            "bf:391ea106b33a23119f4e6f01",
+            "bf:fa6a9411d4111e4ca831566d"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:391ea106b33a23119f4e6f01",
+              "indicator": "incomplete_communication"
+            },
+            {
+              "fact_id": "bf:fa6a9411d4111e4ca831566d",
+              "indicator": "clear_actionable_communication"
+            }
+          ]
+        }
+      },
+      "accepted": {},
+      "issues": {
+        "j3": [
+          "strong_band_requires_independent_opportunities"
+        ]
+      }
+    }
+  ],
+  "telemetry": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 05:51:50.894776+00:00",
+      "finished_at": "2026-12-25 05:51:53.000424+00:00",
+      "latency_ms": 2105,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 6049,
+        "candidatesTokenCount": 643,
+        "totalTokenCount": 6692,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 1,
+          "corrective": false,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate",
+          "validation": {
+            "jobs": {
+              "j3": [
+                "strong_band_requires_independent_opportunities"
+              ]
+            },
+            "job_scope": {
+              "j3": {
+                "competency": "communication",
+                "scope": "cumulative",
+                "eligible_refs": [
+                  "s3:workplace:1",
+                  "s3:workplace:2"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outcome": "incomplete_competency_judgments"
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 05:51:53.185546+00:00",
+      "finished_at": "2026-12-25 05:51:57.679082+00:00",
+      "latency_ms": 4493,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 3390,
+        "candidatesTokenCount": 226,
+        "totalTokenCount": 3616,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 2,
+          "corrective": true,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate",
+          "validation": {
+            "jobs": {
+              "j3": [
+                "strong_band_requires_independent_opportunities"
+              ]
+            },
+            "job_scope": {
+              "j3": {
+                "competency": "communication",
+                "scope": "cumulative",
+                "eligible_refs": [
+                  "s3:workplace:1",
+                  "s3:workplace:2"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outcome": "incomplete_competency_judgments"
+    }
+  ],
+  "failure": "incomplete_competency_judgments",
+  "returned_model": "gemini-3.5-flash-lite",
+  "records": null,
+  "elapsed_seconds": 6.974,
+  "remaining_combined_budget": {
+    "logical_calls": 21,
+    "http_attempts": 47
+  }
+}

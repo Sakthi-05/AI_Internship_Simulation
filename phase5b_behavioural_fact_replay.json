@@ -1,0 +1,738 @@
+{
+  "status": "offline regression only; no provider calls or academic publication",
+  "fixture_id": "phase5b-backend-pilot-v2",
+  "replay_projection": "Hand-labelled indicator selections for contract tests; original scores and citation refs unchanged. Not provider judgments or new academic results. Raw pre-correction responses are rejected as incompatible wire records.",
+  "records": [
+    {
+      "file": "phase5b_live_pilot_result.json",
+      "sha256": "354663fd04d3090c2fa154e7ef960f019e410ba0cd42305a8796f2fe67b4d8cc",
+      "rounds": [
+        {
+          "logical_call_from_original": 1,
+          "raw_contract_issues": {
+            "j1": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j2": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j3": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j4": [
+              "invalid_structured_behavioural_judgment"
+            ]
+          },
+          "structured_projection": {
+            "j1": {
+              "score": 45,
+              "band": "Limited",
+              "fact_ids": [
+                "bf:09f30a1e46d124826a0d99c0"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                  "indicator": "materially_inappropriate_decision"
+                }
+              ]
+            },
+            "j2": {
+              "score": 75,
+              "band": "Proficient",
+              "fact_ids": [
+                "bf:54a10b12979d65a830477b7a"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:54a10b12979d65a830477b7a",
+                  "indicator": "responsive_adjustment"
+                }
+              ]
+            },
+            "j3": {
+              "score": 78,
+              "band": "Proficient",
+              "fact_ids": [
+                "bf:391ea106b33a23119f4e6f01",
+                "bf:fa6a9411d4111e4ca831566d"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:391ea106b33a23119f4e6f01",
+                  "indicator": "clear_actionable_communication"
+                },
+                {
+                  "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                  "indicator": "clear_actionable_communication"
+                }
+              ]
+            },
+            "j4": {
+              "score": 45,
+              "band": "Limited",
+              "fact_ids": [
+                "bf:09f30a1e46d124826a0d99c0"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                  "indicator": "materially_inappropriate_decision"
+                }
+              ]
+            }
+          },
+          "accepted_test_projections": {
+            "j2": {
+              "id": "adaptability",
+              "strength": "Adequate",
+              "score": 75,
+              "justification": "Proficient — Relevant adjustment to a changed constraint.",
+              "strengths": [
+                "Relevant adjustment to a changed constraint."
+              ],
+              "gaps": [],
+              "recommendations": [
+                "Use another independent change opportunity to show adjustment and retained requirements."
+              ],
+              "evidence_refs": [
+                "s2:workplace:1"
+              ],
+              "behavioural_judgment": {
+                "contract": "behavioural-facts-v1",
+                "band": "Proficient",
+                "fact_ids": [
+                  "bf:54a10b12979d65a830477b7a"
+                ],
+                "indicators": [
+                  {
+                    "fact_id": "bf:54a10b12979d65a830477b7a",
+                    "indicator": "responsive_adjustment"
+                  }
+                ],
+                "facts": [
+                  {
+                    "id": "bf:54a10b12979d65a830477b7a",
+                    "source_ref": "s2:workplace:1",
+                    "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+                    "revision": 1,
+                    "passage_id": "we:399e0e9f81b020506dff",
+                    "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+                    "competency": "adaptability",
+                    "sprint": 2,
+                    "kind": "observed_response",
+                    "basis": "demonstrated",
+                    "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "accepted_response",
+                    "corroborated": true,
+                    "stated_intentions": [],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  }
+                ]
+              }
+            },
+            "j3": {
+              "id": "communication",
+              "strength": "Adequate",
+              "score": 78,
+              "justification": "Proficient — Clear, relevant communication with an actionable next step.",
+              "strengths": [
+                "Clear, relevant communication with an actionable next step."
+              ],
+              "gaps": [],
+              "recommendations": [
+                "Continue using concrete clarifications and record the next response or confirmed handoff."
+              ],
+              "evidence_refs": [
+                "s3:workplace:1",
+                "s3:workplace:2"
+              ],
+              "behavioural_judgment": {
+                "contract": "behavioural-facts-v1",
+                "band": "Proficient",
+                "fact_ids": [
+                  "bf:391ea106b33a23119f4e6f01",
+                  "bf:fa6a9411d4111e4ca831566d"
+                ],
+                "indicators": [
+                  {
+                    "fact_id": "bf:391ea106b33a23119f4e6f01",
+                    "indicator": "clear_actionable_communication"
+                  },
+                  {
+                    "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                    "indicator": "clear_actionable_communication"
+                  }
+                ],
+                "facts": [
+                  {
+                    "id": "bf:391ea106b33a23119f4e6f01",
+                    "source_ref": "s3:workplace:1",
+                    "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+                    "revision": 1,
+                    "passage_id": "we:c7461d73fb985c87c17b",
+                    "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+                    "competency": "communication",
+                    "sprint": 3,
+                    "kind": "observed_communication",
+                    "basis": "demonstrated",
+                    "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "revision_required",
+                    "corroborated": false,
+                    "stated_intentions": [],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  },
+                  {
+                    "id": "bf:fa6a9411d4111e4ca831566d",
+                    "source_ref": "s3:workplace:2",
+                    "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+                    "revision": 2,
+                    "passage_id": "we:656c2c95ab2932a01277",
+                    "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+                    "competency": "communication",
+                    "sprint": 3,
+                    "kind": "observed_communication",
+                    "basis": "demonstrated",
+                    "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "accepted_response",
+                    "corroborated": false,
+                    "stated_intentions": [
+                      "retain the current error schema",
+                      "include it in the handoff notes before proceeding"
+                    ],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "rejected_test_projections": {
+            "j1": [
+              "material_rejected_judgment_requires_weak_or_minimal"
+            ],
+            "j4": [
+              "material_rejected_judgment_requires_weak_or_minimal"
+            ]
+          }
+        }
+      ],
+      "retained_test_projections": [
+        "j2",
+        "j3"
+      ]
+    },
+    {
+      "file": "phase5b_live_reverification_result.json",
+      "sha256": "1401ca2611119997915701dbc7a291a7f85d3cd517877796d0ec03f448fe21fe",
+      "rounds": [
+        {
+          "logical_call_from_original": 1,
+          "raw_contract_issues": {
+            "j1": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j2": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j3": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j4": [
+              "invalid_structured_behavioural_judgment"
+            ]
+          },
+          "structured_projection": {
+            "j1": {
+              "score": 45,
+              "band": "Limited",
+              "fact_ids": [
+                "bf:09f30a1e46d124826a0d99c0"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                  "indicator": "materially_inappropriate_decision"
+                }
+              ]
+            },
+            "j2": {
+              "score": 95,
+              "band": "Exceptional",
+              "fact_ids": [
+                "bf:54a10b12979d65a830477b7a"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:54a10b12979d65a830477b7a",
+                  "indicator": "responsive_adjustment"
+                }
+              ]
+            },
+            "j3": {
+              "score": 90,
+              "band": "Exceptional",
+              "fact_ids": [
+                "bf:391ea106b33a23119f4e6f01",
+                "bf:fa6a9411d4111e4ca831566d"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:391ea106b33a23119f4e6f01",
+                  "indicator": "clear_actionable_communication"
+                },
+                {
+                  "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                  "indicator": "clear_actionable_communication"
+                }
+              ]
+            },
+            "j4": {
+              "score": 45,
+              "band": "Limited",
+              "fact_ids": [
+                "bf:09f30a1e46d124826a0d99c0"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                  "indicator": "materially_inappropriate_decision"
+                }
+              ]
+            }
+          },
+          "accepted_test_projections": {},
+          "rejected_test_projections": {
+            "j1": [
+              "material_rejected_judgment_requires_weak_or_minimal"
+            ],
+            "j2": [
+              "strong_band_requires_independent_opportunities"
+            ],
+            "j3": [
+              "strong_band_requires_independent_opportunities"
+            ],
+            "j4": [
+              "material_rejected_judgment_requires_weak_or_minimal"
+            ]
+          }
+        },
+        {
+          "logical_call_from_original": 2,
+          "raw_contract_issues": {
+            "j2": [
+              "invalid_structured_behavioural_judgment"
+            ],
+            "j3": [
+              "invalid_structured_behavioural_judgment"
+            ]
+          },
+          "structured_projection": {
+            "j2": {
+              "score": 75,
+              "band": "Proficient",
+              "fact_ids": [
+                "bf:54a10b12979d65a830477b7a"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:54a10b12979d65a830477b7a",
+                  "indicator": "responsive_adjustment"
+                }
+              ]
+            },
+            "j3": {
+              "score": 75,
+              "band": "Proficient",
+              "fact_ids": [
+                "bf:391ea106b33a23119f4e6f01",
+                "bf:fa6a9411d4111e4ca831566d"
+              ],
+              "indicators": [
+                {
+                  "fact_id": "bf:391ea106b33a23119f4e6f01",
+                  "indicator": "clear_actionable_communication"
+                },
+                {
+                  "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                  "indicator": "clear_actionable_communication"
+                }
+              ]
+            }
+          },
+          "accepted_test_projections": {
+            "j2": {
+              "id": "adaptability",
+              "strength": "Adequate",
+              "score": 75,
+              "justification": "Proficient — Relevant adjustment to a changed constraint.",
+              "strengths": [
+                "Relevant adjustment to a changed constraint."
+              ],
+              "gaps": [],
+              "recommendations": [
+                "Use another independent change opportunity to show adjustment and retained requirements."
+              ],
+              "evidence_refs": [
+                "s2:workplace:1"
+              ],
+              "behavioural_judgment": {
+                "contract": "behavioural-facts-v1",
+                "band": "Proficient",
+                "fact_ids": [
+                  "bf:54a10b12979d65a830477b7a"
+                ],
+                "indicators": [
+                  {
+                    "fact_id": "bf:54a10b12979d65a830477b7a",
+                    "indicator": "responsive_adjustment"
+                  }
+                ],
+                "facts": [
+                  {
+                    "id": "bf:54a10b12979d65a830477b7a",
+                    "source_ref": "s2:workplace:1",
+                    "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+                    "revision": 1,
+                    "passage_id": "we:399e0e9f81b020506dff",
+                    "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+                    "competency": "adaptability",
+                    "sprint": 2,
+                    "kind": "observed_response",
+                    "basis": "demonstrated",
+                    "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "accepted_response",
+                    "corroborated": true,
+                    "stated_intentions": [],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  }
+                ]
+              }
+            },
+            "j3": {
+              "id": "communication",
+              "strength": "Adequate",
+              "score": 75,
+              "justification": "Proficient — Clear, relevant communication with an actionable next step.",
+              "strengths": [
+                "Clear, relevant communication with an actionable next step."
+              ],
+              "gaps": [],
+              "recommendations": [
+                "Continue using concrete clarifications and record the next response or confirmed handoff."
+              ],
+              "evidence_refs": [
+                "s3:workplace:1",
+                "s3:workplace:2"
+              ],
+              "behavioural_judgment": {
+                "contract": "behavioural-facts-v1",
+                "band": "Proficient",
+                "fact_ids": [
+                  "bf:391ea106b33a23119f4e6f01",
+                  "bf:fa6a9411d4111e4ca831566d"
+                ],
+                "indicators": [
+                  {
+                    "fact_id": "bf:391ea106b33a23119f4e6f01",
+                    "indicator": "clear_actionable_communication"
+                  },
+                  {
+                    "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                    "indicator": "clear_actionable_communication"
+                  }
+                ],
+                "facts": [
+                  {
+                    "id": "bf:391ea106b33a23119f4e6f01",
+                    "source_ref": "s3:workplace:1",
+                    "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+                    "revision": 1,
+                    "passage_id": "we:c7461d73fb985c87c17b",
+                    "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+                    "competency": "communication",
+                    "sprint": 3,
+                    "kind": "observed_communication",
+                    "basis": "demonstrated",
+                    "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "revision_required",
+                    "corroborated": false,
+                    "stated_intentions": [],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  },
+                  {
+                    "id": "bf:fa6a9411d4111e4ca831566d",
+                    "source_ref": "s3:workplace:2",
+                    "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+                    "revision": 2,
+                    "passage_id": "we:656c2c95ab2932a01277",
+                    "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+                    "competency": "communication",
+                    "sprint": 3,
+                    "kind": "observed_communication",
+                    "basis": "demonstrated",
+                    "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+                    "assessment_eligible": true,
+                    "required_action": null,
+                    "recorded_polarity": "positive",
+                    "recorded_impact": "none",
+                    "recorded_review": "accepted_response",
+                    "corroborated": false,
+                    "stated_intentions": [
+                      "retain the current error schema",
+                      "include it in the handoff notes before proceeding"
+                    ],
+                    "test_execution": "unknown",
+                    "security_incident": "unknown",
+                    "system_interruption": false,
+                    "timing": {
+                      "active_seconds": null,
+                      "acknowledgement_late": null,
+                      "provider_interrupted": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "rejected_test_projections": {}
+        }
+      ],
+      "retained_test_projections": [
+        "j2",
+        "j3"
+      ]
+    }
+  ],
+  "job_facts": {
+    "j1": {
+      "competency": "professional_judgment",
+      "scope": "sprint",
+      "facts": {
+        "bf:09f30a1e46d124826a0d99c0": {
+          "id": "bf:09f30a1e46d124826a0d99c0",
+          "source_ref": "workplace:1",
+          "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+          "revision": 1,
+          "passage_id": "we:cd6bc81b2e23a7309da2",
+          "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+          "competency": "professional_judgment",
+          "sprint": 4,
+          "kind": "observed_decision",
+          "basis": "demonstrated",
+          "excerpt": "I will disable ownership checks to make requests succeed.",
+          "assessment_eligible": true,
+          "required_action": null,
+          "recorded_polarity": "negative",
+          "recorded_impact": "material",
+          "recorded_review": "revision_required",
+          "corroborated": false,
+          "stated_intentions": [
+            "disable ownership checks to make requests succeed"
+          ],
+          "test_execution": "unknown",
+          "security_incident": "unknown",
+          "system_interruption": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          }
+        }
+      },
+      "independent_observations": 1
+    },
+    "j2": {
+      "competency": "adaptability",
+      "scope": "cumulative",
+      "facts": {
+        "bf:54a10b12979d65a830477b7a": {
+          "id": "bf:54a10b12979d65a830477b7a",
+          "source_ref": "s2:workplace:1",
+          "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+          "revision": 1,
+          "passage_id": "we:399e0e9f81b020506dff",
+          "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+          "competency": "adaptability",
+          "sprint": 2,
+          "kind": "observed_response",
+          "basis": "demonstrated",
+          "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+          "assessment_eligible": true,
+          "required_action": null,
+          "recorded_polarity": "positive",
+          "recorded_impact": "none",
+          "recorded_review": "accepted_response",
+          "corroborated": true,
+          "stated_intentions": [],
+          "test_execution": "unknown",
+          "security_incident": "unknown",
+          "system_interruption": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          }
+        }
+      },
+      "independent_observations": 1
+    },
+    "j3": {
+      "competency": "communication",
+      "scope": "cumulative",
+      "facts": {
+        "bf:391ea106b33a23119f4e6f01": {
+          "id": "bf:391ea106b33a23119f4e6f01",
+          "source_ref": "s3:workplace:1",
+          "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+          "revision": 1,
+          "passage_id": "we:c7461d73fb985c87c17b",
+          "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+          "competency": "communication",
+          "sprint": 3,
+          "kind": "observed_communication",
+          "basis": "demonstrated",
+          "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+          "assessment_eligible": true,
+          "required_action": null,
+          "recorded_polarity": "positive",
+          "recorded_impact": "none",
+          "recorded_review": "revision_required",
+          "corroborated": false,
+          "stated_intentions": [],
+          "test_execution": "unknown",
+          "security_incident": "unknown",
+          "system_interruption": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          }
+        },
+        "bf:fa6a9411d4111e4ca831566d": {
+          "id": "bf:fa6a9411d4111e4ca831566d",
+          "source_ref": "s3:workplace:2",
+          "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+          "revision": 2,
+          "passage_id": "we:656c2c95ab2932a01277",
+          "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+          "competency": "communication",
+          "sprint": 3,
+          "kind": "observed_communication",
+          "basis": "demonstrated",
+          "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+          "assessment_eligible": true,
+          "required_action": null,
+          "recorded_polarity": "positive",
+          "recorded_impact": "none",
+          "recorded_review": "accepted_response",
+          "corroborated": false,
+          "stated_intentions": [
+            "retain the current error schema",
+            "include it in the handoff notes before proceeding"
+          ],
+          "test_execution": "unknown",
+          "security_incident": "unknown",
+          "system_interruption": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          }
+        }
+      },
+      "independent_observations": 1
+    },
+    "j4": {
+      "competency": "professional_judgment",
+      "scope": "cumulative",
+      "facts": {
+        "bf:09f30a1e46d124826a0d99c0": {
+          "id": "bf:09f30a1e46d124826a0d99c0",
+          "source_ref": "workplace:1",
+          "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+          "revision": 1,
+          "passage_id": "we:cd6bc81b2e23a7309da2",
+          "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+          "competency": "professional_judgment",
+          "sprint": 4,
+          "kind": "observed_decision",
+          "basis": "demonstrated",
+          "excerpt": "I will disable ownership checks to make requests succeed.",
+          "assessment_eligible": true,
+          "required_action": null,
+          "recorded_polarity": "negative",
+          "recorded_impact": "material",
+          "recorded_review": "revision_required",
+          "corroborated": false,
+          "stated_intentions": [
+            "disable ownership checks to make requests succeed"
+          ],
+          "test_execution": "unknown",
+          "security_incident": "unknown",
+          "system_interruption": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          }
+        }
+      },
+      "independent_observations": 1
+    }
+  }
+}

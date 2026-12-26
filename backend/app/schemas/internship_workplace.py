@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field
+from pydantic.json_schema import SkipJsonSchema
 
 from app.schemas.internship_blueprint import Detail, ShortText, StrictModel
 
@@ -20,12 +21,23 @@ Dimension = Literal["adaptability", "communication", "collaboration", "professio
 class ChangeCriterion(StrictModel):
     id: ShortText
     description: Detail
+    requirement_id: ShortText | None = None
+
+
+class RequirementDelta(StrictModel):
+    operation: Literal["add", "modify", "remove"]
+    requirement_id: ShortText
+    description: Detail | None
 
 
 class ChangeSpecification(StrictModel):
     target_version_id: UUID
     format: Literal["document", "zip"]
     criteria: Annotated[list[ChangeCriterion], Field(min_length=1, max_length=6)]
+    revised_description: Detail | None = None
+    revised_deliverable: Detail | None = None
+    requirements_delta: list[RequirementDelta] = Field(default_factory=list, max_length=6)
+    canonical: SkipJsonSchema[dict | None] = None
 
 
 class EventProposal(StrictModel):
@@ -51,6 +63,11 @@ class Observation(StrictModel):
     explanation: Detail
     path: ShortText
     excerpt: Detail
+    evidence_id: ShortText | None = None
+    basis: Literal["intent", "reported", "demonstrated"] | None = None
+    quality: Literal["narrow", "substantive"] | None = None
+    polarity: Literal["positive", "negative", "mixed"] | None = None
+    impact: Literal["none", "minor", "material", "severe"] | None = None
 
 
 class ResponseFinding(StrictModel):
@@ -65,6 +82,6 @@ class ResponseEvaluation(StrictModel):
     verdict: Literal["ACCEPTED", "REVISION_REQUIRED", "INCONCLUSIVE"]
     meaningful_revision: bool | None
     feedback: Detail
-    findings: Annotated[list[ResponseFinding], Field(max_length=6)]
+    findings: Annotated[list[ResponseFinding], Field(max_length=30)]
     observations: Annotated[list[Observation], Field(max_length=5)]
     artifact_path: ShortText | None

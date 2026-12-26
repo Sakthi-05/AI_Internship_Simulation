@@ -38,10 +38,13 @@ def actionable_seconds(start, end, exclusions):
     return max(0, int((end - start).total_seconds() - excluded))
 
 
-def exclusions(rows, until, *, task_id=None):
+def exclusions(rows, until, *, task_id=None, event_id=None):
     open_intervals, result = {}, []
     for item in rows:
         data = item.details
+        responsibility = data.get("responsibility_event_id")
+        if responsibility and responsibility != str(event_id) and not data.get("blocks_workspace"):
+            continue
         key = data.get("operation", item.kind.removesuffix("_start").removesuffix("_end"))
         if item.kind in {"pause_start", "suspension_start", "delay_start"}:
             open_intervals[key] = (item.occurred_at, datetime.fromisoformat(data["lease_until"])
@@ -92,12 +95,11 @@ def reconcile_workplace(db, workspace, *, enqueue=False):
     if not started or workspace.status not in {"active", "paused", "sprint_review"}:
         return
     current = now()
-    intervals = exclusions(rows, current)
     delivered = list(db.scalars(select(WorkplaceEvent).where(
         WorkplaceEvent.workspace_id == workspace.id, WorkplaceEvent.status == "delivered",
         WorkplaceEvent.delivered_at >= started)))
     for event in delivered:
-        elapsed = actionable_seconds(event.delivered_at, current, intervals)
+        elapsed = actionable_seconds(event.delivered_at, current, exclusions(rows, current, event_id=event.id))
         if elapsed >= (event.active_seconds or 0):
             event.active_seconds = elapsed
     if enqueue and workspace.status == "active":

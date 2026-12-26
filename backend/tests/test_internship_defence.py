@@ -62,6 +62,13 @@ class DefenceProvider:
             response.raise_for_status()
         request = json.loads(prompt)
         context = request["context"]
+        if request["schema"]["title"] == "Satisfaction":
+            assert "tasks" not in context and "answers" not in context and "verified_competencies" not in context
+            return {"category": "Neutral", "reasons": ["Mixed conduct evidence was reviewed."], "strengths": [],
+                    "expectations": [], "evidence_refs": list(context["conduct"])[:1]}
+        if request["schema"]["title"] == "SatisfactionFacts":
+            assert "tasks" not in context and "answers" not in context
+            return {"category": "Neutral", "fact_ids": list(context["conduct"])[:1]}
         if request["schema"]["title"] == "Synthesis":
             self.final_calls.append(context)
             if context.get("contract_diagnostic"):
@@ -69,11 +76,14 @@ class DefenceProvider:
                 assert context["requested_sections"] == [section]
                 expected = ("unsupported_recommendations_reference" if self.final_reject else
                             "missing_section" if context["role"] == "data_analyst" else
+                            "invalid_final_workplace_fact_selection" if "workplace_fact_selections" in context else
                             "incompatible_workplace_competencies_evidence_basis")
                 assert context["contract_diagnostic"] == expected
                 if self.final_reject:
                     return {section: [{"text": "Check setup.", "basis": "documentation", "priority": "high",
                                        "success_check": "Run a clean setup.", "evidence_refs": ["unknown:1"]}]}
+                if "workplace_fact_selections" in context:
+                    return {section: {"fact_ids": list(context["workplace_fact_selections"])[:1]}}
                 ref = context["section_eligible_references"][section][0]
                 basis = context["evidence_index"][ref]["kinds"][0]
                 assert set(context["evidence_index"]) == set(context["section_eligible_references"][section])
@@ -89,6 +99,8 @@ class DefenceProvider:
                 workplace["text"] = "The student acknowledged the requested action."
             if not self.final_reject and not context.get("contract_diagnostic") and len(self.final_calls) == 1:
                 workplace["basis"] = "documentation"
+            if "workplace_fact_selections" in context:
+                workplace = {"fact_ids": ["unknown:fact"] if len(self.final_calls) == 1 else list(context["workplace_fact_selections"])[:1]}
             strength_selections = context["evidence_selections"].get("strengths", {})
             strength_selection = next((key for key, pair in strength_selections.items()
                                        if pair == {"basis": "documentation", "ref": practical}), None)
@@ -125,11 +137,29 @@ class DefenceProvider:
                       "evidence_refs": job["evidence_refs"][:2] if self.final_coverage else []}
                 for key, job in context["jobs"].items()
             }
+            for key, job in context["jobs"].items():
+                if job["competency"] == "professional_judgment" and any(
+                    context["evidence"][ref].get("canonical_fact", {}).get("recorded_polarity") == "negative"
+                    for ref in job["evidence_refs"]
+                ):
+                    judgments[key].update(strength="Limited", score=35, evidence_refs=job["evidence_refs"])
             if self.final_coverage and not context["repair"]:
                 historical = next((key for key, job in context["jobs"].items()
                                    if all(ref.startswith("s") for ref in job["evidence_refs"])), None)
                 if historical:
                     judgments[historical]["evidence_refs"] = []
+            for key, job in context["jobs"].items():
+                if not job.get("fact_contract"):
+                    continue
+                from app.services.internship_behavioural_facts import score_band, INDICATORS
+                score = judgments[key]["score"]
+                refs = judgments[key]["evidence_refs"]
+                positive, partial, adverse = INDICATORS[job["competency"]]
+                selected = [fact_id for fact_id, fact in job["facts"].items() if fact["source_ref"] in refs]
+                band = next((band for band in job["eligible_bands"] if score is not None and band["lower"] <= score <= band["upper"]), None)
+                judgments[key] = {"band_choice": band["choice"] if band else None, "position": score - band["lower"] if band else None, "fact_ids": selected,
+                                  "indicators": [{"fact_id": fact_id, "indicator": adverse if score < 40 else partial}
+                                                 for fact_id in selected] if score is not None else []}
             return {"judgments": [{"job_id": key, **value} for key, value in judgments.items()]}
         if request["schema"]["title"] == "QuestionSet":
             return {"questions": [
@@ -185,10 +215,11 @@ class DefenceProvider:
             **({"sprint_competencies": competencies("sprint"), "cumulative_competencies": competencies("cumulative")}
                if "verified_competencies" not in context else {}),
             "learning": [],
-            "satisfaction": {"category": "Neutral", "reasons": ["Recorded workplace context was reviewed."],
+            **({"satisfaction": {"category": "Neutral", "reasons": ["Recorded workplace context was reviewed."],
                              "strengths": [], "expectations": [], "timing_available": context.get("timing_available", False),
                              "evidence_refs": context.get("eligible_satisfaction_refs", [])[:1]}
-            if context.get("eligible_satisfaction_refs") or request["schema"]["title"] == "SprintAssessment" else None,
+            if context.get("eligible_satisfaction_refs") or request["schema"]["title"] == "SprintAssessment" else None}
+               if "satisfaction" in request["schema"].get("properties", {}) or "verified_competencies" not in context else {}),
             "adaptation": None if context["sprint"] == 4 or missing_macro else {
                 "difficulty": context["tasks"][-1]["specification"]["difficulty"],
                 "rationale": "Keep the current complexity.", "technical_focus": ["Improve validation"],
@@ -209,7 +240,7 @@ def test_defence_workflow(api, postgres, monkeypatch, role):
 
 
 def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=None, review_scores=None,
-                    seed_workplace=True, recovery=False):
+                    seed_workplace=True, recovery=False, versioned=False):
     review_scores = review_scores if review_scores is not None else ((75,) * 4 if final else (20,) * 4)
     client, sessions = api
     headers, _ = account(client)
@@ -227,11 +258,22 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
         answer_for = lambda *_: "\n".join(f"- I verified transaction boundary {i} using persisted fixtures and failure cases." for i in range(20))
     monkeypatch.setattr(internship_workplace_ai, "get_ai_service", lambda: provider)
     path, _, task = bootstrap(client, headers, role)
+    # This established technical/Defence journey supplies legacy observation
+    # summaries directly. Exercise historical assessment compatibility here.
+    if not versioned:
+        with Session(postgres) as db, db.begin():
+            event = db.scalar(select(WorkplaceEvent).where(
+                WorkplaceEvent.workspace_id == UUID(path.rsplit("/", 1)[-1]), WorkplaceEvent.schedule_key == "s1:light",
+            ))
+            event.operations = [{key: value for key, value in item.items() if key != "workplace_methodology"}
+                                for item in event.operations]
     if recovery:
         with Session(postgres) as db, db.begin():
-            db.add(WorkplaceEvent(workspace_id=UUID(path.rsplit("/", 1)[-1]), sprint_number=1,
-                                  schedule_key="s1:light", category="light", status="skipped",
-                                  failure_code="event_references_invalid", operations=[]))
+            event = db.scalar(select(WorkplaceEvent).where(
+                WorkplaceEvent.workspace_id == UUID(path.rsplit("/", 1)[-1]),
+                WorkplaceEvent.schedule_key == "s1:light",
+            ))
+            event.status, event.failure_code = "skipped", "event_references_invalid"
     sprint_count = 4 if final or role == "frontend_developer" else 1
     for sprint in range(1, sprint_count + 1):
         base = path + f"/sprints/{sprint}/defence"
@@ -249,6 +291,27 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
                     db.add(WorkplaceEvidence(workspace_id=UUID(path.rsplit("/", 1)[-1]), sprint_number=4,
                                              source_id=uuid4(), source_type="response", dimension="adaptability",
                                              observation="Responded to a changed requirement."))
+            if number == 5:
+                # This fixture tests Defence, not generation of the scheduled workplace events.
+                # Simulate completed scheduled activities without assigning competency evidence.
+                with Session(postgres) as db, db.begin():
+                    for reserved in db.scalars(select(WorkplaceEvent).where(
+                        WorkplaceEvent.workspace_id == UUID(path.rsplit("/", 1)[-1]),
+                        WorkplaceEvent.sprint_number == sprint, WorkplaceEvent.status == "reserved",
+                    )):
+                        reserved.status = "resolved"
+                    if versioned:
+                        from app.services.internship_workplace_behaviour import VERSION
+                        for dimension in DIMENSIONS:
+                            source = uuid4()
+                            db.add(WorkplaceEvidence(workspace_id=UUID(path.rsplit("/", 1)[-1]), sprint_number=sprint,
+                                source_id=source, source_type="response", dimension=dimension,
+                                observation="Observed concrete simulated behaviour.",
+                                behaviour={"version": VERSION, "opportunity_id": str(source), "source_id": str(source),
+                                           "dimension": dimension, "actor": "student", "basis": "demonstrated",
+                                           "quality": "substantive", "polarity": "negative" if dimension == "professional_judgment" else "positive",
+                                           "impact": "material" if dimension == "professional_judgment" else "none",
+                                           "corroborated": False, "excerpt": "A concrete response.", "sprint": sprint}))
             accept_core(client, headers, path, task)
             if role == "backend_developer" and sprint == 1 and number == 1 and not final:
                 with monkeypatch.context() as isolated:
@@ -314,7 +377,7 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
             else:
                 assert not checked(client.get(path + "/workplace/events", headers=headers))["recovery"]["eligible"]
         assert checked(client.get(path, headers=headers))["status"] == "sprint_review"
-        if final and seed_workplace:
+        if final and seed_workplace and not versioned:
             with Session(postgres) as db, db.begin():
                 for dimension in DIMENSIONS:
                     if recovery and role != "frontend_developer" and dimension == "adaptability":
@@ -458,6 +521,40 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
         reviews = list(db.scalars(select(InternshipDefence).where(InternshipDefence.workspace_id == UUID(path.rsplit("/", 1)[-1]))))
         assert len(reviews) == sprint_count and all(item.status == "reviewed" for item in reviews)
     return path, headers, outsider, provider, reviewed
+
+
+@pytest.mark.parametrize("role", ["frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer"])
+def test_prospective_workplace_review_and_final_coverage(api, postgres, monkeypatch, role):
+    path, headers, _, provider, reviewed = defence_journey(api, postgres, monkeypatch, role, final=True, versioned=True)
+    assessment = reviewed["assessment"]
+    assert assessment["workplace_methodology"] == "workplace-behaviour-v1"
+    for key in DIMENSIONS:
+        assert assessment["coverage"][key]["evidence_sufficient"]
+        assert assessment["coverage"][key]["independent_observations"] == 4
+    assert assessment["coverage"]["professional_judgment"]["proficiency_score"] == 35
+    client, _ = api
+    assert checked(client.get(path + "/final", headers=headers))["status"] == "ready"
+    same_evidence = internship_final._same_evidence
+    def check_frozen_snapshot(before, after):
+        assert same_evidence(before, after), [key for key in sorted(set(before) | set(after)) if before.get(key) != after.get(key)]
+        return True
+    monkeypatch.setattr(internship_final, "_same_evidence", check_frozen_snapshot)
+    result = checked(client.post(path + "/final", headers=headers))
+    assert result["status"] == "completed", result
+    assert result["data"]["final_competencies"] == assessment["cumulative_competencies"]
+    assert result["data"]["final_levels"] == assessment["levels"]["cumulative"]
+    assert result["data"]["final_levels"]["professional_judgment"] == "Weak"
+    assert result["data"]["student"]["id"]
+    assert len(result["data"]["milestones"]) == 4
+    assert all(task["objective"] for task in result["data"]["tasks"])
+    assert all("student" not in context for context in provider.final_calls)
+    assert any(item.get("behaviour") for item in result["data"]["reference_index"].values())
+    pdf = client.get(path + "/final/pdf", headers=headers)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+    assert client.get(path + "/final/pdf", headers=headers).content == pdf.content
+    from datetime import datetime
+    rendered = internship_final.render_pdf(result["id"], result["version"], datetime.fromisoformat(result["generated_at"]), result["data"], result["synthesis"])
+    assert rendered == pdf.content
 
 
 @pytest.mark.parametrize("role", ["frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer"])

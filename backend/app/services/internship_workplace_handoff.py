@@ -25,10 +25,19 @@ def record_repeated_unrelated(db: Session, workspace_id: UUID, sprint_number: in
         InternshipEvaluation.outcome == "UNRELATED",
     ))
     if prior:
+        from app.services.internship_workplace_behaviour import VERSION, prospective
+        behaviour = None
+        if prospective(db, workspace_id):
+            behaviour = {"version": VERSION, "opportunity_id": str(task_id), "source_id": str(evaluation_id),
+                         "dimension": "professional_judgment", "actor": "student", "basis": "demonstrated",
+                         "quality": "substantive", "polarity": "negative", "impact": "material",
+                         "corroborated": True, "sprint": sprint_number,
+                         "behaviour": "Repeated unrelated submission after feedback.", "source_type": "evaluation_outcome"}
         db.add(WorkplaceEvidence(
             workspace_id=workspace_id, sprint_number=sprint_number, source_id=evaluation_id,
             source_type="unrelated_submission", dimension="professional_judgment",
             observation="Another unrelated submission was recorded after feedback was made available for the prior submission.",
+            behaviour=behaviour,
         ))
 
 
@@ -111,7 +120,7 @@ def workplace_handoff(db: Session, student: str, workspace_id: UUID, sprint_numb
     owned_workspace(db, student, workspace_id)
     events = list(db.scalars(select(WorkplaceEvent).where(
         WorkplaceEvent.workspace_id == workspace_id, WorkplaceEvent.sprint_number == sprint_number,
-    ).order_by(WorkplaceEvent.created_at)))
+    ).order_by(WorkplaceEvent.created_at, WorkplaceEvent.id)))
     history = []
     for event in events:
         responses = list(db.scalars(select(WorkplaceResponse).where(
@@ -139,13 +148,14 @@ def workplace_handoff(db: Session, student: str, workspace_id: UUID, sprint_numb
     projected = [
         {"dimension": row.dimension, "source_id": row.source_id, "source_type": row.source_type,
          "observation": row.observation, "exclusion_reason": row.exclusion_reason
-         or exclusions.get(response_to_event.get(row.source_id, row.source_id))}
+         or exclusions.get(response_to_event.get(row.source_id, row.source_id)),
+         **({"behaviour": row.behaviour} if row.behaviour else {})}
         for row in observations
     ]
     chats = db.scalars(select(WorkplaceMessage).join(InternshipSlot, InternshipSlot.id == WorkplaceMessage.slot_id).where(
         WorkplaceMessage.workspace_id == workspace_id, InternshipSlot.sprint_number == sprint_number,
         WorkplaceMessage.status == "completed", WorkplaceMessage.refused.is_(False),
-    ).order_by(WorkplaceMessage.created_at))
+    ).order_by(WorkplaceMessage.created_at, WorkplaceMessage.id))
     return {
         "workspace_id": workspace_id, "sprint_number": sprint_number, "events": history,
         "responsibilities_pending": workplace_review_blockers(db, workspace_id, sprint_number),

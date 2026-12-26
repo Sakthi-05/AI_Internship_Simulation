@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/client";
 import InternshipSubmission from "../components/InternshipSubmission";
-import InternshipWorkplace from "../components/InternshipWorkplace";
+import InternshipWorkplace, { TaskChangeDetails } from "../components/InternshipWorkplace";
 import InternshipDefence from "../components/InternshipDefence";
 import InternshipFinal from "../components/InternshipFinal";
 import InternshipTiming from "../components/InternshipTiming";
@@ -233,6 +233,8 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
         setSelectedTask(evidenceTask);
         refresh().catch(() => {});
       }} />}
+      {selectedTask && evidenceSlot?.status === "accepted" && section === "tasks" && <TaskChangeDetails workspace={workspace} taskId={evidenceTask}
+        active={canWork} busy={busy} revision={lifecycleRevision} refresh={refresh} />}
       {submittedTasks.length > 0 && <section className="card space-y-3 p-5 sm:p-7">
         <h2 className="text-xl font-bold">Task submission history</h2>
         {workingTask && selectedTask && selectedTask !== workingTask &&
@@ -251,7 +253,7 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
     </div>
     <div className="iw-panel" hidden={section !== "workplace"}>
       <InternshipWorkplace workspace={workspace} task={task} refresh={refresh} mutable={mutable}
-        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} defenceRunning={defenceRunning} />
+        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} defenceRunning={defenceRunning} reviews={reviews} />
     </div>
     <div className="iw-panel" hidden={section !== "reviews"}>
       <section className="card space-y-2 p-5">

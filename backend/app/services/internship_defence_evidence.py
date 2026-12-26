@@ -72,15 +72,20 @@ def freeze_evidence(db: Session, student: str, workspace, sprint_number: int) ->
                            "response_id": version.workplace_response_id} for version, path in artifacts],
         })
     workplace = workplace_handoff(db, student, workspace.id, sprint_number)
+    from app.services.internship_workplace_behaviour import VERSION, prospective
+    versioned = prospective(db, workspace.id)
     for index, observation in enumerate(workplace["observations"], 1):
-        if not observation["exclusion_reason"] and observation["dimension"] in DIMENSIONS:
+        if (not observation["exclusion_reason"] and observation["dimension"] in DIMENSIONS
+                and (not versioned or observation.get("behaviour"))):
             sources[f"workplace:{index}"] = {
                 "scope": "workplace", "competencies": [observation["dimension"]],
                 "observation": observation["observation"], "source_id": str(observation["source_id"]),
+                **({"behaviour": observation["behaviour"]} if observation.get("behaviour") else {}),
             }
     return jsonable_encoder({
         "sprint_number": sprint_number, "stack": workspace.locked_stack, "tasks": tasks, "workplace": workplace,
         "sources": sources, "skills": [entry.skill_id for entry in skills.skills],
+        **({"workplace_methodology": VERSION} if versioned else {}),
         "timing_available": any(event.get("delivered_at") and event["status"] not in {"failed", "cancelled", "skipped"}
                                 and event.get("active_seconds") is not None for event in workplace["events"]),
     })
@@ -172,5 +177,6 @@ def competency_evidence(snapshot: dict, questions: list, answers: dict, *, prefi
     for ref, source in snapshot["sources"].items():
         if source["scope"] == "workplace":
             inventory[prefix + ref] = {"kind": "workplace", "sprint": snapshot["sprint_number"],
-                                       "observation": source["observation"]}
+                                       "observation": source["observation"],
+                                       **({"behaviour": source["behaviour"]} if source.get("behaviour") else {})}
     return inventory

@@ -5,7 +5,7 @@ from hashlib import sha256
 import re
 from typing import Annotated, Literal
 
-from pydantic import Field, StrictInt, StringConstraints
+from pydantic import Field, StrictInt, StringConstraints, model_serializer
 
 from app.schemas.internship_blueprint import Detail, Details, ShortText, StrictModel
 from app.schemas.internship_task import Difficulty
@@ -65,6 +65,14 @@ class Competency(StrictModel):
     gaps: list[Detail]
     recommendations: list[Detail]
     evidence_refs: Refs
+    behavioural_judgment: dict | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_competency(self, handler):
+        data = handler(self)
+        if self.behavioural_judgment is None:
+            data.pop("behavioural_judgment", None)
+        return data
 
 
 class LearningObservation(StrictModel):
@@ -84,6 +92,14 @@ class Satisfaction(StrictModel):
     expectations: list[Detail]
     timing_available: bool
     evidence_refs: Refs
+    behavioural_fact_ids: list[str] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_satisfaction(self, handler):
+        data = handler(self)
+        if self.behavioural_fact_ids is None:
+            data.pop("behavioural_fact_ids", None)
+        return data
 
 
 class Adaptation(StrictModel):
@@ -404,6 +420,15 @@ def competency_refs(sources: dict, key: str) -> list[str]:
                   if source["scope"] == scope and key in source["competencies"])
 
 
+def independent_coverage(snapshot, sources, key):
+    from app.services.internship_workplace_behaviour import VERSION, coverage_count
+
+    refs = competency_refs(sources, key)
+    if snapshot.get("workplace_methodology") == VERSION and key in DIMENSIONS:
+        return coverage_count([sources[ref].get("behaviour") for ref in refs])
+    return len(refs)
+
+
 def assessment_reference_scope(snapshot: dict, prior_sources: dict) -> dict:
     current = snapshot["sources"]
     combined = prior_sources | current
@@ -426,7 +451,7 @@ def assessment_reference_scope(snapshot: dict, prior_sources: dict) -> dict:
         "eligible_competency_refs": competence,
         "required_coverage_ids": sorted(
             key for key in competency_ids
-            if len(competency_refs(combined, key)) < 2
+            if independent_coverage(snapshot, combined, key) < 2
         ) if snapshot["sprint_number"] == 3 else [],
         "all_competency_ids": sorted(competency_ids),
     }
@@ -570,7 +595,17 @@ def coverage(snapshot: dict, sources: dict, assessed: list[Competency]) -> dict:
         opportunities = any(key in item["competencies"] for item in snapshot["sources"].values())
         scored = any(item.id == key and item.score is not None for item in assessed)
         state = "assessed" if scored else "evidence_available" if refs else "opportunity_assigned" if opportunities else "not_yet_addressed"
-        result[key] = {"status": state, "needs_corroboration": len(refs) < 2}
+        count = independent_coverage(snapshot, sources, key)
+        result[key] = {"status": state, "needs_corroboration": count < 2}
+        if snapshot.get("workplace_methodology") and key in DIMENSIONS:
+            assigned = opportunities or any(key in (event.get("opportunity_plan") or {}).get("assigned_dimensions", [])
+                                            for event in snapshot.get("workplace", {}).get("events", []))
+            result[key] |= {"opportunity_assigned": assigned, "evidence_available": bool(refs),
+                            "assessment_completed": any(item.id == key for item in assessed),
+                            "proficiency_score": next((item.score for item in assessed if item.id == key), None),
+                            "independent_observations": count, "evidence_sufficient": count >= 2}
+            if assigned and not refs:
+                result[key]["status"] = "opportunity_assigned"
     return result
 
 
@@ -636,6 +671,32 @@ def validate_assessment(result: SprintAssessment, snapshot: dict, questions: lis
             eligible = competency_refs(available, item.id)
             if item.score is None or not item.evidence_refs or not set(item.evidence_refs) <= set(eligible):
                 raise ValueError(f"unsupported_competency_evidence: {field}.{index} ({item.id}) requires a score and evidence_refs from {eligible}")
+            if snapshot.get("workplace_methodology") and item.id in DIMENSIONS:
+                from app.services.internship_workplace_behaviour import score_band_issues
+                from app.services.internship_workplace_claims import narrative_issues
+                from app.services.internship_behavioural_facts import canonicalize_judgment, canonicalize_band_judgment
+                if item.behavioural_judgment:
+                    metadata = item.behavioural_judgment
+                    job = {"competency": item.id, "behavioural_evidence": {ref: available[ref]["behaviour"]
+                           for ref in eligible if available[ref].get("behaviour")}}
+                    selections = {"fact_ids": metadata["fact_ids"], "indicators": metadata["indicators"]}
+                    if selection := metadata.get("score_selection"):
+                        expected = canonicalize_band_judgment(selections | {"band_choice": selection["band_choice"],
+                                                               "position": selection["position"]}, job)
+                    else:
+                        expected = canonicalize_judgment(selections | {"score": item.score, "band": metadata["band"]}, job)
+                    if expected != item.model_dump(mode="json"):
+                        raise ValueError("behavioural_judgment_canonical_mismatch")
+                    continue
+                issues = score_band_issues(item.score, item.evidence_refs, {
+                    ref: available[ref]["behaviour"] for ref in eligible if available[ref].get("behaviour")
+                })
+                if issues:
+                    raise ValueError(f"unsupported_workplace_score_band: {item.id} {issues[0]}")
+                if issues := narrative_issues([item.justification, *item.strengths, *item.gaps], [
+                    available[ref]["behaviour"] for ref in item.evidence_refs if available[ref].get("behaviour")
+                ]):
+                    raise ValueError(f"unsupported_workplace_narrative: {item.id} {', '.join(issues)}")
     satisfaction = result.satisfaction
     if satisfaction.timing_available != snapshot["timing_available"]:
         raise ValueError("wrong_satisfaction_timing_flag")
@@ -645,6 +706,20 @@ def validate_assessment(result: SprintAssessment, snapshot: dict, questions: lis
         raise ValueError("unsupported_satisfaction_evidence")
     if not satisfaction.evidence_refs and satisfaction.category != "Neutral":
         raise ValueError("unsupported_satisfaction_category")
+    if snapshot.get("workplace_methodology"):
+        from app.services.internship_workplace_behaviour import validate_satisfaction
+        from app.services.internship_behavioural_facts import SatisfactionFacts, render_satisfaction
+        conduct = {
+            ref: source["behaviour"] for ref, source in current.items()
+            if source["scope"] == "workplace" and source.get("behaviour")
+        }
+        if satisfaction.behavioural_fact_ids is not None:
+            canonical = render_satisfaction(SatisfactionFacts(category=satisfaction.category, fact_ids=satisfaction.behavioural_fact_ids),
+                                            conduct, snapshot["timing_available"])
+            if canonical != satisfaction.model_dump(mode="json"):
+                raise ValueError("satisfaction_fact_canonical_mismatch")
+        else:
+            result.satisfaction = Satisfaction.model_validate(validate_satisfaction(satisfaction, conduct))
     if len({item.dimension for item in result.learning}) != len(result.learning) or any(
         not item.evidence_refs or not set(item.evidence_refs) <= combined.keys() for item in result.learning
     ):
@@ -664,6 +739,7 @@ def validate_assessment(result: SprintAssessment, snapshot: dict, questions: lis
     if not plan_ids <= all_ids or len(plan_ids) != len(result.coverage_plan) or not required <= plan_ids:
         raise ValueError(f"incomplete_coverage_plan: missing {sorted(required - plan_ids)}, unknown {sorted(plan_ids - all_ids)}; provide unique competency recommendations")
     return result.model_dump(mode="json") | {
+        **({"workplace_methodology": snapshot["workplace_methodology"]} if snapshot.get("workplace_methodology") else {}),
         "review_performance": score,
         "defence_scoring": {
             "version": DEFENCE_SCORING_VERSION, "model_score": result.review_performance,

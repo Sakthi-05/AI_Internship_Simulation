@@ -1,0 +1,12 @@
+{
+  "decision": "PARTIAL PASS",
+  "baseline_checksums": "passed",
+  "model": "gemini-3.5-flash-lite",
+  "stop": "('event_change_target_invalid', ['OptionalEvent', 'ResponseEvaluation'])\nassert 'failed' == 'delivered'\n  \n  - delivered\n  + failed",
+  "elapsed_seconds": 7.358447200036608,
+  "final_checksums": "all ten matched",
+  "created_workspaces": [
+    "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e"
+  ],
+  "isolation": "all pre-existing row fingerprints matched"
+}

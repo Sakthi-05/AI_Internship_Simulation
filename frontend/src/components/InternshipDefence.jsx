@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../api/client";
 import { workspaceUrl } from "../lib/internshipWorkspaceRoutes";
+import WorkplaceCompetencyResults from "./WorkplaceCompetencyResults";
 
 export default function InternshipDefence({ workspace, sprint, refresh, mutable, overdue, lifecycleRevision, onRunning, onAssessment }) {
   const path = `/api/internships-v2/workspaces/${workspace.id}/sprints/${sprint.number}/defence`;
@@ -177,9 +178,10 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
       {result.defence_scoring && <p>{result.defence_scoring.answered} of {result.defence_scoring.question_count} answers submitted · evidence-based score ceiling {result.defence_scoring.ceiling}/100.</p>}
       <ul>{result.findings.map(item => <li key={item.question_id}>{item.question_id} · {item.feedback}</li>)}</ul>
       {["sprint", "cumulative"].map(scope => <details key={scope}><summary>{scope} competency assessment</summary>
-        <ul>{result[scope + "_competencies"].map(item => <li key={item.id}>
+        <ul>{result[scope + "_competencies"].filter(item => !["adaptability", "communication", "collaboration", "professional_judgment", "time_management"].includes(item.id)).map(item => <li key={item.id}>
           {state.competency_labels?.[item.id] ?? item.id} · {item.score == null ? "Insufficient evidence" : item.score + "/100 · " + result.levels[scope][item.id]} · {item.justification}
         </li>)}</ul>
+        <WorkplaceCompetencyResults assessment={result} labels={state.competency_labels} scope={scope} />
       </details>)}
       <p>Manager satisfaction · {result.satisfaction.category}</p>
       {!result.satisfaction.timing_available && <p>Authoritative timing evidence was unavailable.</p>}

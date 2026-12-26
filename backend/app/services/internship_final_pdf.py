@@ -1,5 +1,6 @@
 """Deterministic A4 rendering, using only committed-report inputs."""
 
+from datetime import timezone
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -10,6 +11,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
 
 from app.services.internship_framework import COMMON_COMPETENCIES, DIFFICULTIES
+from app.services.internship_defence_ai import score_level
 
 
 INK = colors.HexColor("#16253A")
@@ -55,8 +57,10 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
 
     paragraph("Simulated internship assessment", styles["Title"])
     paragraph(data["title"], styles["Heading1"])
+    if data.get("student"):
+        paragraph("Student · " + (data["student"].get("name") or data["student"]["id"]))
     paragraph(f"{data['role'].replace('_', ' ').title()} · {data['domain'].replace('_', ' ').title()}")
-    paragraph(f"Report {report_id} · Version {version} · {generated_at.isoformat(timespec='seconds')}")
+    paragraph(f"Report {report_id} · Version {version} · {generated_at.astimezone(timezone.utc).isoformat(timespec='seconds')}")
     paragraph("Confirmed stack · " + ", ".join(item["technology_id"] for item in data["stack"]))
     paragraph(f"{len(data['tasks'])} approved core tasks · {len(data['reviews'])} canonical sprint reviews · "
               f"{sum(len(row['defence']) for row in data['reviews'])} defence questions")
@@ -64,6 +68,14 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
     paragraph(f"{data['planned_days']} planned days · " + (
         f"{duration / 3600:.2f} measured actionable hours" if duration is not None else "Measured active duration unavailable"))
     paragraph("Actual work hours are unobservable.")
+    section("Executive summary")
+    paragraph(f"Completed {len(data['tasks'])} approved core tasks across {len(data['reviews'])} canonical sprint reviews. "
+              "The assessment reports technical performance, demonstrated workplace behaviour and separate Manager Satisfaction.")
+    if synthesis.get("implementation"):
+        paragraph(synthesis["implementation"]["text"])
+    section("Project portfolio")
+    for milestone in data.get("milestones", []):
+        paragraph(f"Sprint {milestone['sprint_number']} · {milestone['description']}")
     if data.get("timing"):
         paragraph(f"Voluntary pauses · {data['timing']['pause_count']}")
         for item in data["timing"]["sprints"]:
@@ -102,7 +114,23 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
         chart([(data.get("competency_labels", {}).get(row["id"], row["id"]), [row["score"]]) for row in rows])
         for row in rows:
             name = data.get("competency_labels", {}).get(row["id"], row["id"])
-            paragraph(f"{name} · {row['strength']} · {row['justification']}")
+            descriptor = data.get("final_levels", {}).get(row["id"]) or row["strength"]
+            if title == "Workplace competencies" and row["score"] is not None:
+                descriptor = data.get("final_levels", {}).get(row["id"]) or score_level(row["score"])
+            paragraph(f"{name} · {score(row['score'])}/100 · {descriptor} · {row['justification']}"
+                      if row['score'] is not None else f"{name} · Unassessed (insufficient evidence) · {row['justification']}")
+            if title == "Workplace competencies" and data.get("workplace_methodology"):
+                coverage = data["reviews"][-1]["coverage"][row["id"]]
+                paragraph(f"{coverage['independent_observations']} independent meaningful observations · "
+                          + ("Sufficient cumulative evidence" if coverage["evidence_sufficient"] else "Incomplete cumulative coverage"))
+                if row["evidence_refs"]:
+                    paragraph("Evidence · " + ", ".join(row["evidence_refs"]))
+                if row.get("behavioural_judgment"):
+                    from app.services.internship_behavioural_facts import render_fact
+                    for fact in row["behavioural_judgment"]["facts"]:
+                        paragraph(render_fact(fact))
+                    for recommendation in row["recommendations"]:
+                        paragraph("Recommendation · " + recommendation)
     section("Competency progression")
     paragraph("Each sprint lists sprint score / cumulative score. Unavailable values reflect insufficient evidence.")
     progression = [["Competency", "Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4"]]
@@ -140,8 +168,11 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
             paragraph(f"{event['category'].title()} event · {event['status']}"
                       + (f" · {event['active_seconds']} measured active seconds"
                          if event["active_seconds"] is not None else " · Timing unavailable"))
+        for event in review.get("system_unavailable_events", []):
+            paragraph(f"System-unavailable opportunity · {event['reason'] or event['status']} · No student failure recorded")
     section("Final evidence synthesis")
-    for key, value in synthesis.items():
+    for key in sorted(synthesis):
+        value = synthesis[key]
         paragraph(key.replace("_", " ").title(), detail_heading)
         if value is None:
             paragraph("Unavailable")
@@ -157,9 +188,16 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
     paragraph("Sprint 4 cumulative assessments supply final scores. The separate theoretical baseline, defence, "
               "workplace and practical measures have no combined score. Static inspection does not establish "
               "runtime behaviour, authorship, assistance, actual hours or employment readiness.")
+    if data.get("workplace_methodology"):
+        paragraph("Workplace collaboration concerns interactions within the simulated workplace. The report uses the recorded "
+                  "canonical workplace assessments and does not infer human teamwork or executed technical tests.")
     section("Appendix · Accepted tasks and written defence")
     for task in data["tasks"]:
         section(f"{task['ref']} · {task['title']}")
+        if task.get("objective"):
+            paragraph(task["objective"])
+        for artifact in task.get("artifacts", []):
+            paragraph(f"Accepted deliverable · {artifact['path']} · version ID {artifact['version_id']}")
         paragraph(f"Initial {score(task['initial_correctness'])} · First accepted {score(task['first_accepted'])} · "
                   f"Final accepted {score(task['accepted_correctness'])} · {task['submission_attempts']} evaluated submissions · "
                   f"{task['attempts']} scored attempts · {task['revisions']} meaningful revisions")
@@ -178,9 +216,21 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
             paragraph(item["answer"] or "Unanswered")
             paragraph(f"{item['evaluation']['status']} · {item['evaluation']['feedback']}")
     appendix = []
-    for ref, entry in data["reference_index"].items():
+    for ref in sorted(data["reference_index"]):
+        entry = data["reference_index"][ref]
+        if entry.get("canonical_fact"):
+            from app.services.internship_behavioural_facts import render_fact
+            appendix.append(Paragraph(escape(render_fact(entry["canonical_fact"], limit=1000)), body))
+            continue
         summary = entry["summary"]
         text = f"{ref} · " + (" ".join(summary) if isinstance(summary, list) else summary)
+        if entry.get("behaviour"):
+            behaviour = entry["behaviour"]
+            if entry.get("canonical_review_ref"):
+                text += " · Cumulative review citation: " + entry["canonical_review_ref"]
+            text += f" · {behaviour.get('basis', '')} · {behaviour.get('polarity', '')}"
+            if behaviour.get("excerpt"):
+                text += " · Student evidence: " + behaviour["excerpt"]
         appendix.append(Paragraph(escape(text), body))
     if appendix:
         section("Virtual workplace agent and learning evidence")

@@ -1,0 +1,51 @@
+{
+  "revision": "phase5a-reconciled-v2",
+  "review_type": "independent AI-assisted blind review and user reconciliation; not human benchmark certification",
+  "case_count": 18,
+  "case_ids": [
+    "A1",
+    "A2",
+    "A3",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "L1",
+    "L2",
+    "J1",
+    "J2",
+    "J3",
+    "T1",
+    "T2",
+    "T3",
+    "X1",
+    "X2",
+    "X3"
+  ],
+  "status": "frozen for review; pilot not authorized",
+  "new_synthetic_passages": [
+    "J3-O3/J5-r1",
+    "X2-r1",
+    "X2-r2"
+  ],
+  "live_consumption": {
+    "logical_calls": 0,
+    "http_attempts": 0
+  },
+  "proposed_pilot_ceiling": {
+    "logical_calls": 2,
+    "http_attempts": 4
+  },
+  "combined_proposed_ceiling": {
+    "logical_calls": 26,
+    "http_attempts": 52
+  },
+  "files": {
+    "behavioural_corpus_blind_review.md": "277eb6116c6fcc9e90bfa9feb9396343248f2ea6234147a12feb6eab89f184e4",
+    "behavioural_corpus_expected_results.md": "c47f5a5ae771e70b015d72a3df0ea649b2fa92f85ee3d5037bb27ad799960a7b",
+    "phase5b_pilot_fixture.json": "d1f42d45083ff6f8109f861d07e6d9b4a37e5a7a0279faf5f8b412545f65d0ca",
+    "phase5b_scoring_pilot_plan.md": "73a616f3d4470e3ea8a70ded8864dcb622bcbabdefa5de30deb8f29f6a14abe7",
+    "phase5_live_verification_plan.md": "aef5bd224846f471c718264c299ea180e09ab777d6d258ac6ee5d1963ba54e0f",
+    "soft_skills_assessment_design.md": "85d99f3c69a1bf2462808f8bcbea3909e73a7e0d834fef0e261afd3e90330739"
+  }
+}

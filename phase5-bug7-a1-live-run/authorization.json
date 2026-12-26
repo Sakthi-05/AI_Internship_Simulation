@@ -1,0 +1,10 @@
+{
+  "prior_logical_calls": 2,
+  "scope": "One retry of the existing disposable A1 event only",
+  "prior_journal": "phase5-integrated-live-run/journal.json",
+  "max_http_attempts": 8,
+  "prior_http_attempts": 2,
+  "workspace": "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e",
+  "max_logical_calls": 4,
+  "status": "user authorized"
+}

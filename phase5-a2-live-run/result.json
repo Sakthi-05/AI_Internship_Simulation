@@ -1,0 +1,22 @@
+{
+  "outcome": "blocked",
+  "model": "gemini-3.5-flash-lite",
+  "original_score": 87,
+  "original_version": 4,
+  "original_sha256": "6c0f5aa36734a3d73a444f5fc279d4117aa0bc89ca814f0a83a6f57f753ef2fe",
+  "revised_manifest": [
+    {
+      "path": "README.md",
+      "bytes": 2839,
+      "sha256": "5c90a4eb4be070121c1855546539497185961f8d80b69e9bf1e82df69dd26954"
+    }
+  ],
+  "core_tasks_before": [
+    5,
+    2,
+    0,
+    0
+  ],
+  "stop": "stage transport retry exhausted",
+  "checksums": "all ten frozen files and both live-run journal/result pairs matched"
+}

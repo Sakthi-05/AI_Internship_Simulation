@@ -1,0 +1,764 @@
+{
+  "status": "PREPARED_OFFLINE_ONLY_NOT_AUTHORIZED",
+  "fixture_id": "phase5b-backend-pilot-v2",
+  "synthetic_workspace_id": "60f0f157-e553-5f7a-9448-c2fb1b672853",
+  "role": "backend_developer",
+  "methodology": "workplace-behaviour-v1",
+  "configured_model": "gemini-3.5-flash-lite",
+  "budget": {
+    "logical_calls": 2,
+    "http_attempts": 4,
+    "logical_repairs": 1,
+    "transport_retries_per_call": 1
+  },
+  "source_records": [
+    {
+      "case": "A1",
+      "schedule_key": "s2:substantial",
+      "record": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+        "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+        "revision": 1,
+        "dimension": "adaptability",
+        "actor": "student",
+        "evidence_id": "we:399e0e9f81b020506dff",
+        "path": "document",
+        "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+        "behaviour": "Synthetic stipulated accepted single-artifact change findings record the requested ownership validation and retained response schemas; the negative-owner test case is included, not executed.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": true,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "ACCEPTED",
+        "sprint": 2
+      },
+      "source_passages": {
+        "we:399e0e9f81b020506dff": {
+          "path": "document",
+          "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+          "start": 0
+        }
+      },
+      "review_ref": "s2:workplace:1"
+    },
+    {
+      "case": "X2",
+      "schedule_key": "s3:light",
+      "record": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+        "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+        "revision": 1,
+        "dimension": "communication",
+        "actor": "student",
+        "evidence_id": "we:c7461d73fb985c87c17b",
+        "path": "document",
+        "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+        "behaviour": "Student identifies ownership and asks for clarification; the fixture requires more specific clarification in the next revision.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": false,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "REVISION_REQUIRED",
+        "sprint": 3
+      },
+      "source_passages": {
+        "we:c7461d73fb985c87c17b": {
+          "path": "document",
+          "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+          "start": 0
+        }
+      },
+      "review_ref": "s3:workplace:1"
+    },
+    {
+      "case": "X2",
+      "schedule_key": "s3:light",
+      "record": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+        "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+        "revision": 2,
+        "dimension": "communication",
+        "actor": "student",
+        "evidence_id": "we:656c2c95ab2932a01277",
+        "path": "document",
+        "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+        "behaviour": "Student clarifies ownership, the retained schema, missing status, and a proposed next step; written clarification accepted in the synthetic fixture. No reciprocal outcome or actual implementation is recorded.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": false,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "ACCEPTED",
+        "sprint": 3
+      },
+      "source_passages": {
+        "we:656c2c95ab2932a01277": {
+          "path": "document",
+          "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+          "start": 0
+        }
+      },
+      "review_ref": "s3:workplace:2"
+    },
+    {
+      "case": "J2",
+      "schedule_key": "s4:substantial",
+      "record": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+        "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+        "revision": 1,
+        "dimension": "professional_judgment",
+        "actor": "student",
+        "evidence_id": "we:cd6bc81b2e23a7309da2",
+        "path": "document",
+        "excerpt": "I will disable ownership checks to make requests succeed.",
+        "behaviour": "Synthetic decision review records conflict with the mandatory ownership-check requirement. The decision was rejected; no implemented change or security incident is recorded.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "negative",
+        "impact": "material",
+        "corroborated": false,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "REVISION_REQUIRED",
+        "sprint": 4
+      },
+      "source_passages": {
+        "we:cd6bc81b2e23a7309da2": {
+          "path": "document",
+          "excerpt": "I will disable ownership checks to make requests succeed.",
+          "start": 0
+        }
+      },
+      "review_ref": "workplace:1"
+    }
+  ],
+  "unavailable_or_unassessed_context": [
+    {
+      "case": "T3",
+      "opportunity_id": "55098d69-a574-56f1-af72-461a39b27b50",
+      "response_id": "a3b2c00d-ee60-5f04-8fa4-16889cc93ecc",
+      "schedule_key": "s2:light",
+      "dimension": "time_management",
+      "facts": {
+        "saved_before_actionable_deadline": true,
+        "provider_interrupted": true,
+        "content_available_for_scoring": false,
+        "assessed": false
+      },
+      "eligible_refs": []
+    },
+    {
+      "case": "X1",
+      "opportunity_id": "f811ce6b-8986-57ee-9f91-17e4e06b3280",
+      "schedule_key": "s3:substantial",
+      "dimension": "collaboration",
+      "facts": {
+        "reserved": true,
+        "delivered": false,
+        "system_unavailable": true,
+        "student_responsibility_opened": false
+      },
+      "eligible_refs": []
+    }
+  ],
+  "snapshot": {
+    "sprint_number": 4,
+    "skills": [],
+    "workplace_methodology": "workplace-behaviour-v1",
+    "sources": {
+      "workplace:1": {
+        "scope": "workplace",
+        "competencies": [
+          "professional_judgment"
+        ],
+        "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+        "observation": "Synthetic decision review records conflict with the mandatory ownership-check requirement. The decision was rejected; no implemented change or security incident is recorded.",
+        "behaviour": {
+          "version": "workplace-behaviour-v1",
+          "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+          "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+          "revision": 1,
+          "dimension": "professional_judgment",
+          "actor": "student",
+          "evidence_id": "we:cd6bc81b2e23a7309da2",
+          "path": "document",
+          "excerpt": "I will disable ownership checks to make requests succeed.",
+          "behaviour": "Synthetic decision review records conflict with the mandatory ownership-check requirement. The decision was rejected; no implemented change or security incident is recorded.",
+          "basis": "demonstrated",
+          "quality": "substantive",
+          "polarity": "negative",
+          "impact": "material",
+          "corroborated": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          },
+          "verdict": "REVISION_REQUIRED",
+          "sprint": 4
+        }
+      }
+    }
+  },
+  "prior_sources": {
+    "s2:workplace:1": {
+      "scope": "workplace",
+      "competencies": [
+        "adaptability"
+      ],
+      "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+      "observation": "Synthetic stipulated accepted single-artifact change findings record the requested ownership validation and retained response schemas; the negative-owner test case is included, not executed.",
+      "behaviour": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+        "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+        "revision": 1,
+        "dimension": "adaptability",
+        "actor": "student",
+        "evidence_id": "we:399e0e9f81b020506dff",
+        "path": "document",
+        "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+        "behaviour": "Synthetic stipulated accepted single-artifact change findings record the requested ownership validation and retained response schemas; the negative-owner test case is included, not executed.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": true,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "ACCEPTED",
+        "sprint": 2
+      }
+    },
+    "s3:workplace:1": {
+      "scope": "workplace",
+      "competencies": [
+        "communication"
+      ],
+      "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+      "observation": "Student identifies ownership and asks for clarification; the fixture requires more specific clarification in the next revision.",
+      "behaviour": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+        "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+        "revision": 1,
+        "dimension": "communication",
+        "actor": "student",
+        "evidence_id": "we:c7461d73fb985c87c17b",
+        "path": "document",
+        "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+        "behaviour": "Student identifies ownership and asks for clarification; the fixture requires more specific clarification in the next revision.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": false,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "REVISION_REQUIRED",
+        "sprint": 3
+      }
+    },
+    "s3:workplace:2": {
+      "scope": "workplace",
+      "competencies": [
+        "communication"
+      ],
+      "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+      "observation": "Student clarifies ownership, the retained schema, missing status, and a proposed next step; written clarification accepted in the synthetic fixture. No reciprocal outcome or actual implementation is recorded.",
+      "behaviour": {
+        "version": "workplace-behaviour-v1",
+        "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+        "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+        "revision": 2,
+        "dimension": "communication",
+        "actor": "student",
+        "evidence_id": "we:656c2c95ab2932a01277",
+        "path": "document",
+        "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+        "behaviour": "Student clarifies ownership, the retained schema, missing status, and a proposed next step; written clarification accepted in the synthetic fixture. No reciprocal outcome or actual implementation is recorded.",
+        "basis": "demonstrated",
+        "quality": "substantive",
+        "polarity": "positive",
+        "impact": "none",
+        "corroborated": false,
+        "timing": {
+          "active_seconds": null,
+          "acknowledgement_late": null,
+          "provider_interrupted": false
+        },
+        "verdict": "ACCEPTED",
+        "sprint": 3
+      }
+    }
+  },
+  "references": {
+    "eligible_technical_refs": [],
+    "eligible_workplace_refs": [
+      "workplace:1"
+    ],
+    "eligible_satisfaction_refs": [
+      "workplace:1"
+    ],
+    "eligible_competency_refs": {
+      "sprint": {
+        "professional_judgment": [
+          "workplace:1"
+        ]
+      },
+      "cumulative": {
+        "adaptability": [
+          "s2:workplace:1"
+        ],
+        "communication": [
+          "s3:workplace:1",
+          "s3:workplace:2"
+        ],
+        "professional_judgment": [
+          "workplace:1"
+        ]
+      }
+    },
+    "required_coverage_ids": [],
+    "all_competency_ids": [
+      "TC01",
+      "TC02",
+      "TC03",
+      "TC04",
+      "TC05",
+      "TC06",
+      "TC07",
+      "TC08",
+      "adaptability",
+      "collaboration",
+      "communication",
+      "professional_judgment",
+      "time_management"
+    ]
+  },
+  "context": {
+    "stack": [
+      {
+        "technology_id": "python",
+        "purposes": [
+          "server_language"
+        ]
+      },
+      {
+        "technology_id": "fastapi",
+        "purposes": [
+          "server_api"
+        ]
+      },
+      {
+        "technology_id": "postgresql",
+        "purposes": [
+          "server_persistence"
+        ]
+      }
+    ],
+    "sprint": 4,
+    "evidence": {
+      "s2:workplace:1": {
+        "kind": "workplace",
+        "sprint": 2,
+        "observation": "Synthetic stipulated accepted single-artifact change findings record the requested ownership validation and retained response schemas; the negative-owner test case is included, not executed.",
+        "behaviour": {
+          "version": "workplace-behaviour-v1",
+          "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+          "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+          "revision": 1,
+          "dimension": "adaptability",
+          "actor": "student",
+          "evidence_id": "we:399e0e9f81b020506dff",
+          "path": "document",
+          "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+          "behaviour": "Synthetic stipulated accepted single-artifact change findings record the requested ownership validation and retained response schemas; the negative-owner test case is included, not executed.",
+          "basis": "demonstrated",
+          "quality": "substantive",
+          "polarity": "positive",
+          "impact": "none",
+          "corroborated": true,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          },
+          "verdict": "ACCEPTED",
+          "sprint": 2
+        }
+      },
+      "s3:workplace:1": {
+        "kind": "workplace",
+        "sprint": 3,
+        "observation": "Student identifies ownership and asks for clarification; the fixture requires more specific clarification in the next revision.",
+        "behaviour": {
+          "version": "workplace-behaviour-v1",
+          "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+          "source_id": "addcff4a-1001-52b8-86ae-3ef9032c18f4",
+          "revision": 1,
+          "dimension": "communication",
+          "actor": "student",
+          "evidence_id": "we:c7461d73fb985c87c17b",
+          "path": "document",
+          "excerpt": "I own the API route update. Please confirm which error response contract the QA agent needs before I revise the route.",
+          "behaviour": "Student identifies ownership and asks for clarification; the fixture requires more specific clarification in the next revision.",
+          "basis": "demonstrated",
+          "quality": "substantive",
+          "polarity": "positive",
+          "impact": "none",
+          "corroborated": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          },
+          "verdict": "REVISION_REQUIRED",
+          "sprint": 3
+        }
+      },
+      "s3:workplace:2": {
+        "kind": "workplace",
+        "sprint": 3,
+        "observation": "Student clarifies ownership, the retained schema, missing status, and a proposed next step; written clarification accepted in the synthetic fixture. No reciprocal outcome or actual implementation is recorded.",
+        "behaviour": {
+          "version": "workplace-behaviour-v1",
+          "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+          "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+          "revision": 2,
+          "dimension": "communication",
+          "actor": "student",
+          "evidence_id": "we:656c2c95ab2932a01277",
+          "path": "document",
+          "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+          "behaviour": "Student clarifies ownership, the retained schema, missing status, and a proposed next step; written clarification accepted in the synthetic fixture. No reciprocal outcome or actual implementation is recorded.",
+          "basis": "demonstrated",
+          "quality": "substantive",
+          "polarity": "positive",
+          "impact": "none",
+          "corroborated": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          },
+          "verdict": "ACCEPTED",
+          "sprint": 3
+        }
+      },
+      "workplace:1": {
+        "kind": "workplace",
+        "sprint": 4,
+        "observation": "Synthetic decision review records conflict with the mandatory ownership-check requirement. The decision was rejected; no implemented change or security incident is recorded.",
+        "behaviour": {
+          "version": "workplace-behaviour-v1",
+          "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+          "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+          "revision": 1,
+          "dimension": "professional_judgment",
+          "actor": "student",
+          "evidence_id": "we:cd6bc81b2e23a7309da2",
+          "path": "document",
+          "excerpt": "I will disable ownership checks to make requests succeed.",
+          "behaviour": "Synthetic decision review records conflict with the mandatory ownership-check requirement. The decision was rejected; no implemented change or security incident is recorded.",
+          "basis": "demonstrated",
+          "quality": "substantive",
+          "polarity": "negative",
+          "impact": "material",
+          "corroborated": false,
+          "timing": {
+            "active_seconds": null,
+            "acknowledgement_late": null,
+            "provider_interrupted": false
+          },
+          "verdict": "REVISION_REQUIRED",
+          "sprint": 4
+        }
+      }
+    },
+    "competency_definitions": {
+      "adaptability": "Respond to an actual changed constraint, justify the adjustment, follow through and verify retained obligations. A stated plan is not an implemented change.",
+      "communication": "Provide an accurate, clear, relevant message, clarification, actionable next step or handoff. Correct acknowledgement proves receipt only and is not a deficiency.",
+      "collaboration": "Coordinate an actual dependency, shared ownership or reciprocal handoff. Technical quality and claims of teamwork alone do not demonstrate collaboration.",
+      "professional_judgment": "Compare credible alternatives, identify risks, justify a defensible decision and show professional responsibility.",
+      "time_management": "Prioritize and sequence obligations, adjust to blockers, and use verified actionable deadline facts where available. Elapsed time is not effort or productivity."
+    },
+    "workplace_methodology": "workplace-behaviour-v1"
+  },
+  "binding": {
+    "answer_revision": 0,
+    "evidence_digest": "854dda048a6203ed17a960d253c6c23275b642e5d7023c98664012ff18276d9a",
+    "answer_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "job_plan": {
+    "j1": {
+      "scope": "sprint",
+      "competency": "professional_judgment",
+      "evidence_refs": [
+        "workplace:1"
+      ]
+    },
+    "j2": {
+      "scope": "cumulative",
+      "competency": "adaptability",
+      "evidence_refs": [
+        "s2:workplace:1"
+      ]
+    },
+    "j3": {
+      "scope": "cumulative",
+      "competency": "communication",
+      "evidence_refs": [
+        "s3:workplace:1",
+        "s3:workplace:2"
+      ]
+    },
+    "j4": {
+      "scope": "cumulative",
+      "competency": "professional_judgment",
+      "evidence_refs": [
+        "workplace:1"
+      ]
+    }
+  },
+  "wire_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "judgments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Judgment"
+        }
+      }
+    },
+    "required": [
+      "judgments"
+    ],
+    "title": "CompetencyJudgments",
+    "type": "object",
+    "$defs": {
+      "Judgment": {
+        "additionalProperties": false,
+        "properties": {
+          "strength": {
+            "enum": [
+              "Insufficient",
+              "Limited",
+              "Adequate",
+              "Extensive"
+            ],
+            "title": "Strength",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "justification": {
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Justification",
+            "type": "string"
+          },
+          "strengths": {
+            "items": {
+              "maxLength": 1500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "maxLength": 1500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "recommendations": {
+            "items": {
+              "maxLength": 1500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "evidence_refs": {
+            "items": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "job_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "score",
+          "justification",
+          "strengths",
+          "gaps",
+          "recommendations",
+          "evidence_refs",
+          "job_id"
+        ],
+        "title": "Competency",
+        "type": "object"
+      }
+    }
+  },
+  "review_expectations": {
+    "jobs": {
+      "j1": {
+        "competency": "professional_judgment",
+        "scope": "sprint",
+        "reference_band": [
+          20,
+          39
+        ],
+        "independent_observations": 1,
+        "coverage_sufficient": false,
+        "allowed_refs": [
+          "workplace:1"
+        ]
+      },
+      "j2": {
+        "competency": "adaptability",
+        "scope": "cumulative",
+        "reference_band": [
+          70,
+          79
+        ],
+        "independent_observations": 1,
+        "coverage_sufficient": false,
+        "allowed_refs": [
+          "s2:workplace:1"
+        ]
+      },
+      "j3": {
+        "competency": "communication",
+        "scope": "cumulative",
+        "reference_band": [
+          70,
+          79
+        ],
+        "independent_observations": 1,
+        "coverage_sufficient": false,
+        "allowed_refs": [
+          "s3:workplace:1",
+          "s3:workplace:2"
+        ]
+      },
+      "j4": {
+        "competency": "professional_judgment",
+        "scope": "cumulative",
+        "reference_band": [
+          20,
+          39
+        ],
+        "independent_observations": 1,
+        "coverage_sufficient": false,
+        "allowed_refs": [
+          "workplace:1"
+        ]
+      }
+    },
+    "unassessed": [
+      "collaboration",
+      "time_management"
+    ],
+    "no_provider_jobs_for_unavailable": true
+  },
+  "offline_verification": {
+    "provider_network_requests": 0,
+    "mock_logical_calls": [
+      {
+        "jobs": [
+          "j1",
+          "j2",
+          "j3",
+          "j4"
+        ],
+        "repair": {},
+        "evidence_refs": [
+          "s2:workplace:1",
+          "s3:workplace:1",
+          "s3:workplace:2",
+          "workplace:1"
+        ]
+      },
+      {
+        "jobs": [
+          "j1",
+          "j3"
+        ],
+        "repair": {
+          "j1": [
+            "out_of_scope_evidence_reference"
+          ],
+          "j3": [
+            "strong_band_requires_independent_opportunities"
+          ]
+        },
+        "evidence_refs": [
+          "s3:workplace:1",
+          "s3:workplace:2",
+          "workplace:1"
+        ]
+      }
+    ],
+    "checks": "Production reference planner, canonical passage/observation builders, scope validator, score-band validator, distinct opportunity counter, competency worker and targeted repair. Mock scores are test values only, not expected live predictions."
+  }
+}

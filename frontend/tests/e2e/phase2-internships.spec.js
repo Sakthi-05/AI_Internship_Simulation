@@ -6,6 +6,68 @@ const workspaceFixtures = {
   "/workplace/events": { events: [], eligible: false },
 };
 
+test("accepted task shows the authoritative revised specification and change submission", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "change-student", role: "student", token: "synthetic",
+  })));
+  const original = { title: "Accepted API", objective: "Validate input", deliverable: "Original ZIP",
+    requirements: [{ id: "r1", description: "Validate input" }], criteria: [{ id: "c1", description: "Input checks" }] };
+  const effective = { ...original, objective: "Add idempotent requests", deliverable: "Revised ZIP",
+    requirements: [...original.requirements, { id: "r2", description: "Handle duplicate requests" }] };
+  const event = { id: "event-1", sprint_number: 1, category: "substantial", status: "delivered", acknowledged_at: "2026-01-01",
+    specification: { mode: "technical_change", event_type: "requirement_change", agent_id: "technical_lead",
+      description: "New request rule", acknowledgement_hours: 24, change: { format: "zip", criteria: [],
+        canonical: { target_task_id: "accepted-task", original, effective,
+          delta: [{ id: "r2", operation: "add", description: "Handle duplicate requests" }],
+          evaluation_criteria: [...original.criteria, { id: "c2", description: "Duplicate request checks" }] } } } };
+  let submitted = 0, evaluated = 0;
+  let responses = [];
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const suffix = new URL(route.request().url()).pathname.split("/workspaces/change-demo")[1];
+    if (suffix === "") return route.fulfill({ json: { id: "change-demo", title: "Change project", status: "active",
+      locked_stack: [], sprints: [{ number: 1, name: "Foundation", status: "active", slots: [
+        { id: "slot1", status: "accepted", objective: "Build API" },
+      ] }] } });
+    if (suffix === "/task") return route.fulfill({ body: "null", contentType: "application/json" });
+    if (suffix === "/submitted-tasks") return route.fulfill({ json: [{ task_id: "accepted-task", slot_id: "slot1",
+      sequence: 1, title: "Accepted API", specification_revision: 1, status: "accepted" }] });
+    if (suffix === "/task/accepted-task/submissions") return route.fulfill({ json: {
+      format: "zip", can_submit: false, submissions: [], scores: {}, unrelated_count: 0,
+    } });
+    if (suffix === "/workplace/events") return route.fulfill({ json: { events: [event], eligible: false } });
+    if (suffix === "/workplace/events/event-1/responses") return route.fulfill({ json: responses });
+    if (suffix === "/workplace/events/event-1/responses/zip") {
+      submitted++;
+      responses = [{ id: "change-submission", version: 1, status: "submitted", format: "zip" }];
+      return route.fulfill({ json: responses[0] });
+    }
+    if (suffix === "/workplace/events/event-1/responses/change-submission/evaluate") {
+      evaluated++;
+      event.status = "resolved";
+      responses = [{ ...responses[0], status: "completed", evaluation: { verdict: "ACCEPTED", feedback: "Change approved." } }];
+      return route.fulfill({ json: responses[0] });
+    }
+    return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
+  });
+  await page.goto("/internships?workspace=change-demo&section=tasks");
+  await page.getByRole("button", { name: /Task 1.*Accepted API/ }).click();
+  await expect(page.getByRole("heading", { name: /Revised task specification/ })).toBeVisible();
+  await expect(page.getByText("Add idempotent requests", { exact: true })).toBeVisible();
+  await expect(page.getByText("Revised ZIP", { exact: true })).toBeVisible();
+  await expect(page.getByText("Duplicate request checks", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Submit revised deliverable" })).toBeDisabled();
+  await page.getByText("Original accepted specification", { exact: true }).click();
+  await expect(page.getByText("Original ZIP", { exact: true })).toBeVisible();
+  const changePanel = page.locator("section").filter({ has: page.getByRole("heading", { name: /Revised task specification/ }) });
+  await changePanel.getByLabel("Updated artifact ZIP").setInputFiles({
+    name: "revised.zip", mimeType: "application/zip", buffer: Buffer.from("synthetic archive fixture"),
+  });
+  await changePanel.getByRole("button", { name: "Submit revised deliverable" }).click();
+  await expect(changePanel.getByText("Change approved.", { exact: true })).toBeVisible();
+  expect(submitted).toBe(1);
+  expect(evaluated).toBe(1);
+});
+
 async function openWorkspaceSection(page, name) {
   const nav = page.getByRole("navigation", { name: "Internship navigation", exact: true });
   await expect(page.getByRole("button", { name: "Toggle workspace navigation" })).toBeVisible();
@@ -199,17 +261,21 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
     if (suffix === "/timing") return route.fulfill({ json: { status, planned_seconds: 2419200, elapsed_seconds: 90, pause_count: 0, sprints: [] } });
     if (suffix === "/final") return route.fulfill({ json: {
       status: "completed", id: "report", generated_at: deadline,
-      data: { title, role: "Full Stack Developer", domain: "Web Development", stack: [], tasks: [], reviews: [],
+      data: { title, role: "Full Stack Developer", domain: "Web Development", stack: [], tasks: [], reviews: [{ sprint: 4, defence: [],
+        review_performance: 81, sprint_competencies: [], cumulative_competencies: [{ id: "communication", score: 35 }],
+        coverage: { communication: { independent_observations: 2, evidence_sufficient: true } }, satisfaction: { category: "Neutral", reasons: ["Balanced recorded conduct."] }, events: [], learning: [], system_unavailable_events: [{ id: "unavailable", reason: "provider_unavailable" }] }],
         planned_days: 28, active_duration: 90, baseline: { weighted_percentage: 70 }, initial_difficulty: "BEGINNER",
-        final_competencies: [], skills: [], workplace_dimensions: [], reference_index: {} },
+        workplace_methodology: "workplace-behaviour-v1", final_levels: { communication: "Weak" },
+        final_competencies: [{ id: "communication", score: 35, justification: "Two independent responses omitted required handoff details.", evidence_refs: ["workplace:1"] }], skills: [], workplace_dimensions: ["communication"], reference_index: {} },
       synthesis: {},
     } });
     if (suffix === "/sprints/1/defence" && status === "completed") return route.fulfill({ json: {
       status: "reviewed", questions: [], answers: {}, accepted_work: [], server_time: deadline,
       competency_labels: { TC01: "Code quality", communication: "Communication", catalogue: "Catalogue design" },
       assessment: { review_performance: 81, findings: [], sprint_competencies: [], cumulative_competencies: [
-        { id: "TC01", score: 85 }, { id: "communication", score: null }, { id: "catalogue", score: 76 },
-      ], levels: { sprint: {}, cumulative: { TC01: "assessed", catalogue: "assessed" } },
+        { id: "TC01", score: 85 }, { id: "communication", score: 35, justification: "Two independent responses omitted required handoff details.", evidence_refs: ["workplace:1", "workplace:2"],
+          behavioural_judgment: { facts: [{ id: "bf:fixture-intent", source_ref: "workplace:1", kind: "observed_communication", excerpt: "I will include the status in the handoff notes.", recorded_review: "accepted_response" }] } }, { id: "collaboration", score: null }, { id: "catalogue", score: 76 },
+      ], workplace_methodology: "workplace-behaviour-v1", coverage: { communication: { independent_observations: 2, evidence_sufficient: true }, collaboration: { independent_observations: 0, evidence_sufficient: false } }, levels: { sprint: {}, cumulative: { TC01: "assessed", catalogue: "assessed", communication: "Weak" } },
       satisfaction: { category: "Neutral", reasons: [] }, learning: [], coverage_plan: [] },
     } });
     if (suffix === "/sprints/1/defence") return route.fulfill({ json: {
@@ -301,9 +367,23 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
   sprintStatus = "completed";
   await page.reload();
   await expect(page.getByRole("button", { name: /Download.*PDF/i })).toBeVisible();
+  await expect(page.getByText("35/100 · Weak", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/system-unavailable opportunities. No student failure recorded/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("phase4-final-assessment.png"), fullPage: true });
   await openWorkspaceSection(page, "Performance");
   await expect(page.getByText("Code quality · 85/100", { exact: true })).toBeVisible();
-  await expect(page.getByText("Communication · Insufficient evidence", { exact: true })).toBeVisible();
+  await expect(page.getByText("35/100 · Weak", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Low proficiency with sufficient evidence.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Unassessed · Insufficient evidence", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Two independent responses omitted required handoff details.").filter({ visible: true })).toBeVisible();
+  await page.getByText("Recorded behavioural facts", { exact: true }).filter({ visible: true }).click();
+  await expect(page.getByText("I will include the status in the handoff notes.", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/Recorded review: accepted response. Test execution unverified/).filter({ visible: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("phase4-cumulative-assessment.png"), fullPage: true });
+  await openWorkspaceSection(page, "Virtual workplace");
+  await expect(page.getByText("35/100 · Weak", { exact: true }).filter({ visible: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("phase4-workplace-assessment.png"), fullPage: true });
+  await openWorkspaceSection(page, "Performance");
   await expect(page.getByText("Catalogue design · 76/100", { exact: true })).toBeVisible();
 });
 
@@ -1177,6 +1257,8 @@ test("workplace distinguishes chat restrictions and filters event history on mob
       { id: "resolved", sprint_number: 1, category: "light", status: "resolved",
         specification: { mode: "informational", agent_id: "manager", event_type: "requirement_clarification", description: "Review the milestone." } },
       { id: "skipped", sprint_number: 2, category: "substantial", status: "skipped", failure_code: "event_references_invalid", system_unavailable: true },
+      { id: "reserved", sprint_number: 3, category: "light", status: "reserved",
+        opportunity_plan: { assigned_dimensions: ["collaboration", "communication"] } },
     ] } });
     if (suffix === "/task" || suffix?.endsWith("/defence")) return route.fulfill({ json: null });
     return route.fulfill({ json: workspaceFixtures[suffix] ?? [] });
@@ -1193,6 +1275,10 @@ test("workplace distinguishes chat restrictions and filters event history on mob
   await page.getByText("substantial workplace event").click();
   await expect(page.getByText("The generated event cited invalid project evidence.")).toBeVisible();
   await expect(page.getByText("requirement clarification")).toHaveCount(0);
+  await page.getByLabel("Sprint", { exact: true }).selectOption("3");
+  await page.getByLabel("Event status").selectOption("reserved");
+  await page.getByText("light workplace event", { exact: true }).click();
+  await expect(page.getByText("Assessment depends on demonstrated evidence.", { exact: false })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.getByRole("complementary", { name: "Team members" })).toBeVisible();

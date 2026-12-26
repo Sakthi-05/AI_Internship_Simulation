@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../api/client";
+import WorkplaceCompetencyResults from "./WorkplaceCompetencyResults";
 
 const timeout = { timeout: 220_000 };
 const label = value => value?.replaceAll("_", " ");
@@ -95,7 +96,7 @@ function EventResponse({ path, event, active, busy, run }) {
             maxLength={format ? 100000 : 6000} onChange={input => setText(input.target.value)} />
         </label>}
       <button className="btn-primary" disabled={busy || (zip ? !archive : !text.trim())} onClick={submit}>
-        {top ? "Submit workplace revision" : "Submit workplace response"}
+        {format ? (top ? "Submit revised change" : "Submit revised deliverable") : top ? "Submit workplace revision" : "Submit workplace response"}
       </button>
     </div>}
     {top?.status === "pending" && <p role="status">Evaluating workplace responseâ€¦</p>}
@@ -112,11 +113,79 @@ function EventResponse({ path, event, active, busy, run }) {
       </ul>}
       {row.failure_code && <p role="alert">{row.failure_code.startsWith("provider_") ? "The AI service is unavailable. Your response is saved." : label(row.failure_code)}</p>}
       {row.evaluation && <p>{row.evaluation.feedback}</p>}
+      {row.evaluation?.findings?.length > 0 && <details><summary>Change criterion outcomes</summary>
+        <ul className="space-y-2">{row.evaluation.findings.map(finding => <li key={finding.criterion_id}>
+          <strong>{finding.passed ? "Met" : "Unmet"} · {finding.criterion_id}</strong>
+          <p>{(event.specification?.change?.canonical?.evaluation_criteria ?? event.specification?.change?.criteria ?? []).find(item => item.id === finding.criterion_id)?.description}</p>
+          <p>{finding.explanation}</p>{finding.excerpt && <blockquote className="border-l pl-2 text-sm break-words">{finding.excerpt}</blockquote>}
+        </li>)}</ul></details>}
+      {row.evaluation?.observations?.length > 0 && <details><summary>Behavioural observations</summary>
+        <ul className="space-y-2">{row.evaluation.observations.map((observation, index) => <li key={index}>
+          <strong>{label(observation.dimension)}</strong> · {label(observation.basis) || "Recorded observation"}
+          <p>{observation.explanation}</p>{observation.excerpt && <blockquote className="border-l pl-2 text-sm">{observation.excerpt}</blockquote>}
+        </li>)}</ul><p className="text-sm">Competency proficiency is assessed in the canonical sprint review.</p></details>}
     </div>)}
   </div>;
 }
 
-export default function InternshipWorkplace({ workspace, task, refresh, mutable, lifecycleRevision, currentSprint, defenceRunning }) {
+export function TaskChangeDetails({ workspace, taskId, active, busy, revision, refresh }) {
+  const [events, setEvents] = useState([]);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState(null);
+  const base = `/api/internships-v2/workspaces/${workspace.id}/workplace`;
+  useEffect(() => {
+    let current = true;
+    apiClient.get(base + "/events").then(({ data }) => {
+      if (current) { setEvents(data.events ?? []); setError(null); }
+    }).catch(() => { if (current) setError("Revised task details could not be loaded. Refresh to retry."); });
+    return () => { current = false; };
+  }, [base, taskId, revision]);
+  async function run(operation) {
+    setWorking(true);
+    setError(null);
+    try {
+      await operation();
+      const { data } = await apiClient.get(base + "/events");
+      setEvents(data.events ?? []);
+      await refresh();
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setWorking(false);
+    }
+  }
+  return <>{error && <p role="alert">{error}</p>}{events.filter(event => event.specification?.change?.canonical?.target_task_id === taskId).map(event => {
+    const change = event.specification.change.canonical;
+    return <section className="card space-y-3 p-5" key={event.id}>
+      <h2 className="text-xl font-bold">Revised task specification · {label(event.status)}</h2>
+      <p>Core acceptance is preserved. Acknowledge within 24 active hours and resolve before sprint review.</p>
+      <h3 className="font-semibold">{change.effective.title}</h3>
+      <p>{change.effective.objective}</p>
+      <p>{change.effective.deliverable}</p>
+      {change.target_path && <p>Change target · {change.target_path}. Additional files may accompany the ZIP only if unchanged.</p>}
+      <h3 className="font-semibold">Requirement changes</h3>
+      <ul className="list-disc pl-5">{change.delta.map(item => <li key={item.id}>
+        {label(item.operation)} · {item.previous && <span className="line-through">{item.previous} </span>}{item.description}
+      </li>)}</ul>
+      <h3 className="font-semibold">Effective requirements</h3>
+      <ul className="list-disc pl-5">{change.effective.requirements.map(item => <li key={item.id}>{item.description}</li>)}</ul>
+      {(change.effective.constraints ?? []).length > 0 && <>
+        <h3 className="font-semibold">Retained constraints</h3>
+        <ul className="list-disc pl-5">{change.effective.constraints.map(item => <li key={item}>{item}</li>)}</ul>
+      </>}
+      <h3 className="font-semibold">Revised acceptance and regression criteria</h3>
+      <ul className="list-disc pl-5">{change.evaluation_criteria.map(item => <li key={item.id}>{item.description}</li>)}</ul>
+      <details><summary>Original accepted specification</summary>
+        <p>{change.original.objective}</p><p>{change.original.deliverable}</p>
+        <ul className="list-disc pl-5">{change.original.requirements.map(item => <li key={item.id}>{item.description}</li>)}</ul>
+        <ul className="list-disc pl-5">{change.original.criteria.map(item => <li key={item.id}>{item.description}</li>)}</ul>
+      </details>
+      <EventResponse path={base + "/events/" + event.id} event={event} active={active} busy={busy || working} run={run} />
+    </section>;
+  })}</>;
+}
+
+export default function InternshipWorkplace({ workspace, task, refresh, mutable, lifecycleRevision, currentSprint, defenceRunning, reviews = {} }) {
   const base = `/api/internships-v2/workspaces/${workspace.id}/workplace`;
   const [chat, setChat] = useState(null);
   const [inbox, setInbox] = useState(null);
@@ -298,18 +367,19 @@ export default function InternshipWorkplace({ workspace, task, refresh, mutable,
         <label className="grid gap-1 text-sm">Event status
           <select aria-label="Event status" className={fieldClass} value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
             <option value="">All statuses</option>
-            {["pending", "deferred", "delivered", "resolved", "failed", "cancelled", "skipped"].map(status =>
+            {["reserved", "pending", "deferred", "delivered", "resolved", "failed", "cancelled", "skipped"].map(status =>
               <option key={status} value={status}>{label(status)}</option>)}
           </select>
         </label>
       </div>
-      {inbox?.recovery?.unavailable > 0 && <div className="rounded-lg border border-[var(--color-border)] p-3 text-sm">
-        <p>{inbox.recovery.unavailable} workplace assessment opportunities were unavailable due to system processing.</p>
+      {(inbox?.recovery?.unavailable > 0 || inbox?.recovery?.required || inbox?.recovery?.completed > 0) && <div className="rounded-lg border border-[var(--color-border)] p-3 text-sm" role="status">
+        {inbox.recovery.unavailable > 0 && <p>{inbox.recovery.unavailable} workplace assessment opportunities were unavailable due to system processing.</p>}
         {inbox.recovery.completed > 0 && <p>{inbox.recovery.completed} replacement assessment opportunities completed.</p>}
         <p>{inbox.recovery.required ? "Replacement assessment opportunities are required before the final sprint review."
           : inbox.recovery.completed > 0 ? "The replacement evidence has been recorded."
           : "Remaining scheduled workplace events can provide the required evidence. Any remaining gaps will be checked before the final sprint review."}</p>
         {inbox.recovery.missing?.length > 0 && <p>Evidence still needed: {inbox.recovery.missing.map(label).join(", ")}.</p>}
+        {inbox.recovery.required && !inbox.recovery.eligible && <p>Resolve the outstanding action or retry the failed replacement event before another opportunity can be prepared.</p>}
       </div>}
       {responsibilities > 0 && <p role="status">{responsibilities} outstanding workplace action{responsibilities === 1 ? "" : "s"} must be resolved before sprint review.</p>}
       {!inbox && !loadError && <p role="status">Loading workplace inbox…</p>}
@@ -325,6 +395,7 @@ export default function InternshipWorkplace({ workspace, task, refresh, mutable,
             <span className="ml-2 text-sm text-[var(--color-text-muted)]">Sprint {event.sprint_number}</span>
           </summary>
           <div className="space-y-3 border-t border-[var(--color-border)] p-4">
+            {event.opportunity_plan && <p className="text-sm">Planned competency opportunities · {event.opportunity_plan.assigned_dimensions.map(label).join(", ")}. Assessment depends on demonstrated evidence.</p>}
             {spec?.agent_id && <p className="text-sm">From <strong>{team[spec.agent_id] || label(spec.agent_id)}</strong></p>}
             {event.delivered_at && <p className="text-sm">Delivered <Timestamp value={event.delivered_at} /></p>}
             {event.acknowledged_at && <p className="text-sm">Acknowledged <Timestamp value={event.acknowledged_at} /></p>}
@@ -350,6 +421,10 @@ export default function InternshipWorkplace({ workspace, task, refresh, mutable,
           </div>
         </details>;
       })}
+    </section>
+    <section className="card p-4 sm:p-6">
+      <WorkplaceCompetencyResults assessment={Object.entries(reviews).sort(([a], [b]) => Number(b) - Number(a))[0]?.[1]?.assessment}
+        labels={Object.entries(reviews).sort(([a], [b]) => Number(b) - Number(a))[0]?.[1]?.labels} title="Latest cumulative workplace assessment" />
     </section>
   </section>;
 }

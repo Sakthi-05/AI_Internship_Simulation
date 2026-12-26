@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiClient } from "../api/client";
+import { WorkplaceCompetencyResult } from "./WorkplaceCompetencyResults";
+import { Link } from "react-router-dom";
+import { workspaceUrl } from "../lib/internshipWorkspaceRoutes";
 
 const label = value => String(value ?? "Unavailable").replaceAll("_", " ");
 
@@ -34,6 +37,7 @@ function Report({ result }) {
     ["Workplace competencies", item => data.workplace_dimensions.includes(item.id)],
   ];
   return <>
+    {data.student && <p>Student · {data.student.name || data.student.id}</p>}
     <p className="text-sm">{data.title} · {label(data.role)} · {label(data.domain)}</p>
     <p>{data.stack.map(item => label(item.technology_id)).join(", ")}</p>
     <p>{data.tasks.length} approved tasks · {data.reviews.length} canonical reviews · {data.reviews.reduce(
@@ -44,6 +48,8 @@ function Report({ result }) {
       data.timing.sprints.reduce((total, sprint) => total + sprint.extensions.length, 0)
     } extensions</p>}
     <p>Theoretical baseline {label(data.baseline.weighted_percentage)} · Initial practical difficulty {label(data.initial_difficulty)}</p>
+    {data.milestones?.length > 0 && <section><h3 className="text-lg font-semibold">Project portfolio</h3>
+      <ul>{data.milestones.map(item => <li key={item.sprint_number}>Sprint {item.sprint_number} · {item.description}</li>)}</ul></section>}
     <Scores title="Task correctness" data={series}
       fields={[["initial", "Initial evaluated", "#16847d"], ["final", "Final accepted", "#5274c1"]]} />
     <section>
@@ -61,8 +67,10 @@ function Report({ result }) {
       <Scores title={title} data={data.final_competencies.filter(filter).map(row => ({
         label: data.competency_labels?.[row.id] ?? label(row.id), score: row.score,
       }))} fields={score} />
-      <ul className="list-disc pl-5">{data.final_competencies.filter(filter).map(row => <li key={row.id}>
-        {data.competency_labels?.[row.id] ?? label(row.id)} · {label(row.score)} · {row.strength}
+      <ul className="space-y-2">{data.final_competencies.filter(filter).map(row => data.workplace_dimensions.includes(row.id) ? <WorkplaceCompetencyResult key={row.id} item={row}
+        name={data.competency_labels?.[row.id] ?? label(row.id)} descriptor={data.final_levels?.[row.id]}
+        coverage={data.workplace_methodology ? data.reviews.at(-1)?.coverage?.[row.id] : null} /> : <li key={row.id}>
+        {data.competency_labels?.[row.id] ?? label(row.id)} · {label(row.score)} · {data.final_levels?.[row.id] ?? row.strength}
       </li>)}</ul>
     </div>)}
     <section className="overflow-x-auto">
@@ -88,6 +96,7 @@ function Report({ result }) {
         <p>{row.satisfaction_default ? "Default Neutral. No eligible workplace evidence." : row.satisfaction.reasons.join(" ")}</p>
         <p>{row.events.filter(event => event.status === "resolved").length} of {row.events.length} valid delivered events resolved.
           {row.satisfaction.timing_available ? " Some event timing was available." : " Event timing unavailable."}</p>
+        {row.system_unavailable_events?.length > 0 && <p>{row.system_unavailable_events.length} system-unavailable opportunities. No student failure recorded.</p>}
         {row.adaptation && <p>{row.adaptation.rationale}</p>}
         {row.learning.map(item => <p key={item.dimension}>{label(item.dimension)} · {item.state} · {item.observation}</p>)}
       </li>)}</ol>
@@ -126,7 +135,9 @@ function Report({ result }) {
       <p>{item.evaluation.status} · {item.evaluation.feedback}</p>
     </details>)}
     {Object.entries(data.reference_index).filter(([, item]) => item.scope !== "technical").map(([ref, item]) =>
-      <p key={ref} id={`evidence-${ref}`}>{ref} · {Array.isArray(item.summary) ? item.summary.join(" ") : item.summary}</p>)}
+      <div key={ref} id={`evidence-${ref}`}><p>{ref} · {Array.isArray(item.summary) ? item.summary.join(" ") : item.summary}</p>
+        {item.behaviour && <p className="text-sm break-words">{label(item.behaviour.basis)} · {label(item.behaviour.polarity)}{item.canonical_review_ref && ` · Cumulative review citation: ${item.canonical_review_ref}`}{item.behaviour.excerpt && ` · Student evidence: ${item.behaviour.excerpt}`}</p>}
+      </div>)}
   </>;
 }
 
@@ -178,10 +189,14 @@ export default function InternshipFinal({ workspace, refresh, canGenerate }) {
     {(!result || busy || result.status === "pending") && <p role="status">
       {result?.stage === "report" ? "Preparing report…" : busy || result ? "Evaluating final evidence…" : "Checking final eligibility…"}
     </p>}
-    {result?.status === "blocked" && <ul className="list-disc pl-5">{result.blockers.map(gap =>
+    {result?.status === "blocked" && <><ul className="list-disc pl-5">{result.blockers.map(gap =>
       <li key={gap.competency || gap.code}>{gap.competency
-        ? `${gap.label ?? label(gap.competency)} · ${gap.evidence_unavailable ? "Unassessed" : gap.strength + " evidence"}, ${gap.observations} of ${gap.required_observations} observations${gap.substantial_required && !gap.substantial_available ? ", substantial demonstration missing" : ""}${gap.system_unavailable_events ? "; system-unavailable workplace opportunities recorded" : ""}`
-        : label(gap.code)}</li>)}</ul>}
+        ? `${gap.label ?? label(gap.competency)} · ${gap.evidence_unavailable ? "Unassessed" : "Assessment recorded"}, ${gap.observations} of ${gap.required_observations} observations${gap.substantial_required && !gap.substantial_available ? ", substantial demonstration missing" : ""}${gap.system_unavailable_events ? "; system-unavailable workplace opportunities recorded" : ""}`
+        : label(gap.code)}</li>)}</ul>
+      {result.blockers.some(gap => gap.code === "competency_coverage") && <p role="status">Mandatory competency evidence remains incomplete. Review your saved assessments and workplace opportunities. If no replacement action is available, contact the administrator for controlled review of the evidence.</p>}
+      {result.blockers.some(gap => gap.code === "competency_coverage" || gap.code === "workplace_responsibilities_pending") && <Link className="underline" to={workspaceUrl(workspace.id, "workplace")}>Review workplace opportunities</Link>}
+      {result.blockers.some(gap => gap.code === "frozen_evidence_changed") && <p role="alert">The saved assessment evidence could not be reconciled. Contact the administrator for review of the saved report state.</p>}
+    </>}
     {result?.status === "failed" && <p role="alert">{result.failure_code?.startsWith("provider_")
       ? "The assessment service could not complete the request. Your evidence is saved. You can retry."
       : result.stage === "report"

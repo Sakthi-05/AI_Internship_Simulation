@@ -1,0 +1,1 @@
+{"calls": [{"stage": "A2.evaluate", "repair": false, "attempts": [{"retry": false, "status": 503, "retryable": true, "duration_seconds": 1.8251635000342503}, {"retry": true, "status": 503, "retryable": true, "duration_seconds": 1.400176600087434}]}], "outcomes": [], "stopped": "stage transport retry exhausted", "local_stages": []}

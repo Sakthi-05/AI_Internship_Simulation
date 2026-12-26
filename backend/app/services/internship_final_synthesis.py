@@ -20,6 +20,17 @@ class Candidate(RootModel[dict[str, object]]):
 
 
 def check_section(section, value, snapshot, context, eligible):
+    if section == "workplace_competencies" and "workplace_fact_selections" in context:
+        catalog = context["workplace_fact_selections"]
+        ids = value.get("fact_ids") if isinstance(value, dict) and set(value) == {"fact_ids"} else None
+        if (not isinstance(ids, list) or not 1 <= len(ids) <= MAX_REFERENCES
+                or any(not isinstance(key, str) or key not in catalog for key in ids) or len(set(ids)) != len(ids)):
+            raise ValueError("invalid_final_workplace_fact_selection")
+        common = set.intersection(*(set(catalog[key]["allowed_basis"]) for key in ids))
+        if not common:
+            raise ValueError("incompatible_final_workplace_fact_bases")
+        value = {"text": "Selected recorded workplace facts.", "basis": sorted(common)[0],
+                 "evidence_refs": [catalog[key]["source_ref"] for key in ids]}
     if section in PAIRED_SECTIONS:
         value = resolve_evidence_selections(
             {section: value}, context["evidence_selections"], (section,),
@@ -80,11 +91,15 @@ async def synthesize(snapshot, workspace_id):
         }
         if "concerns" not in pending:
             prompt_context.pop("concern_evidence_by_state")
+        if "workplace_competencies" not in pending:
+            prompt_context.pop("workplace_fact_selections", None)
         with provider_phase("final_synthesis", cycle, cycle > 1):
             try:
                 result, model = await request_json(
                     Candidate, prompt_context,
-                    PROMPT + " Return only the requested_sections. Omit all other sections.",
+                    PROMPT + " Return only the requested_sections. Omit all other sections. "
+                    + ("For workplace_competencies return only fact_ids from workplace_fact_selections with a shared allowed_basis. The backend renders all factual wording."
+                       if "workplace_fact_selections" in prompt_context else ""),
                     response_schema=wire,
                 )
             except WorkplaceFailure as exc:

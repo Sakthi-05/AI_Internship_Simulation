@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.models import ApplicableSkillSnapshot, InternshipBlueprint, InternshipDefence, InternshipSlot, InternshipSprint, TechnicalProfileRevision
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_defence_ai import (
-    ASSESSMENT_PROMPT, QUESTION_PROMPT, Adaptation, AssessmentResponse, QuestionSet, assessment_reference_scope,
+    ASSESSMENT_PROMPT, QUESTION_PROMPT, Adaptation, AssessmentResponse, QuestionSet, Satisfaction, assessment_reference_scope,
     assessment_wire_schema, complete_assessment, competency_opportunities, macro_boundary, normalize_assessment, normalize_questions, question_evidence_scope,
     question_wire_schema, valid_questions, validate_assessment, validate_macro_plan,
 )
@@ -351,12 +351,14 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
         | {key: key.replace("_", " ").title() for key in DIMENSIONS}
     )
     inventory = competency_evidence(evidence, questions, answers)
+    from app.services.internship_workplace_behaviour import VERSION, validate_satisfaction
+    workplace_versioned = evidence.get("workplace_methodology") == VERSION
     for item in previous:
         inventory.update(competency_evidence(
             item.evidence, item.questions or [], item.answers, prefix=f"s{item.sprint_number}:",
             assessment=item.assessment,
         ))
-    start_operation(row, token, now() + timedelta(seconds=(4 + COMPETENCY_PASSES) * TIMEOUT + 30))
+    start_operation(row, token, now() + timedelta(seconds=(4 + COMPETENCY_PASSES + (2 if workplace_versioned else 0)) * TIMEOUT + 30))
     row.status = "evaluating"
     record(db, workspace_id, "delay_start", operation=str(token), lease_until=row.lease_until.isoformat())
     db.commit()
@@ -369,9 +371,34 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
                    "answer_digest": digest(answers)}
         records, model, failure = await assess_competencies(
             references, {"stack": technical["stack"], "sprint": sprint, "evidence": inventory,
-                         "competency_definitions": competency_definitions}, binding,
+                         "competency_definitions": competency_definitions,
+                         "workplace_methodology": evidence.get("workplace_methodology")}, binding,
         )
         assessment = None
+        if not failure and workplace_versioned:
+            conduct = {ref: source["behaviour"] for ref, source in evidence["sources"].items()
+                       if source["scope"] == "workplace" and source.get("behaviour")}
+            if not conduct:
+                satisfaction = Satisfaction(category="Neutral", reasons=["No eligible workplace conduct evidence was available."],
+                                            strengths=[], expectations=[], timing_available=evidence["timing_available"],
+                                            evidence_refs=[]).model_dump(mode="json")
+            else:
+                from app.services.internship_behavioural_facts import SatisfactionFacts, inventory, render_satisfaction
+                satisfaction_schema = SatisfactionFacts.model_json_schema()
+                satisfaction, satisfaction_model, failure = await _request(
+                    SatisfactionFacts, {"conduct": inventory(conduct)},
+                    "Assess only recorded workplace conduct, actionable timing, responsibilities, communication, obligations and "
+                    "feedback. Select Satisfied, Neutral or Dissatisfied and eligible fact IDs. Use Neutral with no selections for insufficient evidence. "
+                    "The backend renders the supporting conduct. Do not supply narrative text or numerical scores. System failures are not adverse conduct.",
+                    lambda value: render_satisfaction(value, conduct, evidence["timing_available"]), response_schema=satisfaction_schema,
+                    workspace_id=workspace_id, sprint=sprint, operation="manager_satisfaction",
+                )
+                model = satisfaction_model or model
+            if not failure:
+                records["satisfaction"] = satisfaction
+                wire_schema["properties"].pop("satisfaction")
+                wire_schema["required"].remove("satisfaction")
+                wire_schema["$defs"].pop("Satisfaction", None)
         if not failure:
             def canonicalize_synthesis(raw):
                 if not isinstance(raw, dict) or any(field in raw for field in records):
@@ -380,9 +407,25 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
                     raw | records, question_scope, answers, evidence["timing_available"], boundary,
                 )
 
+            synthesis_context = context | {"verified_competencies": {key: value for key, value in records.items()
+                                                                      if key != "satisfaction"}, "assessment_binding": binding}
+            if workplace_versioned:
+                synthesis_context.pop("eligible_satisfaction_refs", None)
+                synthesis_context["verified_competencies"] = {
+                    key: [item for item in values if item["id"] not in DIMENSIONS]
+                    for key, values in synthesis_context["verified_competencies"].items()
+                }
+                synthesis_context["prior_grounded_assessments"] = [
+                    row | {"competencies": [item for item in row["competencies"] if item["id"] not in DIMENSIONS]}
+                    for row in context["prior_grounded_assessments"]
+                ]
             assessment, synthesis_model, failure = await _request(
-                AssessmentResponse, context | {"verified_competencies": records, "assessment_binding": binding},
-                ASSESSMENT_PROMPT,
+                AssessmentResponse, synthesis_context,
+                ASSESSMENT_PROMPT.replace(
+                    "For satisfaction use only eligible_satisfaction_refs. The backend supplies the authoritative timing availability. "
+                    "When eligible_satisfaction_refs is empty, return null satisfaction. ",
+                    "Satisfaction is assessed independently; omit satisfaction and do not use workplace scores for difficulty selection. "
+                ) if workplace_versioned else ASSESSMENT_PROMPT,
                 lambda result: validate_assessment(complete_assessment(result, evidence, references),
                                                    evidence, questions, answers, prior_sources, answer_revision),
                 response_schema=wire_schema, normalize=canonicalize_synthesis,
@@ -408,8 +451,10 @@ async def evaluate(db: Session, student: str, workspace_id: UUID, sprint: int):
                     "eligible_technical_refs": references["eligible_technical_refs"],
                     "review_performance": assessment["review_performance"],
                     "findings": assessment["findings"],
-                    "sprint_competencies": assessment["sprint_competencies"],
-                    "cumulative_competencies": assessment["cumulative_competencies"],
+                    "sprint_competencies": [item for item in assessment["sprint_competencies"]
+                                           if not workplace_versioned or item["id"] not in DIMENSIONS],
+                    "cumulative_competencies": [item for item in assessment["cumulative_competencies"]
+                                               if not workplace_versioned or item["id"] not in DIMENSIONS],
                     "previous_recommendation": assessment["adaptation"],
                 },
                 "Reconsider only the next-sprint macro-adaptation using the authoritative bounded Defence score "

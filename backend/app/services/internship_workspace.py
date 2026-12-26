@@ -238,6 +238,8 @@ def confirm(db: Session, student: str, candidate_id: UUID) -> WorkspaceView:
         },
     ) for slot, plan in zip(framework.slots, blueprint.slots, strict=True))
     db.flush()
+    from app.services.internship_workplace_events import reserve_schedule
+    reserve_schedule(db, row)
     response = workspace_view(db, row)
     db.commit()
     return response

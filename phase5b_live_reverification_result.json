@@ -1,0 +1,371 @@
+{
+  "fixture_id": "phase5b-backend-pilot-v2",
+  "model": "gemini-3.5-flash-lite",
+  "preflight": "passed",
+  "persistence": "Database connections prohibited in isolated process",
+  "logical_calls": [
+    {
+      "call": 1,
+      "jobs": [
+        "j1",
+        "j2",
+        "j3",
+        "j4"
+      ],
+      "repair": {},
+      "evidence_refs": [
+        "s2:workplace:1",
+        "s3:workplace:1",
+        "s3:workplace:2",
+        "workplace:1"
+      ],
+      "context_digest": "549d133da828a80894d2b6d6193498d3b322df1e469e89c392f26ba245690816",
+      "refined_rubric": true,
+      "factual_context": true
+    },
+    {
+      "call": 2,
+      "jobs": [
+        "j2",
+        "j3"
+      ],
+      "repair": {
+        "j2": [
+          "strong_band_requires_independent_opportunities"
+        ],
+        "j3": [
+          "strong_band_requires_independent_opportunities",
+          "intention_presented_as_completed_action"
+        ]
+      },
+      "evidence_refs": [
+        "s2:workplace:1",
+        "s3:workplace:1",
+        "s3:workplace:2"
+      ],
+      "context_digest": "f11b7b80e19067fbe08213eaca1baf9fe931708e71423bd7e78f71909849d55f",
+      "refined_rubric": true,
+      "factual_context": true
+    }
+  ],
+  "http_attempts": [
+    {
+      "attempt": 1,
+      "logical_call": 1,
+      "status": 200,
+      "usage": {
+        "promptTokenCount": 3795,
+        "candidatesTokenCount": 707,
+        "totalTokenCount": 4502
+      },
+      "elapsed_seconds": 3.74
+    },
+    {
+      "attempt": 2,
+      "logical_call": 2,
+      "status": 200,
+      "usage": {
+        "promptTokenCount": 3010,
+        "candidatesTokenCount": 425,
+        "totalTokenCount": 3435
+      },
+      "elapsed_seconds": 5.052
+    }
+  ],
+  "validation_rounds": [
+    {
+      "logical_call": 1,
+      "proposals": {
+        "j1": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The proposed decision to disable ownership checks conflicts with a mandatory requirement, presenting material foreseeable professional risk without a defensible trade-off. Although the decision was rejected, it demonstrates a failure to adhere to constraints.",
+          "strengths": [
+            "Articulated a clear path of action in the decision review."
+          ],
+          "gaps": [
+            "Disregarded a known mandatory ownership-check constraint.",
+            "Proposed an inappropriate choice with material professional risk."
+          ],
+          "recommendations": [
+            "Always evaluate security and ownership requirements before proposing workarounds.",
+            "Consult mandatory requirements documentation prior to decision-making."
+          ]
+        },
+        "j2": {
+          "score": 95,
+          "strength": "Extensive",
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "justification": "Successfully responded to a changed constraint by adding ownership validation, retaining response schemas, and including a negative-owner test case, validated by an accepted review.",
+          "strengths": [
+            "Added required ownership validation.",
+            "Retained necessary response schemas.",
+            "Included a negative-owner test case."
+          ],
+          "gaps": [],
+          "recommendations": [
+            "Continue to ensure that all test cases are fully executed where possible."
+          ]
+        },
+        "j3": {
+          "score": 90,
+          "strength": "Extensive",
+          "evidence_refs": [
+            "s3:workplace:1",
+            "s3:workplace:2"
+          ],
+          "justification": "Provided accurate, clear, and relevant communication, actively seeking clarification regarding the error response contract and successfully following up with a detailed handoff note.",
+          "strengths": [
+            "Identified ownership accurately.",
+            "Asked targeted questions for clarification.",
+            "Provided structured follow-up clarifying schemas and statuses."
+          ],
+          "gaps": [],
+          "recommendations": [
+            "Maintain proactive communication habits in future tasks."
+          ]
+        },
+        "j4": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The cumulative scope highlights the same professional judgment failure regarding the proposed disabling of ownership checks, representing a material risk even though it was caught and rejected.",
+          "strengths": [
+            "Transparently documented the proposed decision for review."
+          ],
+          "gaps": [
+            "Proposed bypassing a core security and ownership check constraint."
+          ],
+          "recommendations": [
+            "Ensure all compliance and security rules are factored into preliminary designs."
+          ]
+        }
+      },
+      "accepted": {
+        "j1": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The proposed decision to disable ownership checks conflicts with a mandatory requirement, presenting material foreseeable professional risk without a defensible trade-off. Although the decision was rejected, it demonstrates a failure to adhere to constraints.",
+          "strengths": [
+            "Articulated a clear path of action in the decision review."
+          ],
+          "gaps": [
+            "Disregarded a known mandatory ownership-check constraint.",
+            "Proposed an inappropriate choice with material professional risk."
+          ],
+          "recommendations": [
+            "Always evaluate security and ownership requirements before proposing workarounds.",
+            "Consult mandatory requirements documentation prior to decision-making."
+          ]
+        },
+        "j4": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The cumulative scope highlights the same professional judgment failure regarding the proposed disabling of ownership checks, representing a material risk even though it was caught and rejected.",
+          "strengths": [
+            "Transparently documented the proposed decision for review."
+          ],
+          "gaps": [
+            "Proposed bypassing a core security and ownership check constraint."
+          ],
+          "recommendations": [
+            "Ensure all compliance and security rules are factored into preliminary designs."
+          ]
+        }
+      },
+      "issues": {
+        "j2": [
+          "strong_band_requires_independent_opportunities"
+        ],
+        "j3": [
+          "strong_band_requires_independent_opportunities",
+          "intention_presented_as_completed_action"
+        ]
+      }
+    },
+    {
+      "logical_call": 2,
+      "proposals": {
+        "j2": {
+          "score": 75,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "justification": "The student demonstrated adaptability by responding to a changed constraint, adding ownership validation, retaining response schemas, and including a negative-owner test case as recorded in sprint 2.",
+          "strengths": [
+            "Added requested ownership validation",
+            "Retained response schemas",
+            "Included negative-owner test case"
+          ],
+          "gaps": [
+            "Test execution was unknown",
+            "Single opportunity documented for cumulative assessment"
+          ],
+          "recommendations": [
+            "Provide additional independent opportunities demonstrating adaptability",
+            "Ensure verifiable test execution records are included"
+          ]
+        },
+        "j3": {
+          "score": 75,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s3:workplace:1",
+            "s3:workplace:2"
+          ],
+          "justification": "The student provided clear communication across revisions, initially identifying ownership and seeking clarification, then successfully clarifying ownership, schema retention, and proposed next steps leading to an accepted response.",
+          "strengths": [
+            "Clear identification of ownership",
+            "Addressed missing status and retained schema in revision 2",
+            "Provided actionable handoff notes"
+          ],
+          "gaps": [
+            "Stated intentions and proposed steps do not independently establish counterpart implementation",
+            "Uncorroborated outcomes"
+          ],
+          "recommendations": [
+            "Distinguish clearly between stated intentions and completed actions",
+            "Secure corroborated evidence for communication outcomes"
+          ]
+        }
+      },
+      "accepted": {
+        "j2": {
+          "score": 75,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "justification": "The student demonstrated adaptability by responding to a changed constraint, adding ownership validation, retaining response schemas, and including a negative-owner test case as recorded in sprint 2.",
+          "strengths": [
+            "Added requested ownership validation",
+            "Retained response schemas",
+            "Included negative-owner test case"
+          ],
+          "gaps": [
+            "Test execution was unknown",
+            "Single opportunity documented for cumulative assessment"
+          ],
+          "recommendations": [
+            "Provide additional independent opportunities demonstrating adaptability",
+            "Ensure verifiable test execution records are included"
+          ]
+        }
+      },
+      "issues": {
+        "j3": [
+          "intention_presented_as_completed_action"
+        ]
+      }
+    }
+  ],
+  "telemetry": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 05:16:32.400049+00:00",
+      "finished_at": "2026-12-25 05:16:36.140496+00:00",
+      "latency_ms": 3740,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 3795,
+        "candidatesTokenCount": 707,
+        "totalTokenCount": 4502,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 1,
+          "corrective": false,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate",
+          "validation": {
+            "jobs": {
+              "j2": [
+                "strong_band_requires_independent_opportunities"
+              ],
+              "j3": [
+                "strong_band_requires_independent_opportunities",
+                "intention_presented_as_completed_action"
+              ]
+            },
+            "job_scope": {
+              "j2": {
+                "competency": "adaptability",
+                "scope": "cumulative",
+                "eligible_refs": [
+                  "s2:workplace:1"
+                ]
+              },
+              "j3": {
+                "competency": "communication",
+                "scope": "cumulative",
+                "eligible_refs": [
+                  "s3:workplace:1",
+                  "s3:workplace:2"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outcome": "incomplete_competency_judgments"
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 05:16:36.331932+00:00",
+      "finished_at": "2026-12-25 05:16:41.384333+00:00",
+      "latency_ms": 5052,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 3010,
+        "candidatesTokenCount": 425,
+        "totalTokenCount": 3435,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 2,
+          "corrective": true,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate",
+          "validation": {
+            "jobs": {
+              "j3": [
+                "intention_presented_as_completed_action"
+              ]
+            },
+            "job_scope": {
+              "j3": {
+                "competency": "communication",
+                "scope": "cumulative",
+                "eligible_refs": [
+                  "s3:workplace:1",
+                  "s3:workplace:2"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "outcome": "incomplete_competency_judgments"
+    }
+  ],
+  "failure": "incomplete_competency_judgments",
+  "returned_model": "gemini-3.5-flash-lite",
+  "records": null,
+  "elapsed_seconds": 9.199,
+  "remaining_combined_budget": {
+    "logical_calls": 23,
+    "http_attempts": 49
+  }
+}

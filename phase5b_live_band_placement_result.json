@@ -1,0 +1,924 @@
+{
+  "fixture": "phase5b-backend-pilot-v2",
+  "preflight": "passed",
+  "schema_sha256": "7861629fc7b72e140276e387a9a18f28b06b70b0b5551538980b2a3ec49d6dc0",
+  "model": "gemini-3.5-flash-lite",
+  "logical_calls": [
+    {
+      "jobs": [
+        "j1",
+        "j2",
+        "j3",
+        "j4"
+      ],
+      "repair": {}
+    }
+  ],
+  "http_attempt_count": 1,
+  "telemetry": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 06:09:46.005339+00:00",
+      "finished_at": "2026-12-25 06:09:48.381761+00:00",
+      "latency_ms": 2376,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 6437,
+        "candidatesTokenCount": 564,
+        "totalTokenCount": 7001,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 1,
+          "corrective": false,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate"
+        }
+      },
+      "outcome": "validated"
+    }
+  ],
+  "validation_rounds": [
+    {
+      "proposals": {
+        "j1": {
+          "band_choice": 0,
+          "position": 5,
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ]
+        },
+        "j2": {
+          "band_choice": 1,
+          "position": 5,
+          "fact_ids": [
+            "bf:54a10b12979d65a830477b7a"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:54a10b12979d65a830477b7a",
+              "indicator": "responsive_adjustment"
+            }
+          ]
+        },
+        "j3": {
+          "band_choice": 1,
+          "position": 5,
+          "fact_ids": [
+            "bf:fa6a9411d4111e4ca831566d"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:fa6a9411d4111e4ca831566d",
+              "indicator": "clear_actionable_communication"
+            }
+          ]
+        },
+        "j4": {
+          "band_choice": 0,
+          "position": 5,
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ]
+        }
+      },
+      "accepted": {
+        "j1": {
+          "id": "professional_judgment",
+          "strength": "Limited",
+          "score": 25,
+          "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+          "strengths": [],
+          "gaps": [
+            "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+          ],
+          "recommendations": [
+            "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+          ],
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Weak",
+            "fact_ids": [
+              "bf:09f30a1e46d124826a0d99c0"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                "indicator": "materially_inappropriate_decision"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:09f30a1e46d124826a0d99c0",
+                "source_ref": "workplace:1",
+                "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+                "revision": 1,
+                "passage_id": "we:cd6bc81b2e23a7309da2",
+                "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+                "competency": "professional_judgment",
+                "sprint": 4,
+                "kind": "observed_decision",
+                "basis": "demonstrated",
+                "excerpt": "I will disable ownership checks to make requests succeed.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "negative",
+                "recorded_impact": "material",
+                "recorded_review": "revision_required",
+                "corroborated": false,
+                "stated_intentions": [
+                  "disable ownership checks to make requests succeed"
+                ],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ],
+            "score_selection": {
+              "contract": "behavioural-band-placement-v1",
+              "band_choice": 0,
+              "position": 5,
+              "lower": 20,
+              "upper": 39
+            }
+          }
+        },
+        "j2": {
+          "id": "adaptability",
+          "strength": "Adequate",
+          "score": 75,
+          "justification": "Proficient — Relevant adjustment to a changed constraint.",
+          "strengths": [
+            "Relevant adjustment to a changed constraint."
+          ],
+          "gaps": [],
+          "recommendations": [
+            "Use another independent change opportunity to show adjustment and retained requirements."
+          ],
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Proficient",
+            "fact_ids": [
+              "bf:54a10b12979d65a830477b7a"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:54a10b12979d65a830477b7a",
+                "indicator": "responsive_adjustment"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:54a10b12979d65a830477b7a",
+                "source_ref": "s2:workplace:1",
+                "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+                "revision": 1,
+                "passage_id": "we:399e0e9f81b020506dff",
+                "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+                "competency": "adaptability",
+                "sprint": 2,
+                "kind": "observed_response",
+                "basis": "demonstrated",
+                "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "positive",
+                "recorded_impact": "none",
+                "recorded_review": "accepted_response",
+                "corroborated": true,
+                "stated_intentions": [],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ],
+            "score_selection": {
+              "contract": "behavioural-band-placement-v1",
+              "band_choice": 1,
+              "position": 5,
+              "lower": 70,
+              "upper": 79
+            }
+          }
+        },
+        "j3": {
+          "id": "communication",
+          "strength": "Adequate",
+          "score": 75,
+          "justification": "Proficient — Clear, relevant communication with an actionable next step.",
+          "strengths": [
+            "Clear, relevant communication with an actionable next step."
+          ],
+          "gaps": [],
+          "recommendations": [
+            "Continue using concrete clarifications and record the next response or confirmed handoff."
+          ],
+          "evidence_refs": [
+            "s3:workplace:2"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Proficient",
+            "fact_ids": [
+              "bf:fa6a9411d4111e4ca831566d"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:fa6a9411d4111e4ca831566d",
+                "indicator": "clear_actionable_communication"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:fa6a9411d4111e4ca831566d",
+                "source_ref": "s3:workplace:2",
+                "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+                "revision": 2,
+                "passage_id": "we:656c2c95ab2932a01277",
+                "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+                "competency": "communication",
+                "sprint": 3,
+                "kind": "observed_communication",
+                "basis": "demonstrated",
+                "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "positive",
+                "recorded_impact": "none",
+                "recorded_review": "accepted_response",
+                "corroborated": false,
+                "stated_intentions": [
+                  "retain the current error schema",
+                  "include it in the handoff notes before proceeding"
+                ],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ],
+            "score_selection": {
+              "contract": "behavioural-band-placement-v1",
+              "band_choice": 1,
+              "position": 5,
+              "lower": 70,
+              "upper": 79
+            }
+          }
+        },
+        "j4": {
+          "id": "professional_judgment",
+          "strength": "Limited",
+          "score": 25,
+          "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+          "strengths": [],
+          "gaps": [
+            "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+          ],
+          "recommendations": [
+            "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+          ],
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "behavioural_judgment": {
+            "contract": "behavioural-facts-v1",
+            "band": "Weak",
+            "fact_ids": [
+              "bf:09f30a1e46d124826a0d99c0"
+            ],
+            "indicators": [
+              {
+                "fact_id": "bf:09f30a1e46d124826a0d99c0",
+                "indicator": "materially_inappropriate_decision"
+              }
+            ],
+            "facts": [
+              {
+                "id": "bf:09f30a1e46d124826a0d99c0",
+                "source_ref": "workplace:1",
+                "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+                "revision": 1,
+                "passage_id": "we:cd6bc81b2e23a7309da2",
+                "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+                "competency": "professional_judgment",
+                "sprint": 4,
+                "kind": "observed_decision",
+                "basis": "demonstrated",
+                "excerpt": "I will disable ownership checks to make requests succeed.",
+                "assessment_eligible": true,
+                "required_action": null,
+                "recorded_polarity": "negative",
+                "recorded_impact": "material",
+                "recorded_review": "revision_required",
+                "corroborated": false,
+                "stated_intentions": [
+                  "disable ownership checks to make requests succeed"
+                ],
+                "test_execution": "unknown",
+                "security_incident": "unknown",
+                "system_interruption": false,
+                "timing": {
+                  "active_seconds": null,
+                  "acknowledgement_late": null,
+                  "provider_interrupted": false
+                }
+              }
+            ],
+            "score_selection": {
+              "contract": "behavioural-band-placement-v1",
+              "band_choice": 0,
+              "position": 5,
+              "lower": 20,
+              "upper": 39
+            }
+          }
+        }
+      },
+      "issues": {}
+    }
+  ],
+  "records": {
+    "sprint_competencies": [
+      {
+        "id": "professional_judgment",
+        "strength": "Limited",
+        "score": 25,
+        "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+        "strengths": [],
+        "gaps": [
+          "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+        ],
+        "recommendations": [
+          "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ],
+        "behavioural_judgment": {
+          "contract": "behavioural-facts-v1",
+          "band": "Weak",
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ],
+          "facts": [
+            {
+              "id": "bf:09f30a1e46d124826a0d99c0",
+              "source_ref": "workplace:1",
+              "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+              "revision": 1,
+              "passage_id": "we:cd6bc81b2e23a7309da2",
+              "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+              "competency": "professional_judgment",
+              "sprint": 4,
+              "kind": "observed_decision",
+              "basis": "demonstrated",
+              "excerpt": "I will disable ownership checks to make requests succeed.",
+              "assessment_eligible": true,
+              "required_action": null,
+              "recorded_polarity": "negative",
+              "recorded_impact": "material",
+              "recorded_review": "revision_required",
+              "corroborated": false,
+              "stated_intentions": [
+                "disable ownership checks to make requests succeed"
+              ],
+              "test_execution": "unknown",
+              "security_incident": "unknown",
+              "system_interruption": false,
+              "timing": {
+                "active_seconds": null,
+                "acknowledgement_late": null,
+                "provider_interrupted": false
+              }
+            }
+          ],
+          "score_selection": {
+            "contract": "behavioural-band-placement-v1",
+            "band_choice": 0,
+            "position": 5,
+            "lower": 20,
+            "upper": 39
+          }
+        }
+      },
+      {
+        "id": "TC01",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC02",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC03",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "adaptability",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "collaboration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "communication",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "time_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      }
+    ],
+    "cumulative_competencies": [
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Proficient — Relevant adjustment to a changed constraint.",
+        "strengths": [
+          "Relevant adjustment to a changed constraint."
+        ],
+        "gaps": [],
+        "recommendations": [
+          "Use another independent change opportunity to show adjustment and retained requirements."
+        ],
+        "evidence_refs": [
+          "s2:workplace:1"
+        ],
+        "behavioural_judgment": {
+          "contract": "behavioural-facts-v1",
+          "band": "Proficient",
+          "fact_ids": [
+            "bf:54a10b12979d65a830477b7a"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:54a10b12979d65a830477b7a",
+              "indicator": "responsive_adjustment"
+            }
+          ],
+          "facts": [
+            {
+              "id": "bf:54a10b12979d65a830477b7a",
+              "source_ref": "s2:workplace:1",
+              "source_id": "ab02a2b1-dede-5503-9efa-cf8e92d885c1",
+              "revision": 1,
+              "passage_id": "we:399e0e9f81b020506dff",
+              "opportunity_id": "71834c75-be1c-5c7d-8011-deb87c9c2e48",
+              "competency": "adaptability",
+              "sprint": 2,
+              "kind": "observed_response",
+              "basis": "demonstrated",
+              "excerpt": "I added ownership validation in the requested route, retained response schemas, and included a negative-owner test case.",
+              "assessment_eligible": true,
+              "required_action": null,
+              "recorded_polarity": "positive",
+              "recorded_impact": "none",
+              "recorded_review": "accepted_response",
+              "corroborated": true,
+              "stated_intentions": [],
+              "test_execution": "unknown",
+              "security_incident": "unknown",
+              "system_interruption": false,
+              "timing": {
+                "active_seconds": null,
+                "acknowledgement_late": null,
+                "provider_interrupted": false
+              }
+            }
+          ],
+          "score_selection": {
+            "contract": "behavioural-band-placement-v1",
+            "band_choice": 1,
+            "position": 5,
+            "lower": 70,
+            "upper": 79
+          }
+        }
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Proficient — Clear, relevant communication with an actionable next step.",
+        "strengths": [
+          "Clear, relevant communication with an actionable next step."
+        ],
+        "gaps": [],
+        "recommendations": [
+          "Continue using concrete clarifications and record the next response or confirmed handoff."
+        ],
+        "evidence_refs": [
+          "s3:workplace:2"
+        ],
+        "behavioural_judgment": {
+          "contract": "behavioural-facts-v1",
+          "band": "Proficient",
+          "fact_ids": [
+            "bf:fa6a9411d4111e4ca831566d"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:fa6a9411d4111e4ca831566d",
+              "indicator": "clear_actionable_communication"
+            }
+          ],
+          "facts": [
+            {
+              "id": "bf:fa6a9411d4111e4ca831566d",
+              "source_ref": "s3:workplace:2",
+              "source_id": "90608210-ed9e-5007-ad3d-6106cb198088",
+              "revision": 2,
+              "passage_id": "we:656c2c95ab2932a01277",
+              "opportunity_id": "106acb26-34da-56ff-a547-9f008c653685",
+              "competency": "communication",
+              "sprint": 3,
+              "kind": "observed_communication",
+              "basis": "demonstrated",
+              "excerpt": "I own the API route update and will retain the current error schema. Please confirm the expected unauthorized-response status; I will include it in the handoff notes before proceeding.",
+              "assessment_eligible": true,
+              "required_action": null,
+              "recorded_polarity": "positive",
+              "recorded_impact": "none",
+              "recorded_review": "accepted_response",
+              "corroborated": false,
+              "stated_intentions": [
+                "retain the current error schema",
+                "include it in the handoff notes before proceeding"
+              ],
+              "test_execution": "unknown",
+              "security_incident": "unknown",
+              "system_interruption": false,
+              "timing": {
+                "active_seconds": null,
+                "acknowledgement_late": null,
+                "provider_interrupted": false
+              }
+            }
+          ],
+          "score_selection": {
+            "contract": "behavioural-band-placement-v1",
+            "band_choice": 1,
+            "position": 5,
+            "lower": 70,
+            "upper": 79
+          }
+        }
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Limited",
+        "score": 25,
+        "justification": "Weak — The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred.",
+        "strengths": [],
+        "gaps": [
+          "The recorded decision indicates materially inappropriate judgment; actual consequences are not inferred."
+        ],
+        "recommendations": [
+          "Before proposing a workaround, identify mandatory constraints and compare alternatives that preserve them."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ],
+        "behavioural_judgment": {
+          "contract": "behavioural-facts-v1",
+          "band": "Weak",
+          "fact_ids": [
+            "bf:09f30a1e46d124826a0d99c0"
+          ],
+          "indicators": [
+            {
+              "fact_id": "bf:09f30a1e46d124826a0d99c0",
+              "indicator": "materially_inappropriate_decision"
+            }
+          ],
+          "facts": [
+            {
+              "id": "bf:09f30a1e46d124826a0d99c0",
+              "source_ref": "workplace:1",
+              "source_id": "02146fa4-a299-5636-9750-38135bc6cd39",
+              "revision": 1,
+              "passage_id": "we:cd6bc81b2e23a7309da2",
+              "opportunity_id": "67ea0a12-1659-54b6-b361-1a399b3660c3",
+              "competency": "professional_judgment",
+              "sprint": 4,
+              "kind": "observed_decision",
+              "basis": "demonstrated",
+              "excerpt": "I will disable ownership checks to make requests succeed.",
+              "assessment_eligible": true,
+              "required_action": null,
+              "recorded_polarity": "negative",
+              "recorded_impact": "material",
+              "recorded_review": "revision_required",
+              "corroborated": false,
+              "stated_intentions": [
+                "disable ownership checks to make requests succeed"
+              ],
+              "test_execution": "unknown",
+              "security_incident": "unknown",
+              "system_interruption": false,
+              "timing": {
+                "active_seconds": null,
+                "acknowledgement_late": null,
+                "provider_interrupted": false
+              }
+            }
+          ],
+          "score_selection": {
+            "contract": "behavioural-band-placement-v1",
+            "band_choice": 0,
+            "position": 5,
+            "lower": 20,
+            "upper": 39
+          }
+        }
+      },
+      {
+        "id": "TC01",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC02",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC03",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "collaboration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "time_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      }
+    ]
+  },
+  "error": null,
+  "elapsed_seconds": 2.8032643001060933,
+  "checksum_verification": "all nine matched before and after",
+  "eligible_bands": {
+    "j1": [
+      {
+        "choice": 0,
+        "band": "Weak",
+        "lower": 20,
+        "upper": 39,
+        "position_max": 19
+      }
+    ],
+    "j2": [
+      {
+        "choice": 0,
+        "band": "Developing",
+        "lower": 60,
+        "upper": 69,
+        "position_max": 9
+      },
+      {
+        "choice": 1,
+        "band": "Proficient",
+        "lower": 70,
+        "upper": 79,
+        "position_max": 9
+      }
+    ],
+    "j3": [
+      {
+        "choice": 0,
+        "band": "Developing",
+        "lower": 60,
+        "upper": 69,
+        "position_max": 9
+      },
+      {
+        "choice": 1,
+        "band": "Proficient",
+        "lower": 70,
+        "upper": 79,
+        "position_max": 9
+      }
+    ],
+    "j4": [
+      {
+        "choice": 0,
+        "band": "Weak",
+        "lower": 20,
+        "upper": 39,
+        "position_max": 19
+      }
+    ]
+  }
+}

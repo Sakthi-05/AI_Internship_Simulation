@@ -1,0 +1,11 @@
+{
+  "scope": "One A2 workplace ZIP submission and evaluation for the existing delivered A1 event",
+  "workspace": "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e",
+  "event": "e51589e7-7798-4a38-a9c3-5d70900fec6a",
+  "pinned_artifact_version": "c13ebac7-939c-474a-a7fe-faaf922c0227",
+  "max_logical_calls": 2,
+  "max_http_attempts": 4,
+  "prior_logical_calls": 4,
+  "prior_http_attempts": 4,
+  "prior_corrections": 1
+}

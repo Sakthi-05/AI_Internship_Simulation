@@ -151,6 +151,13 @@ def consider_sprint_review(db: Session, workspace, sprint: InternshipSprint) -> 
         return
     db.flush()
     if sprint_tasks_accepted(db, workspace.id, sprint.number) and not workplace_review_blockers(db, workspace.id, sprint.number):
+        if db.scalar(select(WorkplaceEvent.id).where(
+            WorkplaceEvent.workspace_id == workspace.id, WorkplaceEvent.sprint_number == sprint.number,
+            WorkplaceEvent.status == "pending",
+        ).limit(1)):
+            return
+        from app.services.internship_workplace_events import close_schedule_window
+        close_schedule_window(db, workspace.id, sprint.number)
         if sprint.number == 4:
             from app.services.internship_workplace_events import recovery_state
             if recovery_state(db, workspace, sprint)["required"]:

@@ -48,6 +48,13 @@ def canonical_claim_kinds(ref, source):
     if ref.startswith("defence:"):
         return {"understanding", "explanation"}
     if source["scope"] == "workplace":
+        behaviour = source.get("behaviour")
+        if behaviour:
+            if behaviour.get("basis") == "acknowledgement":
+                return {"acknowledgement"}
+            if behaviour.get("basis") == "intent":
+                return {"intent"}
+            return {"workplace_response"}
         summary = str(source["summary"])
         if source.get("source_type") == "acknowledgement" or re.match(r"explicitly acknowledged\b", summary, re.I):
             return {"acknowledgement"}

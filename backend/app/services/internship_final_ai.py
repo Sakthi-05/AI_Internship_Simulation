@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.internship_evidence_compatibility import artifact_kind, canonical_claim_kinds
+from app.services.internship_workplace_claims import NARRATIVE_RULES, factual_context, narrative_issues
+from app.services.internship_behavioural_facts import canonical_fact
 
 
 Text = Annotated[str, Field(min_length=1, max_length=700)]
@@ -88,7 +90,7 @@ PROMPT = (
     "Quote or describe what the artifact or answer actually demonstrates, and qualify conclusions from descriptions alone. "
     "Workplace findings cover only the behaviour described in the cited observation. "
     "Each recommendation must say what the student should change next and provide a separate observable success check. "
-    "Refer to virtual workplace agents."
+    "Refer to virtual workplace agents. " + NARRATIVE_RULES
 )
 
 
@@ -198,7 +200,9 @@ def synthesis_contract(snapshot, *, paired_selections=False):
         "manager_satisfaction": [{"sprint": row["sprint"], "category": row["assessment"]["satisfaction"]["category"],
                                   "timing_available": row["assessment"]["satisfaction"]["timing_available"]}
                                  for row in snapshot["reviews"]],
-        "source_summaries": {ref: row["summary"] for ref, row in sources.items()
+        "source_summaries": {ref: {"canonical_fact": canonical_fact(ref, row["behaviour"]),
+                                    "factual_context": factual_context(row["behaviour"])}
+                             if row.get("behaviour") else row["summary"] for ref, row in sources.items()
                              if row["scope"] != "technical" or ref.startswith("defence:")},
         "defence_samples": {item["ref"]: item["answer"][:400] for row in snapshot["reviews"]
                             for item in row["defence"] if item["ref"] in eligible["understanding"]},
@@ -254,6 +258,15 @@ def synthesis_contract(snapshot, *, paired_selections=False):
             else:
                 schema["properties"][section] = {"anyOf": [finding, {"type": "null"}]}
         context["evidence_selections"] = selections
+        if snapshot.get("workplace_methodology"):
+            facts = {fact["id"]: fact for ref in eligible["workplace_competencies"] if sources[ref].get("behaviour")
+                     for fact in [canonical_fact(ref, sources[ref]["behaviour"])]}
+            if facts and len(facts) == len(eligible["workplace_competencies"]):
+                context["workplace_fact_selections"] = {key: fact | {"allowed_basis": sorted(kinds[fact["source_ref"]])}
+                                                         for key, fact in facts.items()}
+                schema["properties"]["workplace_competencies"] = {"type": "object", "additionalProperties": False,
+                    "properties": {"fact_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": MAX_REFERENCES}},
+                    "required": ["fact_ids"]}
     return schema, context, eligible
 
 
@@ -320,6 +333,20 @@ def validate_sections(data, snapshot, eligible, *, require_basis=False):
             cited = {evidence_sprint(ref, sources[ref]) for ref in refs}
             if basis and any(basis not in kinds[ref] for ref in refs):
                 raise ValueError(f"incompatible_{section}_evidence_basis")
+            workplace_records = [sources[ref]["behaviour"] for ref in refs if sources[ref].get("behaviour")]
+            if snapshot.get("workplace_methodology") and workplace_records and len(workplace_records) == len(refs):
+                from app.services.internship_behavioural_facts import canonical_fact, render_fact_summary, RECOMMENDATIONS
+                # Workplace factual narrative is backend-rendered from selected
+                # canonical evidence, not inferred from the model's prose.
+                facts = [canonical_fact(ref, sources[ref]["behaviour"]) for ref in refs]
+                if section == "recommendations":
+                    item["text"] = " ".join(dict.fromkeys(RECOMMENDATIONS[fact["competency"]] for fact in facts))[:700]
+                    item["success_check"] = "Record a distinct relevant opportunity and cite its student-authored passage and authoritative outcome."
+                else:
+                    item["text"] = render_fact_summary(facts)
+                workplace_records = []
+            if issues := narrative_issues([item["text"]], workplace_records):
+                raise ValueError(f"unsupported_{section}_narrative: {', '.join(issues)}")
             if section in {"implementation", "technical_competencies", "strengths"} and (
                 (basis == "documentation" or "documentation" in compatible and "implementation" not in compatible)
                 and re.search(r"\b(?:built|implemented|deployed|shipped)\b", item["text"], re.I)

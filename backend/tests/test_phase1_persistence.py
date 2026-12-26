@@ -43,7 +43,7 @@ def test_phase1_models_register_with_one_migration_head():
     configure_mappers()
     assert NEW_TABLES <= set(Base.metadata.tables)
     graph = ScriptDirectory.from_config(migration_config())
-    assert graph.get_heads() == ["baseline_results_progress_001"]
+    assert graph.get_heads() == ["workplace_behaviour_001"]
     assert graph.get_revision("weighted_baseline_001").down_revision == "stack_first_onboarding_001"
     assert graph.get_revision("phase2_blueprints_001").down_revision == HEAD
     assert graph.get_revision(HEAD).down_revision == PREVIOUS
@@ -300,8 +300,13 @@ def test_postgresql_seeded_upgrade_guard_downgrade_and_reapply(monkeypatch):
         command.upgrade(cfg, HEAD)
         with Session(engine) as session:
             assert_legacy_rows(session, upgraded=True)
+        # Current ORM mappings include columns introduced after the historical
+        # Phase 1.5 revision. Exercise those mappings only at the current head.
+        command.upgrade(cfg, "head")
+        with Session(engine) as session:
             exercise_v2(session)
             session.rollback()
+        command.downgrade(cfg, HEAD)
         with engine.begin() as connection:
             connection.execute(text(
                 "INSERT INTO technical_profile_revisions "
@@ -337,10 +342,19 @@ def test_postgresql_seeded_upgrade_guard_downgrade_and_reapply(monkeypatch):
 def test_postgresql_clean_migration_matches_registered_schema(monkeypatch):
     engine = disposable_engine(monkeypatch, "aiwse_phase15_clean_test")
     try:
-        command.upgrade(migration_config(), "head")
+        cfg = migration_config()
+        command.upgrade(cfg, "baseline_results_progress_001")
+        with engine.connect() as connection:
+            assert "behaviour" not in {c["name"] for c in inspect(connection).get_columns("workplace_evidence")}
+        command.upgrade(cfg, "workplace_reservations_001")
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "workplace_reservations_001"
+            assert any("reserved" in constraint["sqltext"] for constraint in inspect(connection).get_check_constraints("workplace_events"))
+        command.upgrade(cfg, "head")
         with engine.connect() as connection:
             schema = inspect(connection)
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "baseline_results_progress_001"
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "workplace_behaviour_001"
+            assert next(c for c in schema.get_columns("workplace_evidence") if c["name"] == "behaviour")["nullable"]
             phase2_tables = {
                 "internship_blueprints", "internship_workspaces", "internship_sprints", "internship_slots",
                 "internship_artifacts", "internship_artifact_versions", "internship_task_operations", "internship_task_specs",

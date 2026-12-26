@@ -13,7 +13,7 @@ from app.services.internship_framework import COMMON_COMPETENCIES, SPRINT_DAYS
 from app.services.internship_workplace_handoff import DIMENSIONS, workplace_handoff
 
 
-def _coverage(skills, scores, sources, unavailable_events=0):
+def _coverage(skills, scores, sources, unavailable_events=0, *, versioned=False):
     final = {row["id"]: row for row in scores}
     gaps = []
     for key in sorted(set(skills) | set(COMMON_COMPETENCIES) | set(DIMENSIONS)):
@@ -22,7 +22,10 @@ def _coverage(skills, scores, sources, unavailable_events=0):
         eligible = {ref: item for ref, item in sources.items()
                     if item["scope"] == group and key in item["competencies"]}
         count = len({item["authority_id"] for item in eligible.values()})
-        if (score.get("score") is None or score.get("strength") not in {"Adequate", "Extensive"}
+        if versioned and group == "workplace":
+            from app.services.internship_workplace_behaviour import coverage_count
+            count = coverage_count([item.get("behaviour") for item in eligible.values()])
+        if (score.get("score") is None or (not versioned and score.get("strength") not in {"Adequate", "Extensive"})
                 or count < 2 or (key in skills and not any(item.get("substantial") for item in eligible.values()))):
             gaps.append({"code": "competency_coverage", "competency": key,
                          "strength": score.get("strength", "Insufficient"), "observations": count,
@@ -127,9 +130,12 @@ def final_evidence(db, workspace):
                             "summary": accepted[-1]["finding"].get("feedback", [])}
         for index, row in enumerate(handoff["observations"], 1):
             if not row["exclusion_reason"] and row["dimension"] in DIMENSIONS:
+                if review.assessment.get("workplace_methodology") and not row.get("behaviour"):
+                    continue
                 sources[f"workplace:{sprint}:{index}"] = {
                     "scope": "workplace", "authority_id": str(row["source_id"]),
                     "competencies": [row["dimension"]], "summary": row["observation"],
+                    **({"behaviour": row["behaviour"]} if row.get("behaviour") else {}),
                 }
         satisfaction = review.assessment["satisfaction"]
         if satisfaction["evidence_refs"]:
@@ -144,7 +150,11 @@ def final_evidence(db, workspace):
         event["status"] in {"failed", "skipped", "cancelled"} and not event.get("delivered_at")
         for review in snapshot["reviews"] for event in review["workplace"]["events"]
     )
-    blockers = _coverage(skills, reviews[-1].assessment["cumulative_competencies"], sources, unavailable_events)
+    versioned = bool(reviews[-1].assessment.get("workplace_methodology"))
+    if versioned:
+        snapshot["workplace_methodology"] = reviews[-1].assessment["workplace_methodology"]
+    blockers = _coverage(skills, reviews[-1].assessment["cumulative_competencies"], sources, unavailable_events,
+                         versioned=versioned)
     for gap in blockers:
         gap["label"] = snapshot["competency_labels"][gap["competency"]]
     return blockers, None if blockers else jsonable_encoder(snapshot)
@@ -158,6 +168,7 @@ def report_statistics(snapshot):
         tasks.append({key: task[key] for key in ("ref", "task_id", "sprint", "initial_correctness", "first_accepted",
                                                "accepted_correctness", "artifacts", "adaptation")} | {
             "title": task["specification"]["title"], "difficulty": task["specification"]["difficulty"],
+            **({"objective": task["specification"]["objective"]} if "objective" in task["specification"] else {}),
             "timing": task.get("timing"),
             "attempts": len(revisions),
             "submission_attempts": sum(row["finding"] is not None for row in task["revisions"]),
@@ -176,11 +187,31 @@ def report_statistics(snapshot):
                                              "review_performance", "satisfaction", "coverage", "learning", "adaptation")
         } | {"events": events, "satisfaction_default": not assessment["satisfaction"]["evidence_refs"]}
           | ({"defence_scoring": assessment["defence_scoring"]} if "defence_scoring" in assessment else {}))
+        if snapshot.get("workplace_methodology"):
+            from app.services.internship_behavioural_facts import unavailable_fact
+            reviews[-1]["system_unavailable_events"] = [
+                {"id": row["id"], "status": row["status"], "reason": row.get("failure_code"), "fact": unavailable_fact(row)}
+                for row in review["workplace"]["events"] if row.get("system_unavailable")
+            ]
+    reference_index = {}
+    for key, value in snapshot["sources"].items():
+        if value["scope"] == "technical":
+            continue
+        entry = {"scope": value["scope"], "summary": value["summary"]}
+        if snapshot.get("workplace_methodology") and value.get("behaviour"):
+            from app.services.internship_behavioural_facts import canonical_fact, render_fact_summary
+            fact = canonical_fact(key, value["behaviour"])
+            entry.update(summary=render_fact_summary([fact]), behaviour=value["behaviour"], canonical_fact=fact,
+                         canonical_review_ref=f"workplace:{key.split(':')[2]}" if key.split(':')[1] == "4" else f"s{key.split(':')[1]}:workplace:{key.split(':')[2]}")
+        reference_index[key] = entry
     return {key: snapshot[key] for key in ("title", "role", "domain", "stack", "skills", "initial_difficulty",
                                          "baseline", "planned_days", "active_duration")} | {
         "timing": snapshot.get("timing"), "competency_labels": snapshot.get("competency_labels", {}),
         "tasks": tasks, "reviews": reviews, "final_competencies": reviews[-1]["cumulative_competencies"],
+        "milestones": snapshot.get("blueprint", {}).get("milestones", []),
         "workplace_dimensions": list(DIMENSIONS),
-        "reference_index": {key: {"scope": value["scope"], "summary": value["summary"]}
-                            for key, value in snapshot["sources"].items() if value["scope"] != "technical"},
+        **({"workplace_methodology": snapshot["workplace_methodology"],
+            "final_levels": snapshot["reviews"][-1]["assessment"]["levels"]["cumulative"]}
+           if snapshot.get("workplace_methodology") else {}),
+        "reference_index": reference_index,
     }

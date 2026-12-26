@@ -88,5 +88,6 @@ class WorkplaceEvidence(Base, UUIDPKMixin, TimestampMixin):
     dimension: Mapped[str] = mapped_column(String(30))
     observation: Mapped[str] = mapped_column(Text)
     exclusion_reason: Mapped[str | None] = mapped_column(String(64))
+    behaviour: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
     __table_args__ = (ForeignKeyConstraint(["workspace_id", "sprint_number"], ["internship_sprints.workspace_id", "internship_sprints.number"]),)

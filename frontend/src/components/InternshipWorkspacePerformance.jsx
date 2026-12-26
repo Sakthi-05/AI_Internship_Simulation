@@ -1,8 +1,9 @@
+import WorkplaceCompetencyResults from "./WorkplaceCompetencyResults";
+
 const workplaceIds = new Set(["adaptability", "communication", "collaboration", "professional_judgment", "time_management"]);
 const scopes = [
   ["Role-specific competencies", id => !/^TC0[1-8]$/.test(id) && !workplaceIds.has(id)],
   ["Technical competencies", id => /^TC0[1-8]$/.test(id)],
-  ["Workplace competencies", id => workplaceIds.has(id)],
 ];
 
 export default function InternshipWorkspacePerformance({ reviews, waiting }) {
@@ -25,6 +26,7 @@ export default function InternshipWorkspacePerformance({ reviews, waiting }) {
           </li>)}</ul> : <p>Insufficient evidence</p>}
         </div>;
       })}
+      <WorkplaceCompetencyResults assessment={latest.assessment} labels={latest.labels} title="Workplace competencies" />
     </section>
     <section className="card space-y-3 p-5">
       <h2 className="text-lg font-semibold">Sprint review results</h2>

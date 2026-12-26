@@ -6,7 +6,7 @@ from uuid import uuid4
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
-from app.models import InternshipFinal
+from app.models import InternshipFinal, User
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_final_evidence import final_evidence, report_statistics
 from app.services.internship_final_pdf import render_pdf
@@ -113,6 +113,10 @@ async def generate(db, student, workspace_id):
     generated_at = now()
     try:
         data = report_statistics(snapshot)
+        # Student identity is report-local metadata and is never included in the
+        # provider evidence or synthesis request.
+        data["student"] = {"id": student, "name": db.scalar(select(User.full_name).where(User.student_id == student))}
+        db.commit()
         pdf = await run_in_threadpool(render_pdf, report_id, version, generated_at, data, synthesis)
         if not pdf.startswith(b"%PDF-"):
             raise ValueError("invalid_pdf")

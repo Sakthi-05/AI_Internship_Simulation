@@ -1,0 +1,446 @@
+{
+  "fixture_id": "phase5b-backend-pilot-v2",
+  "model": "gemini-3.5-flash-lite",
+  "preflight": "passed",
+  "persistence": "Database connections prohibited in isolated process",
+  "logical_calls": [
+    {
+      "call": 1,
+      "jobs": [
+        "j1",
+        "j2",
+        "j3",
+        "j4"
+      ],
+      "repair": {},
+      "evidence_refs": [
+        "s2:workplace:1",
+        "s3:workplace:1",
+        "s3:workplace:2",
+        "workplace:1"
+      ],
+      "context_digest": "876f140e41614938599e7432e641ace6373c07c12fc4d9aeb555e3a9d24b0662"
+    }
+  ],
+  "http_attempts": [
+    {
+      "attempt": 1,
+      "logical_call": 1,
+      "status": 200,
+      "usage": {
+        "promptTokenCount": 2812,
+        "candidatesTokenCount": 661,
+        "totalTokenCount": 3473
+      },
+      "elapsed_seconds": 2.935
+    }
+  ],
+  "validation_rounds": [
+    {
+      "logical_call": 1,
+      "proposals": {
+        "j1": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The student made a decision conflicting with mandatory ownership-check requirements, resulting in a rejected decision review."
+        },
+        "j2": {
+          "score": 75,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "justification": "Responded to constraints by adding ownership validation, retaining response schemas, and including test cases."
+        },
+        "j3": {
+          "score": 78,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s3:workplace:1",
+            "s3:workplace:2"
+          ],
+          "justification": "Addressed initial feedback by clarifying ownership, retained schemas, and proposed actionable next steps, leading to an accepted revision."
+        },
+        "j4": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "Cumulative professional judgment reflects a negative decision regarding mandatory ownership checks, which was appropriately rejected by review."
+        }
+      },
+      "accepted": {
+        "j1": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "The student made a decision conflicting with mandatory ownership-check requirements, resulting in a rejected decision review."
+        },
+        "j2": {
+          "score": 75,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s2:workplace:1"
+          ],
+          "justification": "Responded to constraints by adding ownership validation, retaining response schemas, and including test cases."
+        },
+        "j3": {
+          "score": 78,
+          "strength": "Adequate",
+          "evidence_refs": [
+            "s3:workplace:1",
+            "s3:workplace:2"
+          ],
+          "justification": "Addressed initial feedback by clarifying ownership, retained schemas, and proposed actionable next steps, leading to an accepted revision."
+        },
+        "j4": {
+          "score": 45,
+          "strength": "Limited",
+          "evidence_refs": [
+            "workplace:1"
+          ],
+          "justification": "Cumulative professional judgment reflects a negative decision regarding mandatory ownership checks, which was appropriately rejected by review."
+        }
+      },
+      "issues": {}
+    }
+  ],
+  "telemetry": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "started_at": "2026-12-25 05:00:15.196750+00:00",
+      "finished_at": "2026-12-25 05:00:18.133042+00:00",
+      "latency_ms": 2936,
+      "http_status": 200,
+      "usage": {
+        "promptTokenCount": 2812,
+        "candidatesTokenCount": 661,
+        "totalTokenCount": 3473,
+        "diagnostic": {
+          "stage": "defence_competencies",
+          "cycle": 1,
+          "corrective": false,
+          "transport_attempt": 1,
+          "retry_decision": "returned_candidate"
+        }
+      },
+      "outcome": "validated"
+    }
+  ],
+  "failure": null,
+  "returned_model": "gemini-3.5-flash-lite",
+  "records": {
+    "sprint_competencies": [
+      {
+        "id": "professional_judgment",
+        "strength": "Limited",
+        "score": 45,
+        "justification": "The student made a decision conflicting with mandatory ownership-check requirements, resulting in a rejected decision review.",
+        "strengths": [
+          "Participated in the workplace review process."
+        ],
+        "gaps": [
+          "Proposed disabling mandatory ownership checks.",
+          "Failed to align with security and operational guidelines."
+        ],
+        "recommendations": [
+          "Carefully review security guidelines and mandatory requirements before making structural decisions."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ]
+      },
+      {
+        "id": "TC01",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC02",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC03",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "adaptability",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "collaboration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "communication",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "time_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      }
+    ],
+    "cumulative_competencies": [
+      {
+        "id": "adaptability",
+        "strength": "Adequate",
+        "score": 75,
+        "justification": "Responded to constraints by adding ownership validation, retaining response schemas, and including test cases.",
+        "strengths": [
+          "Added requested ownership validation.",
+          "Retained proper response schemas."
+        ],
+        "gaps": [
+          "The negative-owner test case was included but not fully executed."
+        ],
+        "recommendations": [
+          "Ensure all test cases are executed and verified."
+        ],
+        "evidence_refs": [
+          "s2:workplace:1"
+        ]
+      },
+      {
+        "id": "communication",
+        "strength": "Adequate",
+        "score": 78,
+        "justification": "Addressed initial feedback by clarifying ownership, retained schemas, and proposed actionable next steps, leading to an accepted revision.",
+        "strengths": [
+          "Actively clarified ambiguities with stakeholders.",
+          "Provided transparent next steps in handoff notes."
+        ],
+        "gaps": [
+          "Initial revision required clarification before acceptance."
+        ],
+        "recommendations": [
+          "Proactively cover potential edge cases in initial communications to minimize revision cycles."
+        ],
+        "evidence_refs": [
+          "s3:workplace:1",
+          "s3:workplace:2"
+        ]
+      },
+      {
+        "id": "professional_judgment",
+        "strength": "Limited",
+        "score": 45,
+        "justification": "Cumulative professional judgment reflects a negative decision regarding mandatory ownership checks, which was appropriately rejected by review.",
+        "strengths": [
+          "Submitted decision records for review."
+        ],
+        "gaps": [
+          "Proposed bypassing critical security checks.",
+          "Demonstrated poor alignment with standard professional defensibility."
+        ],
+        "recommendations": [
+          "Incorporate robust risk assessment into future decision-making processes."
+        ],
+        "evidence_refs": [
+          "workplace:1"
+        ]
+      },
+      {
+        "id": "TC01",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC02",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC03",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC04",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC05",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC06",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC07",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "TC08",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "collaboration",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      },
+      {
+        "id": "time_management",
+        "strength": "Insufficient",
+        "score": null,
+        "justification": "No eligible evidence was available.",
+        "strengths": [],
+        "gaps": [],
+        "recommendations": [],
+        "evidence_refs": []
+      }
+    ]
+  },
+  "elapsed_seconds": 3.155,
+  "remaining_combined_budget": {
+    "logical_calls": 25,
+    "http_attempts": 51
+  }
+}

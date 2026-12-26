@@ -1,0 +1,84 @@
+{
+  "event": {
+    "id": "e51589e7-7798-4a38-a9c3-5d70900fec6a",
+    "mode": "technical_change",
+    "status": "delivered",
+    "category": "substantial",
+    "created_at": "2026-12-25T12:16:43.304477+05:30",
+    "updated_at": "2026-12-25T12:36:18.566099+05:30",
+    "lease_token": null,
+    "lease_until": null,
+    "resolved_at": null,
+    "delivered_at": "2026-12-25T12:31:51.699615+05:30",
+    "failure_code": null,
+    "schedule_key": "s2:substantial",
+    "workspace_id": "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e",
+    "sprint_number": 2,
+    "active_seconds": 266,
+    "acknowledged_at": "2026-12-25T12:36:18.578801+05:30",
+    "resolution_late": null,
+    "acknowledgement_late": false
+  },
+  "clocks": [
+    {
+      "id": "3d81970d-52bb-4b12-a247-5cf760911363",
+      "kind": "delay_start",
+      "details": {
+        "operation": "edbe5994-a569-423a-bfd2-1ed1019067a3",
+        "lease_until": "2026-12-25T12:38:38.66959+05:30",
+        "blocks_workspace": false,
+        "responsibility_event_id": "e51589e7-7798-4a38-a9c3-5d70900fec6a"
+      },
+      "occurred_at": "2026-12-25T12:36:18.672103+05:30",
+      "workspace_id": "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e"
+    }
+  ],
+  "original": {
+    "score": 87,
+    "version": 4,
+    "content_hash": "6c0f5aa36734a3d73a444f5fc279d4117aa0bc89ca814f0a83a6f57f753ef2fe",
+    "latest_accepted_version": 4
+  },
+  "response": [
+    {
+      "id": "ac6e309e-b231-4073-9784-4c46e61da368",
+      "status": "pending",
+      "version": 1,
+      "manifest": [
+        {
+          "path": "README.md",
+          "bytes": 2839,
+          "sha256": "5c90a4eb4be070121c1855546539497185961f8d80b69e9bf1e82df69dd26954"
+        }
+      ],
+      "created_at": "2026-12-25T12:36:18.606444+05:30",
+      "evaluation": null,
+      "operations": [
+        {
+          "started_at": "2026-12-25T12:36:18.66959+05:30"
+        }
+      ],
+      "lease_until": "2026-12-25T12:38:38.66959+05:30"
+    }
+  ],
+  "revisions": 0,
+  "telemetry": [
+    {
+      "id": "1c108d3c-3974-4b96-b1a0-5dc03f1fd383",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {},
+      "attempt": 1,
+      "outcome": "provider_failure",
+      "operation": "workplace_response",
+      "latency_ms": 1828,
+      "started_at": "2026-12-25T12:36:18.874643+05:30",
+      "finished_at": "2026-12-25T12:36:20.702783+05:30",
+      "http_status": 503,
+      "operation_id": "edbe5994-a569-423a-bfd2-1ed1019067a3",
+      "published_at": null,
+      "reference_id": null,
+      "workspace_id": "42bb3b3f-bddf-4ce7-a70a-794ae4c94b1e"
+    }
+  ],
+  "observations": 0
+}
