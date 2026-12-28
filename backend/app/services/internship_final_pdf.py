@@ -1,285 +1,321 @@
-"""Deterministic A4 rendering, using only committed-report inputs."""
+"""Deterministic A4 performance report from the saved assessment and synthesis."""
 
 from datetime import timezone
 from io import BytesIO
+from statistics import mean
 import re
 from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Circle, Drawing, Line, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.services.internship_framework import COMMON_COMPETENCIES, DIFFICULTIES
-from app.services.internship_defence_ai import score_level
 
 
-INK = colors.HexColor("#16253A")
-ACCENT = colors.HexColor("#116C69")
-BLUE = colors.HexColor("#476AAB")
+NAVY = colors.HexColor("#142650")
+INK = colors.HexColor("#24324B")
+MUTED = colors.HexColor("#465573")
+BLUE = colors.HexColor("#2454A6")
+TEAL = colors.HexColor("#087767")
+PURPLE = colors.HexColor("#69459B")
+SILVER = colors.HexColor("#E5E9F0")
+PALE = colors.HexColor("#F4F6F9")
+MARGIN = 40
+WIDTH = A4[0] - 2 * MARGIN - 12  # Platypus frame padding
+TRACKS = {
+    "frontend_developer": "Frontend Developer",
+    "backend_developer": "Backend Developer",
+    "full_stack_developer": "Full Stack Developer",
+    "data_analyst": "Data Analyst",
+    "mobile_app_developer": "Mobile Application Developer",
+}
+STYLES = {
+    "title": ParagraphStyle("Page title", fontName="Helvetica-Bold", fontSize=26, leading=30, textColor=NAVY, spaceAfter=12),
+    "project": ParagraphStyle("Project", fontName="Helvetica-Bold", fontSize=20, leading=24, textColor=NAVY, spaceAfter=9),
+    "section": ParagraphStyle("Section", fontName="Helvetica-Bold", fontSize=13, leading=17, textColor=NAVY,
+                              spaceBefore=10, spaceAfter=5, keepWithNext=True),
+    "body": ParagraphStyle("Body", fontSize=10, leading=14, textColor=INK, spaceAfter=5),
+    "small": ParagraphStyle("Small", fontSize=9, leading=12, textColor=MUTED),
+    "cell": ParagraphStyle("Cell", fontSize=9, leading=11, textColor=INK),
+    "head": ParagraphStyle("Heading cell", fontName="Helvetica-Bold", fontSize=9, leading=11, textColor=colors.white),
+}
 
-def workplace_evidence_caption(ref):
-    match = re.fullmatch(r"(?:s(\d+):)?workplace:(?:(\d+):)?(\d+)", ref)
-    if not match:
-        return "Recorded workplace evidence"
-    review_sprint, source_sprint, index = match.groups()
-    sprint = review_sprint or source_sprint
-    return (f"Sprint {sprint} · " if sprint else "") + f"Workplace observation {index}"
+
+def paragraph(value, style="body"):
+    clean = "".join(char for char in str(value) if char.isprintable() or char == "\n")
+    return Paragraph(escape(clean).replace("\n", "<br/>"), STYLES[style])
 
 
-def present_behavioural_narrative(text):
-    match = re.match(r"bf:[a-f0-9]{24} \(([^)]+)\) — ", text)
-    if match:
-        return re.sub(r" Test execution and actual security incident status are unverified\.$",
-                      " Test execution is unverified.",
-                      workplace_evidence_caption(match[1]) + " · " + text[match.end():])
-    if text.startswith("Recorded workplace facts: "):
-        text = re.sub(r"(?:s\d+:)?workplace:\d+(?::\d+)?(?= \()",
-                      lambda match: workplace_evidence_caption(match[0]), text)
-        return re.sub(r" Test execution and actual incidents are unverified\.$", " Test execution is unverified.", text)
-    return text
+def score(value):
+    return "Unassessed" if value is None else f"{float(value):.2f}".rstrip("0").rstrip(".")
+
+
+def label(value):
+    return str(value).replace("_", " ").title() if value else "Unrecorded"
+
+
+def table(headings, rows, widths, padding=4):
+    grid = Table(
+        [[paragraph(value, "head") for value in headings],
+         *[[value if isinstance(value, Drawing) else paragraph(value, "cell") for value in row] for row in rows]],
+        colWidths=widths, repeatRows=1, hAlign="LEFT",
+    )
+    grid.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), (colors.white, PALE)),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), padding),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), padding),
+        ("LINEBELOW", (0, -1), (-1, -1), .6, SILVER),
+    ]))
+    return grid
+
+
+def bars(rows, colour, coverage=False):
+    """Each row wraps independently; even wrapped labels retain the same score axis."""
+    label_width = 190 if coverage else 237
+    scale = 175 if coverage else 202
+    tail = WIDTH - label_width - scale
+    header = Drawing(scale, 16)
+    for mark in range(0, 101, 25):
+        header.add(String(scale * mark / 100, 4, str(mark), fontName="Helvetica", fontSize=8, fillColor=MUTED,
+                          textAnchor="start" if mark == 0 else "end" if mark == 100 else "middle"))
+    cells = [["", header, paragraph("Score / coverage" if coverage else "Score", "small")]]
+    for name, value, note in rows:
+        graphic = Drawing(scale, 12)
+        graphic.add(Rect(0, 3, scale, 6, fillColor=SILVER, strokeColor=None))
+        if value is not None:
+            if value == 0:
+                graphic.add(Circle(2, 6, 2, fillColor=colour, strokeColor=None))
+            else:
+                graphic.add(Rect(0, 3, scale * float(value) / 100, 6, fillColor=colour, strokeColor=None))
+        text = score(value) + (f"\n{note}" if note else "")
+        cells.append([paragraph(name, "cell"), graphic, paragraph(text, "cell")])
+    result = Table(cells, colWidths=(label_width, scale, tail), hAlign="LEFT", repeatRows=1)
+    result.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (1, 0), (1, -1), 0), ("RIGHTPADDING", (1, 0), (1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("LINEBELOW", (0, 0), (-1, 0), .5, SILVER),
+    ]))
+    return result
+
+
+def trajectory(tasks):
+    plot = Drawing(WIDTH, 94)
+    left, span = 84, WIDTH - 101
+    for index, level in enumerate(DIFFICULTIES):
+        y = 23 + index * 19
+        plot.add(String(0, y - 3, label(level), fontName="Helvetica", fontSize=9, fillColor=INK))
+        plot.add(Line(left, y, left + span, y, strokeColor=SILVER, strokeWidth=.6))
+    prior = None
+    for index, task in enumerate(tasks):
+        x = left + index * span / max(1, len(tasks) - 1)
+        plot.add(String(x, 5, str(index + 1), fontName="Helvetica", fontSize=8, fillColor=MUTED, textAnchor="middle"))
+        if task.get("difficulty") not in DIFFICULTIES:
+            prior = None
+            continue
+        y = 23 + DIFFICULTIES.index(task["difficulty"]) * 19
+        if prior is not None:
+            plot.add(Line(*prior, x, y, strokeColor=PURPLE, strokeWidth=1.5))
+        plot.add(Circle(x, y, 2.6, fillColor=PURPLE, strokeColor=None))
+        prior = (x, y)
+    return plot
+
+
+def sprint_progress(count):
+    drawing = Drawing(91, 16)
+    for index in range(5):
+        drawing.add(Rect(index * 13, 4, 10, 8, fillColor=TEAL if index < count else SILVER, strokeColor=None))
+    drawing.add(String(70, 4, f"{count}/5", fontName="Helvetica", fontSize=9, fillColor=INK))
+    return drawing
+
+
+def score_pair(initial, final):
+    drawing = Drawing(74, 12)
+    for value, y, colour in ((initial, 7, BLUE), (final, 1, TEAL)):
+        drawing.add(Rect(0, y, 74, 4, fillColor=SILVER, strokeColor=None))
+        if value is not None:
+            drawing.add(Rect(0, y, max(.6, 74 * float(value) / 100), 4, fillColor=colour, strokeColor=None))
+    return drawing
+
+
+def concise(value, limit=210):
+    """Use a complete leading sentence when possible, with evidence kept in the record."""
+    words = " ".join(str(value or "").split())
+    words = re.sub(r"\bbf:[a-f0-9]{24}(?: \([^)]+\))?\s*[-—·]?\s*", "", words)
+    words = re.sub(r"\b(?:s\d+:)?(?:workplace|technical|defence):\d+(?::\d+)?\b", "recorded evidence", words)
+    words = re.sub(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", "the recorded item", words, flags=re.I)
+    words = words.replace("—", "-").replace("–", "-")
+    ends = [match.end() for match in re.finditer(r"[.!?](?=\s|$)", words) if match.end() <= limit]
+    if len(words) <= limit:
+        return words
+    if ends and ends[0] >= 25:
+        return words[:ends[0]]
+    return words[:limit].rsplit(" ", 1)[0] + "..."
+
+
+def synthesis_entries(items, *, require_evidence=False):
+    """Select distinct published statements without adding or repeating findings."""
+    selected = []
+    seen = set()
+    for item in items or []:
+        if require_evidence and not any(item.get("evidence_refs") or []):
+            continue
+        text = concise(item.get("text"))
+        signature = re.sub(r"[^\w]+", " ", text.casefold()).strip()
+        if signature and signature not in seen:
+            seen.add(signature)
+            selected.append((text, concise(item.get("success_check"), 118)))
+        if len(selected) == 3:
+            break
+    return selected
+
 
 def render_pdf(report_id, version, generated_at, data, synthesis):
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=47, rightMargin=47,
-                            topMargin=48, bottomMargin=48, title="Simulated internship assessment",
-                            author="Internship simulation", invariant=1)
-    styles = getSampleStyleSheet()
-    body = ParagraphStyle("ReportBody", parent=styles["BodyText"], fontSize=9.5, leading=14, textColor=INK)
-    heading = ParagraphStyle("ReportHeading", parent=styles["Heading2"], textColor=ACCENT,
-                             spaceBefore=13, keepWithNext=True)
-    detail_heading = ParagraphStyle("DetailHeading", parent=styles["Heading3"], keepWithNext=True)
-    story = []
+    doc = SimpleDocTemplate(
+        buffer, pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=58, bottomMargin=47,
+        title="Internship performance report", author="VTU internship simulation", invariant=1,
+    )
+    tasks = data.get("tasks", [])
+    reviews = sorted(data.get("reviews", []), key=lambda row: row["sprint"])
+    reviews_by_sprint = {row["sprint"]: row for row in reviews}
+    competencies = {row["id"]: row for row in data.get("final_competencies", [])}
+    names = dict(COMMON_COMPETENCIES) | data.get("competency_labels", {})
+    project = re.sub(r"^\[Synthetic demo\]\s*", "", data.get("title") or "Project")
+    role = data.get("role")
+    track = TRACKS.get(role, label(role))
+    student = (data.get("student") or {}).get("name") or "Name unavailable"
+    if student.startswith("[Synthetic demo]"):
+        student = student.removeprefix("[Synthetic demo]").strip()
+        student = re.sub(r"\s+·\s+" + re.escape(track) + r"$", "", student, flags=re.I)
+    baseline = data.get("baseline", {}).get("weighted_percentage")
+    stack = ", ".join(item.get("technology_label") or label(item.get("technology_id"))
+                      for item in data.get("stack", []))
+    story = [paragraph("Internship overview", "title"), paragraph(project, "project"),
+             paragraph(f"Student: {student}"), paragraph(f"Career track: {track}"),
+             paragraph(f"Technology stack: {stack or 'Unrecorded'}"),
+             Spacer(1, 10)]
+    story.append(table(
+        ["Weighted baseline", "Starting difficulty", "Approved tasks", "Completed sprints", "Sprint Defences completed"],
+        [[f"{float(baseline):.2f}%" if baseline is not None else "Unassessed", label(data.get("initial_difficulty")),
+          f"{len(tasks)} / 20", f"{len(reviews)} / 4", f"{sum(bool(row.get('defence')) for row in reviews)} / 4"]],
+        (104, 107, 91, 99, WIDTH - 401), padding=8,
+    ))
+    story.append(paragraph("Internship progression", "section"))
+    milestones = {item["sprint_number"]: item["description"] for item in data.get("milestones", [])}
+    progression = []
+    for sprint in range(1, 5):
+        count = sum(task.get("sprint") == sprint for task in tasks)
+        progression.append([f"Sprint {sprint}", milestones.get(sprint, "Core project work"),
+                            sprint_progress(count),
+                            "Published" if sprint in reviews_by_sprint else "Unavailable"])
+    story.append(table(["Sprint", "Project milestone", "Approved core tasks", "Canonical review"], progression,
+                       (61, WIDTH - 286, 116, 109), padding=13))
+    story.extend([Spacer(1, 10), paragraph("Each filled square represents one approved core task.", "small")])
+    story.append(paragraph("Report scope", "section"))
+    story.append(paragraph(f"{data.get('planned_days', 28)} planned days. The following pages summarize the published work, competency evidence and final assessment. Detailed findings remain in the internship records."))
+    if data.get("title", "").startswith("[Synthetic demo]"):
+        story.append(paragraph("Synthetic demonstration account", "small"))
 
-    def paragraph(value, style=body):
-        text = "".join(char for char in str(value) if char.isprintable() or char == "\n")
-        story.append(Paragraph(escape(text).replace("\n", "<br/>"), style))
+    story.extend([PageBreak(), paragraph("Practical performance", "title")])
+    pairs = [(float(task["initial_correctness"]), float(task["accepted_correctness"])) for task in tasks
+             if task.get("initial_correctness") is not None and task.get("accepted_correctness") is not None]
+    changes = [final - initial for initial, final in pairs]
+    revisions = sum(task.get("revisions") or 0 for task in tasks)
+    improved = sum(change > 0 for change in changes)
+    story.append(paragraph(f"Meaningful revisions: {revisions}. {improved} of {len(changes)} comparable tasks improved."
+                           + (f" Mean change {mean(changes):+.1f} points." if changes else "")))
+    if pairs:
+        initial, final = (mean(values) for values in zip(*pairs))
+        story.append(paragraph(f"Average correctness: {initial:.2f}% initial, {final:.2f}% final accepted.",
+                               "small"))
+    else:
+        story.append(paragraph("Average correctness unavailable.", "small"))
+    story.append(paragraph("Paired bars on a 0-100 scale: blue is initial, green is final accepted.", "small"))
+    story.append(table(["Task", "Core task", "Initial", "Final", "Change", "Score bars"], [
+        [f"{index:02}", task.get("title") or "Core task", score(task.get("initial_correctness")),
+         score(task.get("accepted_correctness")),
+         (f"{float(task['accepted_correctness']) - float(task['initial_correctness']):+g}"
+          if task.get("initial_correctness") is not None and task.get("accepted_correctness") is not None else "-"),
+         score_pair(task.get("initial_correctness"), task.get("accepted_correctness"))]
+        for index, task in enumerate(tasks, 1)
+    ], (38, WIDTH - 260, 45, 45, 49, 83), padding=3))
+    story.extend([paragraph("Assigned difficulty by task", "section"), trajectory(tasks)])
 
-    def section(value):
-        paragraph(value, heading)
+    story.extend([PageBreak(), paragraph("Technical competencies", "title"),
+                  paragraph("Final cumulative scores on a 0-100 scale. Unassessed indicates insufficient evidence, separate from a recorded score of zero.")])
+    for title, ids, colour in (
+        ("Common technical competencies", COMMON_COMPETENCIES, BLUE),
+        ("Role-specific competencies", data.get("skills", {}), TEAL),
+    ):
+        story.append(paragraph(title, "section"))
+        story.append(bars([(names.get(key) or label(key) if not re.search(r"[0-9a-f]{16,}", key)
+                            else names.get(key, "Role-specific competency"),
+                            competencies.get(key, {}).get("score"), None) for key in ids], colour))
 
-    def score(value):
-        return "Unavailable" if value is None else f"{value:g}"
+    story.extend([PageBreak(), paragraph("Workplace and Defence", "title"),
+                  paragraph("Workplace competencies and coverage", "section")])
+    coverage = (reviews[-1].get("coverage") or {}) if reviews else {}
+    workplace_rows = []
+    for key in data.get("workplace_dimensions", []):
+        record = coverage.get(key) or {}
+        count = record.get("independent_observations")
+        note = ("Coverage unrecorded" if count is None else
+                f"{count} independent · " + ("sufficient" if record.get("evidence_sufficient") else "incomplete"))
+        workplace_rows.append((names.get(key, label(key)), competencies.get(key, {}).get("score"), note))
+    story.append(bars(workplace_rows, TEAL, coverage=True))
+    story.append(paragraph("Workplace events and Manager Satisfaction", "section"))
+    story.append(table(["Sprint", "Delivered events closed", "System unavailable", "Manager Satisfaction"], [
+        [str(sprint), f"{sum(item['status'] == 'resolved' for item in row.get('events', []))} / {len(row['events'])}"
+         if "events" in row else "Unrecorded",
+         str(len(row["system_unavailable_events"])) if "system_unavailable_events" in row else "Unrecorded",
+         ((row.get("satisfaction") or {}).get("category") or "Unassessed")
+         + (" (default)" if row.get("satisfaction_default") else "")]
+        for sprint in range(1, 5) for row in [reviews_by_sprint.get(sprint, {})]
+    ], (53, 145, 125, WIDTH - 323)))
+    story.extend([paragraph("Technical Defence scores", "section"),
+                  bars([(f"Sprint {sprint}", reviews_by_sprint.get(sprint, {}).get("review_performance"), None)
+                        for sprint in range(1, 5)], PURPLE)])
 
-    task_labels = {task["ref"]: task["title"] for task in data["tasks"]}
+    story.extend([PageBreak(), paragraph("Final assessment", "title")])
+    for key, title, empty in (
+        ("strengths", "Key strengths", "No separate strengths were recorded."),
+        ("concerns", "Areas for improvement", "No substantiated concern was recorded."),
+        ("recommendations", "Actionable recommendations", "No separate recommendations were recorded."),
+    ):
+        story.append(paragraph(title, "section"))
+        entries = synthesis_entries(synthesis.get(key), require_evidence=key in {"strengths", "recommendations"})
+        if not entries:
+            story.append(paragraph(empty))
+        for text, check in entries:
+            story.append(paragraph(f"• {text}" + (f" Check: {check}" if check else "")))
+    story.append(paragraph("Assessment methodology and limitations", "section"))
+    for text in (
+        "The weighted baseline measures theory. Practical scores compare the first evaluation and final approved work. Technical Defence scores and Manager Satisfaction are separate measures.",
+        "Final competency scores come from the canonical cumulative review. Workplace coverage counts independent observations, and system-unavailable opportunities do not count as missed student actions.",
+        "Static evidence inspection does not establish runtime execution, authorship, actual work hours or employment readiness. Detailed evidence and evaluation history remain available in the assessment records.",
+    ):
+        story.append(paragraph(text))
 
-    def evidence_label(ref):
-        if ref in task_labels:
-            return task_labels[ref]
-        scope, _, suffix = ref.partition(":")
-        sprint, _, number = suffix.partition(":")
-        caption = {"defence": "Defence question", "workplace": "Workplace observation",
-                   "satisfaction": "Manager Satisfaction", "learning": "Learning observation"}.get(scope)
-        if not caption or not sprint:
-            return "Supporting evidence"
-        return f"Sprint {sprint} · {caption}" + (f" {number}" if number else "")
+    def frame(canvas, document):
+        page_width, page_height = A4
+        canvas.setFillColor(NAVY)
+        canvas.rect(0, page_height - 34, page_width, 34, fill=1, stroke=0)
+        canvas.setFillColor(colors.white)
+        canvas.setFont("Helvetica-Bold", 10)
+        canvas.drawString(MARGIN + 6, page_height - 21, "VTU INTERNSHIP SIMULATION")
+        canvas.setFont("Helvetica", 9)
+        canvas.drawRightString(page_width - MARGIN - 6, page_height - 21, "FINAL PERFORMANCE REPORT")
+        canvas.setStrokeColor(SILVER)
+        canvas.line(MARGIN + 6, 37, page_width - MARGIN - 6, 37)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(MARGIN + 6, 23, f"Assessment v{version}  |  {generated_at.astimezone(timezone.utc):%d %b %Y} UTC")
+        canvas.drawRightString(page_width - MARGIN - 6, 23, f"Page {document.page}")
 
-    def chart(rows, width=492):
-        for start in range(0, len(rows), 5):
-            block = rows[start:start + 5]
-            chart = Drawing(width, 27 * len(block) + 8)
-            for index, (label, values) in enumerate(block):
-                y = chart.height - 23 - 27 * index
-                chart.add(String(0, y + 16, label, fontSize=8, fillColor=INK))
-                for number, (value, colour) in enumerate(zip(values, (ACCENT, BLUE))):
-                    bar_y = y + 7 - 9 * number
-                    if value is not None and value > 0:
-                        chart.add(Rect(0, bar_y, 390 * value / 100, 6, fillColor=colour, strokeColor=None))
-                    chart.add(String(402 + 42 * number, y + 4, score(value), fontSize=7, fillColor=colour))
-            story.append(chart)
-
-    paragraph("Simulated internship assessment", styles["Title"])
-    paragraph(data["title"], styles["Heading1"])
-    if data.get("student"):
-        paragraph("Student · " + (data["student"].get("name") or data["student"]["id"]))
-    paragraph(f"{data['role'].replace('_', ' ').title()} · {data['domain'].replace('_', ' ').title()}")
-    paragraph(f"Report {report_id} · Version {version} · {generated_at.astimezone(timezone.utc).isoformat(timespec='seconds')}")
-    paragraph("Confirmed stack · " + ", ".join(item["technology_id"] for item in data["stack"]))
-    paragraph(f"{len(data['tasks'])} approved core tasks · {len(data['reviews'])} canonical sprint reviews · "
-              f"{sum(len(row['defence']) for row in data['reviews'])} defence questions")
-    duration = data["active_duration"]
-    paragraph(f"{data['planned_days']} planned days · " + (
-        f"{duration / 3600:.2f} measured actionable hours" if duration is not None else "Measured active duration unavailable"))
-    paragraph("Actual work hours are unobservable.")
-    section("Executive summary")
-    paragraph(f"Completed {len(data['tasks'])} approved core tasks across {len(data['reviews'])} canonical sprint reviews. "
-              "The assessment reports technical performance, demonstrated workplace behaviour and separate Manager Satisfaction.")
-    if synthesis.get("implementation"):
-        paragraph(synthesis["implementation"]["text"])
-    section("Project portfolio")
-    for milestone in data.get("milestones", []):
-        paragraph(f"Sprint {milestone['sprint_number']} · {milestone['description']}")
-    if data.get("timing"):
-        paragraph(f"Voluntary pauses · {data['timing']['pause_count']}")
-        for item in data["timing"]["sprints"]:
-            elapsed = item["elapsed_seconds"]
-            paragraph(f"Sprint {item['number']} · 7 planned days · "
-                      + (f"{elapsed / 3600:.2f} actionable hours" if elapsed is not None else "Timing unavailable")
-                      + f" · {len(item['extensions'])} extensions")
-    section("Baseline and starting difficulty")
-    paragraph(f"Theoretical baseline {score(data['baseline']['weighted_percentage'])} · "
-              f"Initial practical difficulty {data['initial_difficulty'].title()}")
-    section("Practical task performance")
-    paragraph("Initial evaluated correctness in green. Final accepted correctness in blue. Scale 0–100.")
-    chart([(row["ref"].replace("technical:", "Sprint ").replace(":", " task "),
-            [row["initial_correctness"], row["accepted_correctness"]]) for row in data["tasks"]])
-    section("Practical difficulty trajectory")
-    trajectory = Drawing(492, 110)
-    for index, difficulty in enumerate(DIFFICULTIES):
-        y = 23 + index * 23
-        trajectory.add(String(0, y - 3, difficulty.title(), fontSize=8, fillColor=INK))
-        trajectory.add(Line(80, y, 479, y, strokeColor=colors.HexColor("#D8E0E9"), strokeWidth=.5))
-    prior = None
-    for index, row in enumerate(data["tasks"], 1):
-        x, y = 80 + (index - 1) * 21, 23 + DIFFICULTIES.index(row["difficulty"]) * 23
-        if prior:
-            trajectory.add(Line(*prior, x, y, strokeColor=ACCENT))
-        trajectory.add(Circle(x, y, 2.8, fillColor=ACCENT, strokeColor=None))
-        trajectory.add(String(x - 3, 6, str(index), fontSize=7, fillColor=INK))
-        prior = (x, y)
-    story.append(trajectory)
-    section("Technical defence performance")
-    chart([(f"Sprint {row['sprint']}", [row["review_performance"]]) for row in data["reviews"]])
-    for title, ids in (("Common technical competencies", COMMON_COMPETENCIES),
-                       ("Domain skills", data["skills"]), ("Workplace competencies", data["workplace_dimensions"])):
-        section(title)
-        rows = [row for row in data["final_competencies"] if row["id"] in ids]
-        chart([(data.get("competency_labels", {}).get(row["id"], row["id"]), [row["score"]]) for row in rows])
-        for row in rows:
-            name = data.get("competency_labels", {}).get(row["id"], row["id"])
-            descriptor = data.get("final_levels", {}).get(row["id"]) or row["strength"]
-            if title == "Workplace competencies" and row["score"] is not None:
-                descriptor = data.get("final_levels", {}).get(row["id"]) or score_level(row["score"])
-            paragraph(f"{name} · {score(row['score'])}/100 · {descriptor} · {row['justification']}"
-                      if row['score'] is not None else f"{name} · Unassessed (insufficient evidence) · {row['justification']}")
-            if title == "Workplace competencies" and data.get("workplace_methodology"):
-                coverage = data["reviews"][-1]["coverage"][row["id"]]
-                paragraph(f"{coverage['independent_observations']} independent meaningful observations · "
-                          + ("Sufficient cumulative evidence" if coverage["evidence_sufficient"] else "Incomplete cumulative coverage"))
-                if row["evidence_refs"]:
-                    paragraph("Evidence · " + ", ".join(row["evidence_refs"]))
-                if row.get("behavioural_judgment"):
-                    from app.services.internship_behavioural_facts import render_fact
-                    for fact in row["behavioural_judgment"]["facts"]:
-                        paragraph(present_behavioural_narrative(render_fact(fact)))
-                    for recommendation in row["recommendations"]:
-                        paragraph("Recommendation · " + recommendation)
-    section("Competency progression")
-    paragraph("Each sprint lists sprint score / cumulative score. Unavailable values reflect insufficient evidence.")
-    progression = [["Competency", "Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4"]]
-    for final in data["final_competencies"]:
-        cells = []
-        for row in data["reviews"]:
-            by_scope = [{item["id"]: item for item in row[key]} for key in
-                        ("sprint_competencies", "cumulative_competencies")]
-            cells.append(" / ".join(score(scope.get(final["id"], {}).get("score")) for scope in by_scope))
-        name = data.get("competency_labels", {}).get(final["id"], final["id"])
-        progression.append([name, *cells])
-    table = LongTable([[Paragraph(escape(cell), body) for cell in row] for row in progression],
-                      colWidths=(143, 88, 88, 88, 88), repeatRows=1)
-    table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
-                               ("TOPPADDING", (0, 0), (-1, -1), 2),
-                               ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-                               ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E6F1F2")),
-                               ("ROWBACKGROUNDS", (0, 1), (-1, -1), (colors.white, colors.HexColor("#F2F5F8")))]))
-    story.append(table)
-    section("Learning, adaptation and manager satisfaction")
-    for review in data["reviews"]:
-        satisfaction = review["satisfaction"]
-        paragraph(f"Sprint {review['sprint']} · {satisfaction['category']}"
-                  + (" (default, no eligible evidence)" if review["satisfaction_default"] else " (evidence supported)")
-                  + f" · {sum(item['status'] == 'resolved' for item in review['events'])} of "
-                    f"{len(review['events'])} valid delivered events resolved")
-        paragraph("Workplace timing " + ("available for some events" if satisfaction["timing_available"] else "unavailable"))
-        for reason in satisfaction["reasons"]:
-            paragraph(present_behavioural_narrative(reason))
-        if review["adaptation"]:
-            paragraph(review["adaptation"]["rationale"])
-        for item in review["learning"]:
-            paragraph(f"{item['dimension'].replace('_', ' ')} · {item['state']} · {item['observation']}")
-        for event in review["events"]:
-            paragraph(f"{event['category'].title()} event · {event['status']}"
-                      + (f" · {event['active_seconds']} measured active seconds"
-                         if event["active_seconds"] is not None else " · Timing unavailable"))
-        for event in review.get("system_unavailable_events", []):
-            paragraph(f"System-unavailable opportunity · {event['reason'] or event['status']} · No student failure recorded")
-    section("Final evidence synthesis")
-    for key in sorted(synthesis):
-        value = synthesis[key]
-        paragraph(key.replace("_", " ").title(), detail_heading)
-        if value is None:
-            paragraph("Unavailable")
-        elif key == "concerns" and not value:
-            paragraph("No grounded concern was recorded in the synthesis.")
-        for item in value if isinstance(value, list) else [value] if value else []:
-            prefix = item.get("state") or item.get("priority")
-            paragraph((prefix.title() + " · " if prefix else "") + present_behavioural_narrative(item["text"]))
-            if item.get("success_check"):
-                paragraph("Success check · " + item["success_check"])
-            paragraph("Evidence · " + ", ".join(evidence_label(ref) for ref in item["evidence_refs"]))
-    section("Methodology and limitations")
-    paragraph("Sprint 4 cumulative assessments supply final scores. The separate theoretical baseline, defence, "
-              "workplace and practical measures have no combined score. Static inspection does not establish "
-              "runtime behaviour, authorship, assistance, actual hours or employment readiness.")
-    if data.get("workplace_methodology"):
-        paragraph("Workplace collaboration concerns interactions within the simulated workplace. The report uses the recorded "
-                  "canonical workplace assessments and does not infer human teamwork or executed technical tests.")
-    section("Appendix · Accepted tasks and written defence")
-    for task in data["tasks"]:
-        section(task["title"])
-        if task.get("objective"):
-            paragraph(task["objective"])
-        for artifact in task.get("artifacts", []):
-            paragraph(f"Accepted deliverable · {artifact['path']}")
-        paragraph(f"Initial {score(task['initial_correctness'])} · First accepted {score(task['first_accepted'])} · "
-                  f"Final accepted {score(task['accepted_correctness'])} · {task['submission_attempts']} evaluated submissions · "
-                  f"{task['attempts']} scored attempts · {task['revisions']} meaningful revisions")
-        if task.get("timing"):
-            item = task["timing"]
-            paragraph(f"Time to mandatory acceptance · {item['actionable_seconds'] / 3600:.2f} actionable hours · "
-                      + item["observation"].replace("_", " "))
-        for item in task["finding"].get("feedback", []):
-            paragraph(item)
-        for item in task["finding"].get("findings", []):
-            paragraph(f"{item.get('status', '')} · {item.get('explanation', '')}")
-    for review in data["reviews"]:
-        section(f"Sprint {review['sprint']} defence")
-        for index, item in enumerate(review["defence"], 1):
-            paragraph(f"Question {index} · {item['question']}", detail_heading)
-            paragraph(item["answer"] or "Unanswered")
-            paragraph(f"{item['evaluation']['status']} · {item['evaluation']['feedback']}")
-    appendix = []
-    for ref in sorted(data["reference_index"]):
-        entry = data["reference_index"][ref]
-        if entry.get("canonical_fact"):
-            from app.services.internship_behavioural_facts import render_fact
-            appendix.append(Paragraph(escape(present_behavioural_narrative(render_fact(entry["canonical_fact"], limit=1000))), body))
-            continue
-        summary = entry["summary"]
-        text = f"{evidence_label(ref)} · " + (" ".join(summary) if isinstance(summary, list) else summary)
-        if entry.get("behaviour"):
-            behaviour = entry["behaviour"]
-            if entry.get("canonical_review_ref"):
-                text += " · Linked to the canonical sprint review"
-            text += f" · {behaviour.get('basis', '')} · {behaviour.get('polarity', '')}"
-            if behaviour.get("excerpt"):
-                text += " · Student evidence: " + behaviour["excerpt"]
-        appendix.append(Paragraph(escape(text), body))
-    if appendix:
-        section("Virtual workplace agent and learning evidence")
-        if len(appendix) % 2:
-            appendix.append("")
-        grid = LongTable(list(zip(appendix[::2], appendix[1::2])), colWidths=(247, 247))
-        grid.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
-                                  ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#F3F6F9")])]))
-        story.append(grid)
-
-    def footer(canvas, document):
-        canvas.setFillColor(INK)
-        canvas.setFont("Helvetica", 8)
-        canvas.drawString(47, 26, "Simulated internship assessment")
-        canvas.drawRightString(A4[0] - 47, 26, f"Page {document.page}")
-
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    doc.build(story, onFirstPage=frame, onLaterPages=frame)
     return buffer.getvalue()

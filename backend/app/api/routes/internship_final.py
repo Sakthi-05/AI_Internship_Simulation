@@ -1,5 +1,6 @@
 """Owner-only final assessment and PDF."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
@@ -23,9 +24,12 @@ async def generate(workspace_id: UUID, db: Session = Depends(get_db), student: s
 
 
 @router.get("/pdf")
-def pdf(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
-    report_id, content = final.download(db, student, workspace_id)
+def pdf(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student),
+        format: Literal["performance", "published"] = "performance"):
+    published = format == "published"
+    report_id, content = final.download(db, student, workspace_id, published=published)
+    suffix = "-published" if published else ""
     return Response(content, media_type="application/pdf", headers={
-        "Content-Disposition": f'attachment; filename="internship-{report_id}.pdf"',
+        "Content-Disposition": f'attachment; filename="internship-{report_id}{suffix}.pdf"',
         "Cache-Control": "private, no-store",
     })

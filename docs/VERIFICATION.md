@@ -1,158 +1,26 @@
-# Verification Log
+# Verification
 
-This isn't a claims doc — it's a record of what was actually executed
-while building Phase 1, so you know exactly what's been proven to work
-versus what's implemented-but-unexercised.
+## Reproduce offline
 
-## Environment used
+Use the root [pytest configuration](../pytest.ini) and a dedicated PostgreSQL cluster. The root fixture creates and removes test tables. Set `TEST_DATABASE_URL` and `DATABASE_URL` to the same guarded test target, such as aiwse_chunk10_test on loopback. Configure separate disposable Phase 1.5 migration and Phase 1.6 integration targets to run their PostgreSQL tests. Their required database names, roles and non-default-port guards are defined in the [migration tests](../backend/tests/test_phase1_persistence.py) and [onboarding tests](../backend/tests/test_technical_onboarding.py). Keep `GEMINI_API_KEY` empty, `LIVE_INTERNSHIP_GEMINI=0`, and block external HTTP for the run. Never point tests at `ai_internship` or `ai_internship_demo`.
 
-PostgreSQL 16 (installed via `apt-get install postgresql`), Python 3.12,
-a virtualenv with `requirements.txt` installed, all inside the build
-sandbox (no Docker daemon available there — the Dockerfile/compose file
-were written to the same spec but validated via the equivalent local
-Postgres + venv setup instead of `docker compose up` directly).
+```powershell
+python -m pytest -q tests backend/tests
+npm --prefix frontend run build
+```
 
-## What was run
+The explicit pytest ordering initializes the root legacy schema before backend tests that use it. Run browser checks using [the Playwright configuration](../frontend/playwright.module1.config.js), a separate frontend and mocked API routes or an isolated application test database.
 
-1. **`alembic revision --autogenerate`** — correctly detected and generated
-   all 14 tables and every index from the SQLAlchemy models, with zero
-   manual edits needed.
-2. **`alembic upgrade head`** — applied cleanly against a real Postgres 16
-   instance.
-3. **Schema confirmed** via `information_schema.tables` — all 14 tables
-   present: `activity_logs, companies, events, managers,
-   meeting_schedules, messages, notifications, project_states, projects,
-   sprint_reviews, sprints, task_dependencies, tasks, team_members`.
-4. **Live server** (`uvicorn app.main:app`) started successfully against
-   the real database.
-5. **`POST /api/generate`** called with a real signed JWT — returned a
-   real company, project, 4 sprints, and 9 tasks, all persisted (verified
-   by reading them back in subsequent requests, not just trusting the
-   response body).
-6. **Generated content sanity-checked**: company name "Orbitly Labs",
-   mission/description text from `MockAIService`, manager "Aditi
-   Whitfield" (startup_founder personality), project "Inventory
-   Management System API" with real modules
-   (`Third-Party Integrations, Reporting & Analytics, Testing & QA Suite,
-   Real-Time Updates`) and deliverables.
-7. **`GET /api/projects/{id}/state`** — confirmed a `ProjectState` row was
-   created alongside the project with sane defaults.
-8. **`GET /api/projects/{id}/board`** — confirmed all 9 generated tasks
-   appear, all in `backlog`, grouped correctly.
-9. **Dependency enforcement tested live**: attempting to move a dependent
-   task to `in_progress` before its anchor task was `completed` returned
-   `409` as designed; after completing the anchor, the dependent task
-   moved to `in_progress` successfully; `project_states.completed_tasks`
-   incremented to `1` as a direct result.
-10. **Multi-tenant isolation tested live**: a second JWT for a different
-    `student_id` got `403` when trying to read the first student's
-    company; no token at all got `401`.
-11. **Swagger/OpenAPI**: `/docs` and `/openapi.json` both returned `200`.
-12. **Full pytest suite** (`tests/test_api.py`, 9 tests) — run against the
-    real `aiwse_test_db` Postgres database, all passing. Covers: health
-    check, full generation flow, student_id mismatch rejection,
-    company/manager reads, project/state reads, Kanban board grouping and
-    task-count consistency, dependency-blocked-then-unblocked task
-    lifecycle with project-state sync, cross-tenant 403, missing-token 401.
+## Observed results
 
-## What was NOT run
+| Scope | Result and boundary |
+|---|---|
+| Full offline reliability regression | 1,512 passed, 0 failed, 6 skipped on isolated PostgreSQL. The skips were two live-provider checks, three bundled-runtime workbook checks and one opt-in browser countdown. This run predates the later focused workplace and Mission Control changes. |
+| Later workplace verification | 18 PostgreSQL tests and two mocked browser checks passed. Informational delivery, acknowledgement, response revision and sprint gate behaviour were exercised. |
+| Later Mission Control verification | Seven PostgreSQL tests and two mocked browser checks passed. The production build passed with a large-bundle warning. Read-only checks covered the current Full Stack example and representative checkpoints. |
+| Demo and recovery | Five checkpoints per role passed the guarded fixture verification and idempotent consolidation. The final consolidated backup at that time restored 33 accounts and six PDF hashes. The later read-only audit found 34 accounts and seven stored PDFs in the active database. Those counts describe different snapshots. |
+| Live evidence | Prior scoped tests verified selected baselines and internship operations, including a reviewed requirement-change proposal and selected Defence publications. The recorded integrated A2 attempt was blocked during evaluation. The Phase 5B corpus review was independent AI-assisted verification. |
 
-- `docker compose up` itself was not executed (no Docker daemon in the
-  build sandbox) — the Dockerfile and compose file follow the exact same
-  install/migrate/run steps that were verified locally, but you should
-  run `docker compose up --build` yourself as the final check before
-  relying on it in CI/production.
-- Real Gemini API calls — `GEMINI_API_KEY` was left empty throughout, so
-  only `MockAIService` was exercised. `GeminiAIService`'s HTTP call shape
-  follows Gemini's documented `generateContent` REST contract but has not
-  been called against the live API.
+## Remaining checks
 
-## Phase 2 — Frontend verification
-
-1. `npm run build` — production Vite build completed cleanly (1118
-   modules transformed, no errors).
-2. `npm run dev` — real dev server started and served `index.html`
-   (`200 OK`).
-3. **CORS preflight** — an `OPTIONS` request with `Origin:
-   http://localhost:5173` against the backend returned
-   `access-control-allow-origin: http://localhost:5173`, confirming the
-   frontend and backend can actually talk cross-origin as configured.
-4. **Full E2E flow exercised via the exact same requests the React app
-   makes**: mint dev token → `POST /api/generate` (Frontend Developer /
-   React+Vite+Tailwind / intermediate / ecommerce) → `GET
-   /api/projects/{id}/board` → `PATCH /api/tasks/{id}/status`. Every
-   response shape was checked field-by-field against what
-   `Dashboard.jsx`, `Board.jsx`, `TaskCard.jsx`, and
-   `TaskDetailDrawer.jsx` read (e.g. `depends_on_task_ids`,
-   `manager_satisfaction`, `sprint.status` values of
-   `planned/active/completed` matching the burndown chart's status
-   checks) — no mismatches found.
-5. What was **not** run: an actual browser (no headless browser available
-   in the build sandbox), so drag-and-drop interaction, Framer Motion
-   timing, and Recharts rendering were verified by code review and by
-   confirming the underlying data contract is correct, not by visual
-   screenshot. Run `npm run dev` yourself and open http://localhost:5173
-   for the first visual check.
-
-## Phase 3 — AI chat, dynamic events, meetings, real-time verification
-
-1. **Generation** re-run end-to-end after adding team/meeting generation —
-   confirmed 3 team members and 8 meetings (Sprint Planning + Sprint
-   Review × 4 sprints) created alongside the company/project/sprints/tasks
-   in the same atomic transaction.
-2. **AI Manager chat** — `POST /api/companies/{id}/chat/manager` returned
-   a real in-character reply referencing actual state ("Current velocity
-   shows 0 tasks completed — on track overall" for a corporate-personality
-   manager on a freshly generated project). History endpoint confirmed
-   both messages persisted in order.
-3. **AI Teammate chat** — `POST /api/companies/{id}/chat/team/{id}`
-   returned a real in-character teammate reply.
-4. **Bug report → workflow engine → events chain** — reported 3 bugs on a
-   real project via the API; confirmed `bug_count` reached 3, a
-   `bug_report` event was created for each, and an `emergency_meeting`
-   event fired automatically on the 3rd, exactly per the threshold rule.
-   Confirmed notifications and activity log entries were created for each.
-5. **Missed-deadline path** — backdated a real task's deadline directly in
-   Postgres, completed it via the API, and confirmed `missed_deadlines`
-   incremented, `manager_satisfaction` dropped, and a `deadline_changed`
-   event was created.
-6. **Meetings** — confirmed `PATCH .../meetings/{id}/complete` persists
-   notes/attendance/action_items and flips `completed` to `true`.
-7. **Notifications / Activity Log / Timeline** — confirmed notifications
-   and activity log entries were created by chat, bug reports, and
-   workflow-engine rule firings; confirmed the timeline endpoint merges
-   messages, events, and meetings into one chronologically sorted feed
-   (verified `timestamps == sorted(timestamps)`).
-8. **WebSocket real-time push** — connected a real Python `websockets`
-   client to `/ws/companies/{id}?token=...`, then triggered a task status
-   change via a separate REST call, and confirmed the WS client received
-   `{"type": "task_updated", "data": {...}}` within ~1.5 seconds.
-9. **Full pytest suite** — 9 original Phase 1/2 tests plus 8 new Phase 3
-   tests (`tests/test_phase3.py`), **17/17 passing**, all against a real
-   Postgres database. Covers: team generation, meeting generation, manager
-   chat + history persistence, teammate chat, the bug→emergency-meeting
-   escalation threshold, the missed-deadline satisfaction drop, timeline
-   aggregation/ordering, and meeting completion.
-10. **Frontend** — `npm run build` succeeded (1122 modules, no errors)
-    after adding the Chat page, Timeline page, notifications bell, the
-    WebSocket hook, and the bug-report action in the task drawer. Every
-    field the new pages read (`MessageRead`, `TimelineEntry`,
-    `MeetingRead`, `NotificationRead`, `TeamMemberRead`) was checked
-    against real API responses via curl — no mismatches found.
-
-### What was NOT run for Phase 3
-
-- No headless browser, so the Chat/Timeline pages' actual rendering,
-  the notifications bell dropdown interaction, and the WebSocket hook's
-  reconnect-with-backoff logic were verified by code review + confirmed
-  data contracts, not by clicking through a real browser session. Run
-  `npm run dev` and click through Chat/Timeline yourself as the first
-  visual check.
-- Real Gemini calls remain untested (same as Phases 1-2) — only
-  `MockAIService`'s new chat-reply branches were exercised.
-- The APScheduler high-stress check-in job's *scheduling* (i.e., waiting
-  a full 60 seconds for it to fire on its own) was not observed end-to-end
-  in this session, though the job function itself follows the same
-  query/notify/broadcast pattern already verified working in the
-  bug-report and workflow-engine paths, and the app startup log
-  confirmed the scheduler started without error.
+Repeat the full offline suite and focused browser checks for the final release tree. Demonstrate a live run on disposable records only when authorized and quota permits. Verify legacy suspension enforcement and WebSocket handling before public deployment, and verify scheduler isolation if multiple workers are used. The current reports demonstrate persisted outcomes and synthetic workflow coverage. They do not establish a complete fresh live run across every career track.

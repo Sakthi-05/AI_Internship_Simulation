@@ -149,10 +149,17 @@ async def generate(db, student, workspace_id):
     return _view(db, row)
 
 
-def download(db, student, workspace_id):
+def download(db, student, workspace_id, *, published=False):
     owned_workspace(db, student, workspace_id)
-    result = db.execute(select(InternshipFinal.id, InternshipFinal.pdf).where(
+    result = db.execute(select(
+        InternshipFinal.id, InternshipFinal.version, InternshipFinal.generated_at,
+        InternshipFinal.report_data, InternshipFinal.synthesis, InternshipFinal.pdf,
+    ).where(
         InternshipFinal.workspace_id == workspace_id, InternshipFinal.status == "completed")).one_or_none()
-    if result is None:
+    if result is None or not result.pdf:
         fail(404, "FINAL_REPORT_NOT_AVAILABLE")
-    return result
+    if published or not result.report_data or not result.synthesis or not result.generated_at:
+        return result.id, result.pdf
+    return result.id, render_pdf(
+        result.id, result.version, result.generated_at, result.report_data, result.synthesis,
+    )

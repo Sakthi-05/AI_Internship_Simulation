@@ -573,6 +573,8 @@ def test_prospective_workplace_review_and_final_coverage(api, postgres, monkeypa
     pdf = client.get(path + "/final/pdf", headers=headers)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
     assert client.get(path + "/final/pdf", headers=headers).content == pdf.content
+    published = client.get(path + "/final/pdf", headers=headers, params={"format": "published"})
+    assert published.content == pdf.content and '-published.pdf"' in published.headers["content-disposition"]
     from datetime import datetime
     rendered = internship_final.render_pdf(result["id"], result["version"], datetime.fromisoformat(result["generated_at"]), result["data"], result["synthesis"])
     assert rendered == pdf.content

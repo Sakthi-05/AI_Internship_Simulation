@@ -182,13 +182,15 @@ export default function InternshipFinal({ workspace, refresh, canGenerate }) {
     }
   }
 
-  async function download() {
+  async function download(published = false) {
     try {
-      const { data } = await apiClient.get(path + "/pdf", { responseType: "blob" });
+      const { data } = await apiClient.get(path + "/pdf", {
+        responseType: "blob", params: published ? { format: "published" } : undefined,
+      });
       const url = URL.createObjectURL(data);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `internship-${result.id}.pdf`;
+      anchor.download = `internship-${result.id}${published ? "-published" : ""}.pdf`;
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (failure) {
@@ -220,7 +222,8 @@ export default function InternshipFinal({ workspace, refresh, canGenerate }) {
     </button>}
     {result?.status === "completed" && <>
       <p role="status">Completed · Report {result.id} · {new Date(result.generated_at).toLocaleString()}</p>
-      <button className="btn-primary" onClick={download}>Download PDF</button>
+      <button className="btn-primary" onClick={() => download()}>Download PDF</button>{" "}
+      <button className="btn-secondary" onClick={() => download(true)}>Download original published PDF</button>
       <Report result={result} />
     </>}
   </section>;
