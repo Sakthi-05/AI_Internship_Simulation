@@ -112,8 +112,7 @@ def test_goal_domain_and_popular_stack(api, monkeypatch):
                                                     "degree": "BSc", "year_of_study": 2}))
     assert checked(client.post(GOAL, headers=headers))["status"] == "rejected"
     checked(client.put(ROOT, headers=headers, json={"career_goal": "Explore software development", "year_of_study": None}))
-    checked(client.put(ROOT, headers=headers, json={"full_name": "  "}))
-    assert checked(client.post(GOAL, headers=headers), 422)["detail"]["field"] == "full_name"
+    assert checked(client.put(ROOT, headers=headers, json={"full_name": "  "}), 422)["detail"]["field"] == "full_name"
     checked(client.put(ROOT, headers=headers, json={"full_name": "Fixture Student"}))
     assert checked(client.post(GOAL, headers=headers))["status"] == "approved"
     configuration = checked(client.get(CONFIG, headers=headers))

@@ -7,7 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.assessment import AssessmentAttempt, AssessmentAnswer
@@ -18,12 +18,100 @@ from app.models.intelligence import (
     Certificate, FeedbackReport, InteractionEvaluation, ReadinessSnapshot, StudentProfile,
 )
 from app.models.project import Project
+from app.models.internship_workspace import InternshipWorkspace
 from app.models.simulation import Simulation
 from app.models.simulation_interaction import SimulationInteraction
 from app.models.sprint import Sprint
 from app.models.submission import AIReview, Submission, SubmissionVersion
 from app.models.task import Task
 from app.models.user import User
+from app.models import (InternshipBlueprint, InternshipDefence, InternshipEvaluation, InternshipFinal,
+    InternshipProgressionEvent, InternshipSlot, InternshipSprint, InternshipSubmission, InternshipTaskSpec,
+    TechnicalProfileRevision, WorkplaceEvent, WorkplaceMessage)
+from app.services.internship_framework import COMMON_COMPETENCIES
+from app.services.internship_workplace_handoff import DIMENSIONS
+
+
+def _workspace_query(field):
+    return select(field).where(InternshipWorkspace.student_id == User.student_id).order_by(
+        InternshipWorkspace.status.in_(("active", "paused", "sprint_review")).desc(),
+        InternshipWorkspace.started_at.desc(), InternshipWorkspace.id,
+    ).limit(1).correlate(User).scalar_subquery()
+
+
+def _current_difficulty():
+    return select(InternshipSlot.assigned_difficulty).where(
+        InternshipSlot.workspace_id == _workspace_query(InternshipWorkspace.id),
+        InternshipSlot.status != "locked", InternshipSlot.assigned_difficulty.is_not(None),
+    ).order_by(InternshipSlot.sequence.desc()).limit(1).correlate(User).scalar_subquery()
+
+
+def _modern_activity_sources():
+    return [
+        (InternshipWorkspace, InternshipWorkspace.started_at, "Internship accepted"),
+        (InternshipTaskSpec, InternshipTaskSpec.started_at, "Core task started"),
+        (InternshipProgressionEvent, InternshipProgressionEvent.created_at, "Internship progression recorded"),
+        (InternshipSubmission, InternshipSubmission.created_at, "Core task submitted"),
+        (WorkplaceMessage, WorkplaceMessage.created_at, "Workplace message sent"),
+        (WorkplaceEvent, WorkplaceEvent.acknowledged_at, "Workplace event acknowledged"),
+        (WorkplaceEvent, WorkplaceEvent.resolved_at, "Workplace event closed"),
+        (InternshipDefence, InternshipDefence.finalized_at, "Defence answers finalized"),
+        (InternshipFinal, InternshipFinal.completed_at, "Final report completed"),
+    ]
+
+
+def _modern_activity_query(model, stamp):
+    query = select(stamp).select_from(model)
+    if model is InternshipSubmission:
+        query = query.join(InternshipTaskSpec, InternshipTaskSpec.id == model.task_id)
+    if model in (InternshipSubmission, InternshipTaskSpec):
+        query = query.join(InternshipSlot, InternshipSlot.id == InternshipTaskSpec.slot_id).join(
+            InternshipWorkspace, InternshipWorkspace.id == InternshipSlot.workspace_id)
+    elif model is not InternshipWorkspace:
+        query = query.join(InternshipWorkspace, InternshipWorkspace.id == model.workspace_id)
+    return query
+
+
+def versioned_summary(db, workspace):
+    blueprint = db.get(InternshipBlueprint, workspace.blueprint_id)
+    profile = db.get(TechnicalProfileRevision, blueprint.profile_revision_id)
+    slots = db.scalars(select(InternshipSlot).where(InternshipSlot.workspace_id == workspace.id)
+                       .order_by(InternshipSlot.sequence)).all()
+    sprints = db.scalars(select(InternshipSprint).where(InternshipSprint.workspace_id == workspace.id)
+                         .order_by(InternshipSprint.number)).all()
+    specs = db.scalars(select(InternshipTaskSpec).join(InternshipSlot).where(
+        InternshipSlot.workspace_id == workspace.id,
+    ).order_by(InternshipSlot.sequence, InternshipTaskSpec.version)).all()
+    reviews = db.scalars(select(InternshipDefence).where(
+        InternshipDefence.workspace_id == workspace.id, InternshipDefence.status == "reviewed",
+    ).order_by(InternshipDefence.sprint_number)).all()
+    latest = reviews[-1].assessment or {} if reviews else {}
+    snapshot = db.get(AssessmentAttempt, workspace.baseline_attempt_id).skill_snapshot
+    labels = dict(COMMON_COMPETENCIES) | {key: key.replace("_", " ").title() for key in DIMENSIONS}
+    if snapshot:
+        labels.update({entry.skill_id: entry.name for entry in snapshot.skills})
+    micro = [{"type": "Task", "sequence": next(slot.sequence for slot in slots if slot.id == spec.slot_id),
+              "at": _iso(spec.assigned_at), **spec.adaptation} for spec in specs if spec.adaptation]
+    macro = [{"type": "Sprint", "sequence": review.sprint_number, "at": _iso(review.finalized_at),
+              **review.assessment["adaptation"]} for review in reviews if (review.assessment or {}).get("adaptation")]
+    scores = db.scalars(select(InternshipEvaluation.result["score"]).join(InternshipSubmission)
+        .join(InternshipTaskSpec).join(InternshipSlot).where(
+            InternshipSlot.workspace_id == workspace.id, InternshipEvaluation.status == "completed")).all()
+    final = db.scalar(select(InternshipFinal).where(InternshipFinal.workspace_id == workspace.id))
+    return {
+        "id": workspace.id, "role": profile.role_label, "domain": profile.domain_label,
+        "project": blueprint.content["title"], "status": workspace.status, "stack": workspace.locked_stack,
+        "initial_difficulty": workspace.initial_difficulty,
+        "current_difficulty": next((slot.assigned_difficulty for slot in reversed(slots)
+                                    if slot.status != "locked" and slot.assigned_difficulty), None),
+        "current_sprint": next((s.number for s in sprints if s.status in {"active", "review"}), None),
+        "sprints": [{"number": s.number, "status": s.status} for s in sprints],
+        "approved_tasks": sum(slot.status == "accepted" for slot in slots), "task_total": len(slots),
+        "evaluation_count": len(scores), "adaptations": sorted(micro + macro, key=lambda row: row["at"] or ""),
+        "competencies": latest.get("cumulative_competencies") or [],
+        "competency_labels": labels, "satisfaction": (latest.get("satisfaction") or {}).get("category"),
+        "report_status": final.status if final else None, "report_available": bool(final and final.pdf),
+    }
 
 
 def _iso(value):
@@ -80,6 +168,9 @@ def _latest_activity_subquery():
         select(func.max(FeedbackReport.generated_at)).where(FeedbackReport.student_id == User.student_id).scalar_subquery(),
         select(func.max(ActivityLog.created_at)).join(Company, Company.id == ActivityLog.company_id).where(Company.student_id == User.student_id).scalar_subquery(),
     ]
+    sources.extend(_modern_activity_query(model, func.max(stamp)).where(
+        InternshipWorkspace.student_id == User.student_id
+    ).correlate(User).scalar_subquery() for model, stamp, _ in _modern_activity_sources())
     return func.greatest(*sources, User.updated_at, User.created_at)
 
 
@@ -104,18 +195,35 @@ def list_students(db: Session, *, q=None, baseline_status=None, internship_statu
     query = _student_base_query()
     readiness = _latest_readiness_subquery()
     baseline_exists = select(AssessmentAttempt.id).where(
-        AssessmentAttempt.student_id == User.student_id, AssessmentAttempt.status == "completed").exists()
+        AssessmentAttempt.student_id == User.student_id, AssessmentAttempt.status.in_(("completed", "finalized"))).exists()
     simulation = select(Simulation.status).where(Simulation.student_id == User.student_id).order_by(Simulation.updated_at.desc()).limit(1).scalar_subquery()
+    current_workspace = _workspace_query(InternshipWorkspace.status)
+    current_difficulty = _current_difficulty()
+    internship_state = func.coalesce(current_workspace, case(
+        (simulation == SimulationStatus.IN_PROGRESS, "active"),
+        (simulation == SimulationStatus.COMPLETED, "completed"),
+        (simulation == SimulationStatus.ABANDONED, "abandoned"),
+        else_="not_started",
+    ))
+    versioned_baseline = select(AssessmentAttempt.weighted_percentage).where(
+        AssessmentAttempt.student_id == User.student_id, AssessmentAttempt.status == "finalized",
+    ).order_by(AssessmentAttempt.completed_at.desc(), AssessmentAttempt.id).limit(1).scalar_subquery()
+    combined_score = func.coalesce(versioned_baseline, _latest_assessment_subquery(AssessmentAttempt.overall_score))
+    query = query.add_columns(internship_state, combined_score, current_workspace, current_difficulty,
+                              _workspace_query(InternshipWorkspace.id))
     if q and q.strip():
         term = f"%{q.strip()}%"
         query = query.where(or_(User.full_name.ilike(term), User.email.ilike(term)))
     if baseline_status == "completed": query = query.where(baseline_exists)
     if baseline_status == "not_started": query = query.where(~baseline_exists)
-    if internship_status == "active": query = query.where(simulation == SimulationStatus.IN_PROGRESS)
-    elif internship_status == "completed": query = query.where(simulation == SimulationStatus.COMPLETED)
-    elif internship_status == "not_started": query = query.where(~select(Simulation.id).where(Simulation.student_id == User.student_id).exists())
+    if internship_status == "active":
+        query = query.where(internship_state.in_(("active", "paused", "sprint_review")))
+    elif internship_status:
+        query = query.where(internship_state == internship_status)
     if simulation_status: query = query.where(simulation == SimulationStatus(simulation_status))
-    if difficulty: query = query.where(StudentProfile.recommended_difficulty == difficulty)
+    if difficulty:
+        query = query.where(func.lower(case((current_workspace.is_not(None), current_difficulty),
+                                            else_=StudentProfile.recommended_difficulty)) == difficulty.lower())
     if readiness_min is not None: query = query.where(readiness >= readiness_min)
     if readiness_max is not None: query = query.where(readiness <= readiness_max)
     now = datetime.now(timezone.utc)
@@ -126,7 +234,7 @@ def list_students(db: Session, *, q=None, baseline_status=None, internship_statu
     sort_expr = {
         "name": User.full_name,
         "readiness": readiness,
-        "baseline": _latest_assessment_subquery(AssessmentAttempt.overall_score),
+        "baseline": combined_score,
         "last_activity": last_activity,
         "registration_date": User.created_at,
     }[sort]
@@ -137,32 +245,45 @@ def list_students(db: Session, *, q=None, baseline_status=None, internship_statu
     sims = db.execute(select(Simulation.student_id, Simulation.status, func.count(Simulation.id))
         .where(Simulation.student_id.in_(ids)).group_by(Simulation.student_id, Simulation.status)).all() if ids else []
     assessments = db.execute(select(AssessmentAttempt.student_id, func.count(AssessmentAttempt.id))
-        .where(AssessmentAttempt.student_id.in_(ids), AssessmentAttempt.status == "completed")
+        .where(AssessmentAttempt.student_id.in_(ids), AssessmentAttempt.status.in_(("completed", "finalized")))
         .group_by(AssessmentAttempt.student_id)).all() if ids else []
     sim_counts = {}
     for sid, status, n in sims: sim_counts.setdefault(sid, {})[_enum(status)] = n
     attempts = dict(assessments)
+    workspace_ids = [row[-1] for row in rows if row[-1]]
+    projects = {row.id: (row.title, row.role) for row in db.execute(select(
+        InternshipWorkspace.id, InternshipBlueprint.content["title"].astext.label("title"),
+        TechnicalProfileRevision.role_label.label("role"),
+    ).join(InternshipBlueprint, InternshipBlueprint.id == InternshipWorkspace.blueprint_id)
+      .join(TechnicalProfileRevision, TechnicalProfileRevision.id == InternshipBlueprint.profile_revision_id)
+      .where(InternshipWorkspace.id.in_(workspace_ids)))}
+    approved = dict(db.execute(select(InternshipSlot.workspace_id, func.count())
+        .where(InternshipSlot.workspace_id.in_(workspace_ids), InternshipSlot.status == "accepted")
+        .group_by(InternshipSlot.workspace_id)).all())
     attention_map = {}
     if ids:
         attention_rows, _ = students_needing_attention(db, limit=len(ids), student_ids=ids)
         attention_map = {item["student_id"]: item["reasons"] for item in attention_rows}
     items = []
-    for student_id, name, email, registered_at, profile, readiness_score, baseline_score, sim_status, sim_count, last in rows:
+    for student_id, name, email, registered_at, profile, readiness_score, baseline_score, sim_status, sim_count, last, saved_internship, saved_baseline_score, modern_status, assigned, workspace_id in rows:
         counts = sim_counts.get(student_id, {})
         current = profile.current_competencies if profile and profile.last_assessed_at else {}
         competency = round(mean(current.values()), 1) if current else None
         baseline_done = attempts.get(student_id, 0) > 0
         active_status = _enum(sim_status)
-        overall = "Needs Attention" if attention_map.get(student_id) else (
+        overall = modern_status.replace("_", " ").title() if modern_status else "Needs Attention" if attention_map.get(student_id) else (
             "Completed" if counts.get("completed", 0) and active_status == "completed" else
             "Simulation Active" if active_status == "in_progress" else
             "Baseline Completed" if baseline_done else "Not Started")
         items.append({
             "student_id": student_id, "name": name, "email": email,
             "registration_date": _iso(registered_at), "baseline_status": "completed" if baseline_done else "not_started",
-            "baseline_score": baseline_score, "competency_score": competency,
+            "baseline_score": saved_baseline_score, "competency_score": None if modern_status else competency,
+            "current_difficulty": assigned, "versioned": modern_status is not None,
+            "project": projects.get(workspace_id, (None, None))[0], "role": projects.get(workspace_id, (None, None))[1],
+            "approved_tasks": approved.get(workspace_id, 0) if workspace_id else None,
             "readiness_score": readiness_score, "recommended_difficulty": profile.recommended_difficulty if profile and profile.last_assessed_at else None,
-            "internship_status": "active" if active_status == "in_progress" else active_status or "not_started", "simulation_status": active_status or "not_started",
+            "internship_status": saved_internship, "simulation_status": active_status or "not_started",
             "simulation_count": int(sim_count or 0), "completed_simulations": counts.get("completed", 0),
             "last_activity": _iso(last), "overall_status": overall,
         })
@@ -190,6 +311,14 @@ def dashboard(db: Session):
     feedback_count = db.scalar(select(func.count(FeedbackReport.id)).join(User, User.student_id == FeedbackReport.student_id).where(User.role == "student")) or 0
     attention_rows, attention_total = students_needing_attention(db)
     return {"total_students": total, "active_students": active, "baseline_completed": baseline_done,
+        "versioned_baseline_completed": db.scalar(select(func.count(func.distinct(AssessmentAttempt.student_id)))
+            .join(User, User.student_id == AssessmentAttempt.student_id)
+            .where(User.role == "student", AssessmentAttempt.status == "finalized")),
+        "versioned_evaluations": db.scalar(select(func.count(InternshipEvaluation.id)).join(InternshipSubmission)
+            .join(InternshipTaskSpec).join(InternshipSlot).join(
+                InternshipWorkspace, InternshipWorkspace.id == InternshipSlot.workspace_id
+            ).join(User, User.student_id == InternshipWorkspace.student_id)
+            .where(User.role == "student", InternshipEvaluation.status == "completed")),
         "simulations_in_progress": int(sim_counts.get(SimulationStatus.IN_PROGRESS, 0)),
         "simulations_completed": int(sim_counts.get(SimulationStatus.COMPLETED, 0)), "students_completed_simulations": completed_sim_students,
         "average_readiness": round(mean(latest_by_student.values()), 1) if latest_by_student else None,
@@ -210,9 +339,13 @@ def students_needing_attention(db: Session, limit: int = 12, student_ids: list[s
     poor = select(InteractionEvaluation.student_id).where(InteractionEvaluation.student_id == User.student_id).group_by(InteractionEvaluation.student_id).having(func.count(InteractionEvaluation.id) >= 3, func.avg(InteractionEvaluation.overall_score) < 45).exists()
     risks = select(InteractionEvaluation.student_id).where(InteractionEvaluation.student_id == User.student_id, InteractionEvaluation.branch_selected == "risk_escalation").group_by(InteractionEvaluation.student_id).having(func.count(InteractionEvaluation.id) >= 2).exists()
     low_readiness = latest_ready < 40
-    baseline_waiting = and_(baseline, ~has_simulation)
+    no_modern = _workspace_query(InternshipWorkspace.id).is_(None)
+    baseline_waiting = and_(baseline, ~has_simulation, no_modern)
     internship_waiting = and_(active_simulation, ~has_response)
     inactive = last_activity < now - timedelta(days=30)
+    low_readiness, internship_waiting, poor, risks = (
+        and_(no_modern, flag) for flag in (low_readiness, internship_waiting, poor, risks)
+    )
     condition = or_(low_readiness, baseline_waiting, internship_waiting, inactive, poor, risks)
     filters = [User.role == "student", condition]
     if student_ids is not None:
@@ -234,8 +367,16 @@ def student_detail(db: Session, student_id: str):
     user = _account(db, student_id)
     profile = db.execute(select(StudentProfile).where(StudentProfile.student_id == student_id)).scalar_one_or_none()
     attempts = db.execute(select(AssessmentAttempt).where(AssessmentAttempt.student_id == student_id).order_by(AssessmentAttempt.started_at.desc()).limit(100)).scalars().all()
-    attempt = next((a for a in attempts if a.status == "completed"), attempts[0] if attempts else None)
+    attempt = next((a for a in attempts if a.status in {"completed", "finalized"}), attempts[0] if attempts else None)
+    workspace_id = db.scalar(select(_workspace_query(InternshipWorkspace.id)).select_from(User)
+                             .where(User.student_id == student_id))
+    workspace = db.get(InternshipWorkspace, workspace_id) if workspace_id else None
+    modern = versioned_summary(db, workspace) if workspace else None
+    if workspace:
+        attempt = db.get(AssessmentAttempt, workspace.baseline_attempt_id)
     answer_count = db.scalar(select(func.count(AssessmentAnswer.id)).join(AssessmentAttempt).where(AssessmentAttempt.student_id == student_id, AssessmentAttempt.id == attempt.id)) if attempt else 0
+    baseline_result = (attempt.generation_metadata or {}).get("result", {}) if attempt and attempt.status == "finalized" else {}
+    raw = baseline_result.get("raw", {})
     simulations = db.execute(select(Simulation, Company, Project).join(Company, Company.id == Simulation.company_id).join(Project, Project.id == Simulation.project_id).where(Simulation.student_id == student_id).order_by(Simulation.created_at.desc())).all()
     evaluation_stats = db.execute(select(func.avg(InteractionEvaluation.overall_score), func.count(InteractionEvaluation.id)).where(InteractionEvaluation.student_id == student_id)).one()
     simulation_averages = dict(db.execute(select(InteractionEvaluation.simulation_id, func.avg(InteractionEvaluation.overall_score)).where(InteractionEvaluation.student_id == student_id).group_by(InteractionEvaluation.simulation_id)).all())
@@ -283,11 +424,21 @@ def student_detail(db: Session, student_id: str):
         internship_data = {"status": "active" if _enum(sim.status) == "in_progress" else _enum(sim.status), "company": company.name if company else None, "role": project.role or sim.role, "project": project.title, "technology_stack": project.technology_stack or [], "difficulty": _enum(sim.difficulty), "current_sprint": sprint_state[0] if sprint_state else None, "current_task": current_task.title if current_task else None, "task_status": _enum(current_task.status) if current_task else None, "submission_status": _enum(latest_version.status) if latest_version else (_enum(latest_submission.status) if latest_submission else None), "evaluation_status": _enum(latest_review.status) if latest_review else None, "latest_technical_score": latest_technical.get("score") if latest_technical else None, "latest_task": evaluated_task.title if evaluated_task else None, "latest_task_status": _enum(evaluated_task.status) if evaluated_task else None, "latest_submission_status": _enum(evaluated_version.status) if evaluated_version else None, "latest_evaluation_status": _enum(evaluated_review.status) if evaluated_review else None, "latest_evaluation_id": str(evaluated_review.id) if evaluated_review else None, "start_date": _iso(project.start_date or sim.started_at), "end_date": _iso(project.end_date or sim.completed_at)}
     has_competency_evidence = bool((profile and profile.last_assessed_at) or evaluation_stats[1])
     baseline_scores = (profile.baseline_competencies or {}) if profile and profile.last_assessed_at else {}
+    if attempt and attempt.status == "finalized":
+        labels = {entry.skill_id: entry.name for entry in attempt.skill_snapshot.skills} if attempt.skill_snapshot else {}
+        baseline_scores = {
+            labels.get(item["skill_id"], item["skill_id"]): float(item["weighted_percentage"])
+            if item.get("weighted_percentage") is not None else round(100 * item["correct"] / item["assigned"], 2)
+            for item in baseline_result.get("skill_observations", []) if item["assigned"]
+        }
     baseline_ranked = sorted(baseline_scores.items(), key=lambda item: item[1], reverse=True)
     baseline_strengths = [key.replace("_", " ").title() for key, _ in baseline_ranked[:3]]
     baseline_weaknesses = [key.replace("_", " ").title() for key, _ in baseline_ranked[-3:]] if baseline_ranked else []
-    return {"profile": {"student_id": student_id, "name": user.full_name, "email": user.email, "registered_at": _iso(user.created_at), "role": profile.role if profile else None, "target_role": profile.career_goal if profile else None, "domain": profile.domain if profile else None},
-        "baseline": {"status": attempt.status if attempt else "not_started", "score": attempt.overall_score if attempt else None, "question_count": len(attempt.question_ids or []) if attempt else 0, "answered_count": answer_count or 0, "competencies": attempt.competencies if attempt else {}, "strengths": baseline_strengths, "weaknesses": baseline_weaknesses, "recommended_level": profile.recommended_difficulty if profile and profile.last_assessed_at else None, "completed_at": _iso(attempt.completed_at) if attempt else None},
+    latest_profile = db.scalar(select(TechnicalProfileRevision).where(TechnicalProfileRevision.student_id == student_id)
+                               .order_by(TechnicalProfileRevision.created_at.desc()).limit(1))
+    return {"versioned": modern, "baseline_skill_scores": baseline_scores,
+        "profile": {"student_id": student_id, "name": user.full_name, "email": user.email, "registered_at": _iso(user.created_at), "role": modern["role"] if modern else latest_profile.role_label if latest_profile else profile.role if profile else None, "target_role": profile.career_goal if profile else None, "domain": modern["domain"] if modern else profile.domain if profile else None},
+        "baseline": {"status": attempt.status if attempt else "not_started", "score": baseline_result.get("weighted_percentage", attempt.overall_score if attempt else None), "question_count": raw.get("total", len(attempt.question_ids or []) if attempt else 0), "answered_count": raw.get("correct", 0) + raw.get("incorrect", 0) if raw else answer_count or 0, "competencies": attempt.competencies if attempt else {}, "strengths": baseline_strengths, "weaknesses": baseline_weaknesses, "recommended_level": baseline_result.get("initial_difficulty") or (profile.recommended_difficulty if profile and profile.last_assessed_at else None), "completed_at": _iso(attempt.completed_at) if attempt else None},
         "competencies": {"baseline": profile.baseline_competencies if profile and profile.last_assessed_at else {}, "current": profile.current_competencies if profile and has_competency_evidence else {}},
         "internship": internship_data, "simulations": sim_details,
         "simulation_summary": {"count": len(simulations), "completed": sum(1 for sim, _, _ in simulations if _enum(sim.status) == "completed"), "average_score": round(float(evaluation_stats[0]), 1) if evaluation_stats[0] is not None else None, "evaluation_count": evaluation_stats[1], "technical_score": technical_evaluations[-1]["score"] if technical_evaluations else None, "behavioral_score": behavioral_evaluations[-1]["score"] if behavioral_evaluations else None, "technical_evaluations": technical_evaluations[-20:], "behavioral_evaluations": behavioral_evaluations[-20:], "performance_trend": performance_trend, "average_response_time": round(mean([float((i.metadata_json or {}).get("response_time")) for i in interactions if (i.metadata_json or {}).get("response_time") is not None]), 1) if any((i.metadata_json or {}).get("response_time") is not None for i in interactions) else None, "evaluations": [{"at": _iso(e.created_at), "score": e.overall_score, "branch": e.branch_selected, "competencies": e.competencies, "feedback": e.feedback} for e in evaluations[:20]], "responses": recent_responses[-20:], "adaptive_transitions": transitions[-20:]},
@@ -301,9 +452,9 @@ def _event(student_id: str, name: str, activity: str, at, score=None, status=Non
 
 def student_activity(db: Session, student_id: str, limit: int = 100):
     user = _account(db, student_id)
-    events = []
+    events = _versioned_activity(db, limit, student_id)
     for row in db.execute(select(AssessmentAttempt).where(AssessmentAttempt.student_id == student_id).order_by(AssessmentAttempt.started_at.desc()).limit(limit)).scalars():
-        if row.completed_at: events.append(_event(student_id, user.full_name, "Baseline assessment completed", row.completed_at, row.overall_score, row.status))
+        if row.completed_at: events.append(_event(student_id, user.full_name, "Baseline assessment completed", row.completed_at, row.weighted_percentage if row.status == "finalized" else row.overall_score, row.status))
     for row in db.execute(select(Simulation).where(Simulation.student_id == student_id).order_by(Simulation.updated_at.desc()).limit(limit)).scalars():
         events.append(_event(student_id, user.full_name, "Simulation completed" if _enum(row.status) == "completed" else "Simulation activity", row.completed_at or row.started_at or row.updated_at, status=_enum(row.status), detail=row.title))
     for row in db.execute(select(SimulationInteraction, InteractionEvaluation).outerjoin(InteractionEvaluation, InteractionEvaluation.interaction_id == SimulationInteraction.id).where(SimulationInteraction.student_id == student_id).order_by(SimulationInteraction.occurred_at.desc()).limit(limit)).all():
@@ -325,11 +476,23 @@ def student_activity(db: Session, student_id: str, limit: int = 100):
     return sorted(events, key=lambda item: item["timestamp"] or "", reverse=True)[:limit]
 
 
-def recent_activity(db: Session, limit: int = 30):
+def _versioned_activity(db, limit, student_id=None):
     events = []
+    for model, stamp, label in _modern_activity_sources():
+        query = _modern_activity_query(model, stamp).add_columns(User.student_id, User.full_name).join(
+            User, User.student_id == InternshipWorkspace.student_id).where(User.role == "student", stamp.is_not(None))
+        if student_id is not None:
+            query = query.where(User.student_id == student_id)
+        for at, owner, name in db.execute(query.order_by(stamp.desc()).limit(limit)):
+            events.append(_event(owner, name, label, at))
+    return events
+
+
+def recent_activity(db: Session, limit: int = 30):
+    events = _versioned_activity(db, limit)
     # Each source is individually bounded; merge only recent rows for registered students.
     for row, name in db.execute(select(AssessmentAttempt, User.full_name).join(User, User.student_id == AssessmentAttempt.student_id).where(User.role == "student", AssessmentAttempt.completed_at.is_not(None)).order_by(AssessmentAttempt.completed_at.desc()).limit(limit)).all():
-        events.append(_event(row.student_id, name, "Baseline assessment completed", row.completed_at, row.overall_score))
+        events.append(_event(row.student_id, name, "Baseline assessment completed", row.completed_at, row.weighted_percentage if row.status == "finalized" else row.overall_score))
     for row, name in db.execute(select(Simulation, User.full_name).join(User, User.student_id == Simulation.student_id).where(User.role == "student").order_by(Simulation.updated_at.desc()).limit(limit)).all():
         if row.started_at: events.append(_event(row.student_id, name, "Simulation completed" if _enum(row.status) == "completed" else "Internship simulation started", row.completed_at or row.started_at, status=_enum(row.status), detail=row.title))
     for row, evaluation, name in db.execute(select(SimulationInteraction, InteractionEvaluation, User.full_name).join(InteractionEvaluation, InteractionEvaluation.interaction_id == SimulationInteraction.id).join(User, User.student_id == SimulationInteraction.student_id).where(User.role == "student").order_by(SimulationInteraction.occurred_at.desc()).limit(limit)).all():
@@ -370,11 +533,38 @@ def analytics(db: Session):
         for value in values:
             bins["0–39" if value < 40 else "40–59" if value < 60 else "60–79" if value < 80 else "80–100"] += 1
         return [{"range": key, "count": value} for key, value in bins.items()]
+    current = dict(db.execute(select(User.student_id, _current_difficulty()).where(User.role == "student")).all())
+    modern_difficulties = {value: sum(level == value for level in current.values())
+                           for value in sorted(set(current.values()) - {None})}
+    modern_baselines = db.scalars(select(AssessmentAttempt.weighted_percentage).join(
+        User, User.student_id == AssessmentAttempt.student_id).where(
+            User.role == "student", AssessmentAttempt.status == "finalized",
+            AssessmentAttempt.weighted_percentage.is_not(None))).all()
+    practical = db.scalars(select(InternshipEvaluation.result["score"]).join(InternshipSubmission)
+        .join(InternshipTaskSpec).join(InternshipSlot).join(
+            InternshipWorkspace, InternshipWorkspace.id == InternshipSlot.workspace_id
+        ).join(User, User.student_id == InternshipWorkspace.student_id)
+        .where(User.role == "student", InternshipEvaluation.status == "completed")).all()
+    latest_review = (select(InternshipDefence.assessment).where(
+        InternshipDefence.workspace_id == _workspace_query(InternshipWorkspace.id), InternshipDefence.status == "reviewed",
+    ).order_by(InternshipDefence.sprint_number.desc()).limit(1).correlate(User).scalar_subquery())
+    modern_competencies = {}
+    for assessment in db.scalars(select(latest_review).select_from(User).where(User.role == "student")):
+        for item in (assessment or {}).get("cumulative_competencies", []):
+            if item.get("score") is not None and item.get("id"):
+                modern_competencies.setdefault(item["id"], []).append(item["score"])
+    common_labels = dict(COMMON_COMPETENCIES)
     branches = {}
     for _score, branch in evaluations:
         if branch: branches[branch] = branches.get(branch, 0) + 1
     _, attention_total = students_needing_attention(db)
-    return {"average_competencies": [{"competency": k.replace("_", " ").title(), "score": round(mean(v), 1)} for k, v in sorted(competency.items())],
+    return {"versioned_difficulties": [{"difficulty": k, "count": v} for k, v in modern_difficulties.items()],
+        "versioned_baseline_performance": distribution(modern_baselines),
+        "versioned_practical_performance": distribution([score for score in practical if score is not None]),
+        "versioned_competencies": [{"competency": common_labels.get(k, k.replace("_", " ").title()), "score": round(mean(v), 1)}
+                                   for k, v in sorted(modern_competencies.items())
+                                   if k in common_labels or k in DIMENSIONS],
+        "average_competencies": [{"competency": k.replace("_", " ").title(), "score": round(mean(v), 1)} for k, v in sorted(competency.items())],
         "readiness_distribution": [{"level": str(level), "count": sum(1 for current_level, _score in latest.values() if current_level == level)} for level in sorted({value[0] for value in latest.values()}, key=str)],
         "difficulty_distribution": [{"difficulty": k, "count": v} for k, v in sorted(difficulty.items())],
         "baseline_performance": distribution(attempts), "simulation_performance": distribution([r[0] for r in evaluations]),

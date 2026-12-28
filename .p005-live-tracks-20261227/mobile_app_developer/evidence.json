@@ -1,0 +1,2497 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "role_id": "mobile_app_developer",
+  "domain_id": "mobile_app_development",
+  "assessment_version": "baseline-v2.3",
+  "student_email": "phase16-8143c11b4f8a430d92ddb47a128e7bab@example.invalid",
+  "student_id": "f6b133a2-1d81-4af7-97e5-5a76e57b43db",
+  "profile_revision_id": "10d03f62-de16-4584-918f-ec8ffe0b0de6",
+  "confirmed_technologies": [
+    {
+      "technology_id": "javascript",
+      "technology_label": "JavaScript"
+    },
+    {
+      "technology_id": "react_native",
+      "technology_label": "React Native"
+    }
+  ],
+  "skills": [
+    {
+      "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "name": "JavaScript proficiency"
+    },
+    {
+      "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "name": "React Native proficiency"
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "mobile_app_developer",
+      "domain_id": "mobile_app_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "javascript",
+        "react_native"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "mobile_app_developer",
+      "domain_id": "mobile_app_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "javascript",
+        "react_native"
+      ],
+      "question_count": 24
+    }
+  ],
+  "resumed_existing_attempt": false,
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "mobile_app_developer",
+      "domain_id": "mobile_app_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "javascript",
+        "react_native"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5603,
+        "candidatesTokenCount": 5457,
+        "totalTokenCount": 11060
+      },
+      "finish_reason": "STOP",
+      "seconds": 13.187
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "mobile_app_developer",
+      "domain_id": "mobile_app_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "javascript",
+        "react_native"
+      ],
+      "question_count": 24
+    },
+    {
+      "request": 2,
+      "kind": "verification",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 12167,
+        "candidatesTokenCount": 1853,
+        "totalTokenCount": 14020
+      },
+      "finish_reason": "STOP",
+      "seconds": 4.86
+    }
+  ],
+  "allocation": {
+    "slots": [
+      {
+        "order": 1,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "46720867-c808-5630-9f02-3ecdec5c0521",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 2,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "4eb1f8a0-d397-55a1-9a93-8bb17c72b6fa",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 3,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "ffcc8469-38a1-5f49-b042-26af6df3d748",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 4,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "de3e4d74-129c-5d44-9649-339844cd5a97",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 5,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "3d2bc461-aee4-5a29-ba25-f73b356f2682",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 6,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "aa7fd58c-88ae-55c6-bbbc-634b858210bc",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 7,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "3b030d53-f394-5c81-b4cc-2dd240669d37",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 8,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "fcf039da-b72a-517a-bdb2-4cb5d9666251",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 9,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "fa6ec130-667e-5617-aa68-9a6fc40310ce",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 10,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "40e4e13e-6992-58eb-9f8c-6f37106a333f",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 11,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "76c85397-2a85-57db-a593-6b42ed43c41d",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 12,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "2279692b-5e2b-59a6-a02d-f22e0c86de08",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 13,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "ce35faf8-3d19-5c1c-aaca-4aeebc8a2d8d",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 14,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "c84e704b-24e0-5ed5-bc5f-1509b7df4cdb",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 15,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "2a4e2a42-bd88-5561-9c4a-9c9ae311521c",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 16,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "ebe69058-3e82-5339-a0a8-730fc0f58af5",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 17,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "cc3fd377-ab5e-5784-a628-329a18f09de2",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 18,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "db398f13-5152-5534-8746-8f609a21cada",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 19,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "aec651d7-fd53-5fab-9c0c-6e77b52f9524",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 20,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "6883b96f-3242-5e82-b912-ffb7bf5f3875",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 21,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "f9c85a95-ca11-5122-977d-635ea23683a8",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 22,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "5d81d141-c1f0-549a-b300-e41e41873e02",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 23,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "132215df-99aa-5035-95a5-f18b780e8a9d",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 24,
+        "skill": {
+          "name": "React Native proficiency",
+          "role_id": "mobile_app_developer",
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "importance": "CRITICAL",
+          "description": "Implement React Native components, navigation and mobile state.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "react_native",
+          "technology_label": "React Native",
+          "assessment_weight": 3
+        },
+        "slot_id": "a2d34500-085b-5f37-8b5c-293e1040128a",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      }
+    ],
+    "role_id": "mobile_app_developer",
+    "coverage": {
+      "mobile_app_developer_custom_eda71746c01c3f465ffd02b6": 12,
+      "mobile_app_developer_custom_f4da5c30224acebdbbd76358": 12
+    },
+    "fingerprint": "09714037565427058776cca58fcb1b1e81084f3248da1bd1c81f50cff6d3a005",
+    "snapshot_id": "63507bc8-dbf6-469e-85c7-363422d305b4",
+    "total_questions": 24,
+    "weighted_maximum": 33,
+    "allocation_version": "3.0.0",
+    "assessment_version": "baseline-v2.3",
+    "catalogue_versions": {
+      "catalogue_version": "1.0.0",
+      "skill_catalogue_version": "1.0.0",
+      "technology_catalogue_version": "1.1.0"
+    },
+    "complexity_distribution": {
+      "ANALYTICAL": 3,
+      "APPLICATION": 3,
+      "FOUNDATIONAL": 18
+    },
+    "importance_distribution": {
+      "CRITICAL": 24
+    }
+  },
+  "snapshot_questions": [
+    {
+      "question_id": "46720867-c808-5630-9f02-3ecdec5c0521",
+      "allocation_slot_id": "46720867-c808-5630-9f02-3ecdec5c0521",
+      "display_order": 1,
+      "prompt": "Which keyword is used to declare a block-scoped variable in modern JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "let"
+        },
+        {
+          "id": "B",
+          "text": "var"
+        },
+        {
+          "id": "C",
+          "text": "def"
+        },
+        {
+          "id": "D",
+          "text": "mutable"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The 'let' keyword (along with 'const') allows developers to declare variables that are limited in scope to the block, statement, or expression on which it is used, unlike 'var'.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "4eb1f8a0-d397-55a1-9a93-8bb17c72b6fa",
+      "allocation_slot_id": "4eb1f8a0-d397-55a1-9a93-8bb17c72b6fa",
+      "display_order": 2,
+      "prompt": "What is the output of typeof null in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "null"
+        },
+        {
+          "id": "B",
+          "text": "undefined"
+        },
+        {
+          "id": "C",
+          "text": "object"
+        },
+        {
+          "id": "D",
+          "text": "number"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Due to a historical bug in the first implementation of JavaScript, typeof null returns 'object' even though null is a primitive value.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ffcc8469-38a1-5f49-b042-26af6df3d748",
+      "allocation_slot_id": "ffcc8469-38a1-5f49-b042-26af6df3d748",
+      "display_order": 3,
+      "prompt": "Which built-in JavaScript method removes the last element from an array and returns that element?",
+      "options": [
+        {
+          "id": "A",
+          "text": "shift()"
+        },
+        {
+          "id": "B",
+          "text": "pop()"
+        },
+        {
+          "id": "C",
+          "text": "slice()"
+        },
+        {
+          "id": "D",
+          "text": "splice()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The pop() method removes the last element from an array and returns that element, modifying the array's length.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "de3e4d74-129c-5d44-9649-339844cd5a97",
+      "allocation_slot_id": "de3e4d74-129c-5d44-9649-339844cd5a97",
+      "display_order": 4,
+      "prompt": "How do you write a single-line comment in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<!-- This is a comment -->"
+        },
+        {
+          "id": "B",
+          "text": "/* This is a comment */"
+        },
+        {
+          "id": "C",
+          "text": "// This is a comment"
+        },
+        {
+          "id": "D",
+          "text": "# This is a comment"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Double slashes (//) are used for single-line comments in JavaScript.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "3d2bc461-aee4-5a29-ba25-f73b356f2682",
+      "allocation_slot_id": "3d2bc461-aee4-5a29-ba25-f73b356f2682",
+      "display_order": 5,
+      "prompt": "Which comparison operator checks for both value and type equality without performing type coercion?",
+      "options": [
+        {
+          "id": "A",
+          "text": "=="
+        },
+        {
+          "id": "B",
+          "text": "==="
+        },
+        {
+          "id": "C",
+          "text": "="
+        },
+        {
+          "id": "D",
+          "text": "!="
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The strict equality operator (===) checks that both the value and the data type of the operands are identical.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "aa7fd58c-88ae-55c6-bbbc-634b858210bc",
+      "allocation_slot_id": "aa7fd58c-88ae-55c6-bbbc-634b858210bc",
+      "display_order": 6,
+      "prompt": "What is the primary purpose of an arrow function in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "To provide a shorter syntax and lexically bind the 'this' value"
+        },
+        {
+          "id": "B",
+          "text": "To make functions execute asynchronously automatically"
+        },
+        {
+          "id": "C",
+          "text": "To replace all uses of loops in arrays"
+        },
+        {
+          "id": "D",
+          "text": "To allow functions to be called before they are declared"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Arrow functions provide a concise syntax and do not create their own 'this' binding; instead, they inherit 'this' from the enclosing lexical scope.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "3b030d53-f394-5c81-b4cc-2dd240669d37",
+      "allocation_slot_id": "3b030d53-f394-5c81-b4cc-2dd240669d37",
+      "display_order": 7,
+      "prompt": "Which JavaScript method is used to convert a JSON string into a JavaScript object?",
+      "options": [
+        {
+          "id": "A",
+          "text": "JSON.stringify()"
+        },
+        {
+          "id": "B",
+          "text": "JSON.parse()"
+        },
+        {
+          "id": "C",
+          "text": "JSON.object()"
+        },
+        {
+          "id": "D",
+          "text": "JSON.convert()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "JSON.parse() parses a JSON string, constructing the JavaScript value or object described by the string.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "fcf039da-b72a-517a-bdb2-4cb5d9666251",
+      "allocation_slot_id": "fcf039da-b72a-517a-bdb2-4cb5d9666251",
+      "display_order": 8,
+      "prompt": "Which JavaScript array method creates a new array populated with the results of calling a provided function on every element in the calling array?",
+      "options": [
+        {
+          "id": "A",
+          "text": "filter()"
+        },
+        {
+          "id": "B",
+          "text": "forEach()"
+        },
+        {
+          "id": "C",
+          "text": "map()"
+        },
+        {
+          "id": "D",
+          "text": "reduce()"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The map() method transforms each element in an array using a callback function and returns a brand new array with the transformed results.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "fa6ec130-667e-5617-aa68-9a6fc40310ce",
+      "allocation_slot_id": "fa6ec130-667e-5617-aa68-9a6fc40310ce",
+      "display_order": 9,
+      "prompt": "What does the 'async' keyword do when placed before a JavaScript function declaration?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It forces the function to run in a separate background thread"
+        },
+        {
+          "id": "B",
+          "text": "It ensures the function always returns a Promise"
+        },
+        {
+          "id": "C",
+          "text": "It disables error throwing inside the function block"
+        },
+        {
+          "id": "D",
+          "text": "It speeds up synchronous execution loops"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "An async function is a function that knows how to expect the possibility of the await keyword being used to invoke asynchronous code, and it always wraps its return value in a Promise.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "40e4e13e-6992-58eb-9f8c-6f37106a333f",
+      "allocation_slot_id": "40e4e13e-6992-58eb-9f8c-6f37106a333f",
+      "display_order": 10,
+      "prompt": "Which core React Native component is used to display text content?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Label"
+        },
+        {
+          "id": "B",
+          "text": "Span"
+        },
+        {
+          "id": "C",
+          "text": "Text"
+        },
+        {
+          "id": "D",
+          "text": "Paragraph"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The <Text> component is the fundamental building block in React Native specifically designed for displaying text.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "76c85397-2a85-57db-a593-6b42ed43c41d",
+      "allocation_slot_id": "76c85397-2a85-57db-a593-6b42ed43c41d",
+      "display_order": 11,
+      "prompt": "Which component should be used in React Native for building scrollable lists with high performance and optimized memory usage for large datasets?",
+      "options": [
+        {
+          "id": "A",
+          "text": "ScrollView"
+        },
+        {
+          "id": "B",
+          "text": "FlatList"
+        },
+        {
+          "id": "C",
+          "text": "ListView"
+        },
+        {
+          "id": "D",
+          "text": "StackView"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "FlatList renders items lazily, only rendering elements that are currently visible on the screen, making it ideal for long lists.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "2279692b-5e2b-59a6-a02d-f22e0c86de08",
+      "allocation_slot_id": "2279692b-5e2b-59a6-a02d-f22e0c86de08",
+      "display_order": 12,
+      "prompt": "Which React Hook is used to manage component-local state in functional React Native components?",
+      "options": [
+        {
+          "id": "A",
+          "text": "useEffect"
+        },
+        {
+          "id": "B",
+          "text": "useMemo"
+        },
+        {
+          "id": "C",
+          "text": "useState"
+        },
+        {
+          "id": "D",
+          "text": "useContext"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "useState is a React Hook that lets you add state variables to your functional components.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ce35faf8-3d19-5c1c-aaca-4aeebc8a2d8d",
+      "allocation_slot_id": "ce35faf8-3d19-5c1c-aaca-4aeebc8a2d8d",
+      "display_order": 13,
+      "prompt": "By default, how are flexbox items oriented in React Native containers compared to standard web CSS?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Row by default in React Native, Column by default in web CSS"
+        },
+        {
+          "id": "B",
+          "text": "Column by default in React Native, Row by default in web CSS"
+        },
+        {
+          "id": "C",
+          "text": "Grid by default in React Native, Block by default in web CSS"
+        },
+        {
+          "id": "D",
+          "text": "Absolute positioning by default in React Native"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "React Native's flexbox implementation defaults flex-direction to 'column', whereas standard web CSS defaults to 'row'.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "c84e704b-24e0-5ed5-bc5f-1509b7df4cdb",
+      "allocation_slot_id": "c84e704b-24e0-5ed5-bc5f-1509b7df4cdb",
+      "display_order": 14,
+      "prompt": "Which React hook is commonly used to perform side effects such as data fetching or subscriptions in a functional component?",
+      "options": [
+        {
+          "id": "A",
+          "text": "useEffect"
+        },
+        {
+          "id": "B",
+          "text": "useReducer"
+        },
+        {
+          "id": "C",
+          "text": "useRef"
+        },
+        {
+          "id": "D",
+          "text": "useState"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "useEffect lets you synchronize a component with external systems, handling data fetching, subscriptions, or manual DOM/native mutations.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "2a4e2a42-bd88-5561-9c4a-9c9ae311521c",
+      "allocation_slot_id": "2a4e2a42-bd88-5561-9c4a-9c9ae311521c",
+      "display_order": 15,
+      "prompt": "What is the purpose of the StyleSheet.create() API in React Native?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It compiles styles into native CSS stylesheets at runtime in the browser engine."
+        },
+        {
+          "id": "B",
+          "text": "It enables type checking and optimizes style objects by sending them over the bridge by reference ID rather than raw objects."
+        },
+        {
+          "id": "C",
+          "text": "It automatically generates responsive media queries for tablet devices."
+        },
+        {
+          "id": "D",
+          "text": "It converts React Native styles into native Android XML layouts automatically."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "StyleSheet.create() optimizes styles by allowing them to be referenced by an integer ID, reducing the cost of passing style objects across the bridge.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ebe69058-3e82-5339-a0a8-730fc0f58af5",
+      "allocation_slot_id": "ebe69058-3e82-5339-a0a8-730fc0f58af5",
+      "display_order": 16,
+      "prompt": "Which component is used as a generic container in React Native, similar to a <div> in HTML?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Container"
+        },
+        {
+          "id": "B",
+          "text": "Box"
+        },
+        {
+          "id": "C",
+          "text": "View"
+        },
+        {
+          "id": "D",
+          "text": "Wrapper"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The <View> component is the most fundamental building block for UI in React Native, serving a similar container role to <div>.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "cc3fd377-ab5e-5784-a628-329a18f09de2",
+      "allocation_slot_id": "cc3fd377-ab5e-5784-a628-329a18f09de2",
+      "display_order": 17,
+      "prompt": "Which library is widely adopted as the standard navigation solution for modern React Native applications?",
+      "options": [
+        {
+          "id": "A",
+          "text": "React Navigation"
+        },
+        {
+          "id": "B",
+          "text": "Native Router"
+        },
+        {
+          "id": "C",
+          "text": "Expo Navigator"
+        },
+        {
+          "id": "D",
+          "text": "Redux Router"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "React Navigation is the most popular and community-standard routing and navigation library for React Native apps.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "db398f13-5152-5534-8746-8f609a21cada",
+      "allocation_slot_id": "db398f13-5152-5534-8746-8f609a21cada",
+      "display_order": 18,
+      "prompt": "What is the function of the 'key' prop when rendering a list of components in React?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It defines the CSS class name for styling"
+        },
+        {
+          "id": "B",
+          "text": "It helps React identify which items have changed, been added, or been removed for efficient DOM/native node reconciliation"
+        },
+        {
+          "id": "C",
+          "text": "It encrypts component props for security"
+        },
+        {
+          "id": "D",
+          "text": "It sets the accessibility label for screen readers"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Keys help React identify which items have changed, are added, or are removed, ensuring stable identities across re-renders.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "aec651d7-fd53-5fab-9c0c-6e77b52f9524",
+      "allocation_slot_id": "aec651d7-fd53-5fab-9c0c-6e77b52f9524",
+      "display_order": 19,
+      "prompt": "You need to flatten a deeply nested array of items in JavaScript without using external libraries. Which approach is most idiomatic?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Array.prototype.flat() with an appropriate depth parameter"
+        },
+        {
+          "id": "B",
+          "text": "Using a recursive for-in loop over array indices"
+        },
+        {
+          "id": "C",
+          "text": "JSON.stringify followed by regex replacement"
+        },
+        {
+          "id": "D",
+          "text": "Array.prototype.join() followed by split()"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The built-in Array.prototype.flat(depth) method creates a new array with all sub-array elements concatenated into it recursively up to the specified depth.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "6883b96f-3242-5e82-b912-ffb7bf5f3875",
+      "allocation_slot_id": "6883b96f-3242-5e82-b912-ffb7bf5f3875",
+      "display_order": 20,
+      "prompt": "In a React Native app, you want to handle hardware back button presses on Android to navigate back in a custom stack. Which API or hook combination is appropriate?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Listening to window.onpopstate event listeners"
+        },
+        {
+          "id": "B",
+          "text": "Using BackHandler from 'react-native' combined with useEffect"
+        },
+        {
+          "id": "C",
+          "text": "Using navigator.hardwareBackPress()"
+        },
+        {
+          "id": "D",
+          "text": "Setting up an AndroidManifest.xml intent filter in JavaScript"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "React Native provides the BackHandler module to detect hardware back button presses on Android, which can be cleanly added and removed inside useEffect.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f9c85a95-ca11-5122-977d-635ea23683a8",
+      "allocation_slot_id": "f9c85a95-ca11-5122-977d-635ea23683a8",
+      "display_order": 21,
+      "prompt": "When optimizing a React Native screen that renders a complex list of items where each item has independent interactive state, what is the best practice to prevent unnecessary re-renders of list items?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Wrap every list item component in React.memo and ensure stable callback references using useCallback"
+        },
+        {
+          "id": "B",
+          "text": "Disable virtualization in FlatList"
+        },
+        {
+          "id": "C",
+          "text": "Store all item states in a single global Redux store without local state"
+        },
+        {
+          "id": "D",
+          "text": "Use inline arrow functions for all item event handlers"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "React.memo prevents re-renders when props haven't changed, and useCallback prevents handler references from changing on parent re-renders.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5d81d141-c1f0-549a-b300-e41e41873e02",
+      "allocation_slot_id": "5d81d141-c1f0-549a-b300-e41e41873e02",
+      "display_order": 22,
+      "prompt": "Consider implementing a custom deep cloning function in JavaScript. Which edge case is hardest to handle correctly without a library?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Primitive boolean values"
+        },
+        {
+          "id": "B",
+          "text": "Circular references and special object types like Date, RegExp, and Map"
+        },
+        {
+          "id": "C",
+          "text": "Standard string properties"
+        },
+        {
+          "id": "D",
+          "text": "Array length properties"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Circular references cause infinite recursion in naive deep copy algorithms, and special built-in types require specific instantiation logic.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "132215df-99aa-5035-95a5-f18b780e8a9d",
+      "allocation_slot_id": "132215df-99aa-5035-95a5-f18b780e8a9d",
+      "display_order": 23,
+      "prompt": "When analyzing memory leaks in a JavaScript application, which scenario commonly causes closures to retain unneeded memory?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Using const instead of var for block scoping"
+        },
+        {
+          "id": "B",
+          "text": "A nested function referencing outer scope variables that remain reachable from a long-lived global or event listener reference"
+        },
+        {
+          "id": "C",
+          "text": "Calling Array.prototype.map() on large arrays"
+        },
+        {
+          "id": "D",
+          "text": "Exporting modules using ES6 export syntax"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Closures retain references to their lexical environment. If a closure is held by a long-lived object, variables in that scope cannot be garbage collected.",
+      "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "a2d34500-085b-5f37-8b5c-293e1040128a",
+      "allocation_slot_id": "a2d34500-085b-5f37-8b5c-293e1040128a",
+      "display_order": 24,
+      "prompt": "An application experiences severe stuttering and dropped frames during rapid gesture-driven animations in React Native. What is the primary architectural trade-off to consider when deciding between the Animated library and Reanimated?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Animated runs entirely on the JS thread causing blocking, whereas Reanimated runs animations and event handling on the UI thread using worklets"
+        },
+        {
+          "id": "B",
+          "text": "Reanimated only supports iOS, while Animated supports Android"
+        },
+        {
+          "id": "C",
+          "text": "Animated requires native Swift/Kotlin compilation for every keyframe, whereas Reanimated uses pure CSS"
+        },
+        {
+          "id": "D",
+          "text": "There is no performance difference; Reanimated is merely a syntax wrapper around React Native's standard Animated API"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Libraries like Reanimated leverage UI-thread worklets to execute animations and gestures without crossing the JS-native bridge on every frame, avoiding JS thread congestion.",
+      "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    }
+  ],
+  "attempt_id": "6900e5a9-a693-47e1-9cdf-400ebb0a4957",
+  "started_at": "2026-12-27T12:11:52.998593Z",
+  "deadline_at": "2026-12-27T12:41:52.998593Z",
+  "saved_selection_count": 18,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 33,
+    "weighted_percentage": "33.3333",
+    "initial_difficulty": "BEGINNER"
+  },
+  "result": {
+    "attempt_id": "6900e5a9-a693-47e1-9cdf-400ebb0a4957",
+    "profile_revision_id": "10d03f62-de16-4584-918f-ec8ffe0b0de6",
+    "skill_snapshot_id": "63507bc8-dbf6-469e-85c7-363422d305b4",
+    "confirmed_stack_id": "cefd7e1e-2dd6-4a96-9ac3-0a47927e25a4",
+    "assessment_version": "baseline-v2.3",
+    "scoring_version": "3.0.0",
+    "submission_reason": "early",
+    "started_at": "2026-12-27T17:41:52.998593+05:30",
+    "finalized_at": "2026-12-27T17:41:54.605411+05:30",
+    "score": {
+      "raw": {
+        "total": 24,
+        "correct": 11,
+        "incorrect": 7,
+        "unanswered": 6,
+        "accuracy_percentage": null
+      },
+      "raw_percentage": "45.8333",
+      "weighted_earned": 11,
+      "weighted_maximum": 33,
+      "weighted_percentage": "33.3333",
+      "complexity": {
+        "ANALYTICAL": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "APPLICATION": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "FOUNDATIONAL": {
+          "total": 18,
+          "correct": 11,
+          "incorrect": 7,
+          "unanswered": 0,
+          "accuracy_percentage": "61.1111"
+        }
+      },
+      "importance": {
+        "CRITICAL": {
+          "total": 24,
+          "correct": 11,
+          "incorrect": 7,
+          "unanswered": 6,
+          "accuracy_percentage": null
+        },
+        "OPTIONAL": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        },
+        "INTERMEDIATE": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        }
+      },
+      "initial_difficulty": "BEGINNER",
+      "classification_explanation": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet. This is theoretical evidence for initial task difficulty.",
+      "skill_observations": [
+        {
+          "skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "assigned": 12,
+          "correct": 9,
+          "observation": "9 of 12 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 9,
+          "weighted_maximum": 17,
+          "weighted_percentage": "52.9412"
+        },
+        {
+          "skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "assigned": 12,
+          "correct": 2,
+          "observation": "2 of 12 primary theoretical questions correct.",
+          "explanations": [
+            "useState is a React Hook that lets you add state variables to your functional components.",
+            "React Native's flexbox implementation defaults flex-direction to 'column', whereas standard web CSS defaults to 'row'.",
+            "useEffect lets you synchronize a component with external systems, handling data fetching, subscriptions, or manual DOM/native mutations.",
+            "StyleSheet.create() optimizes styles by allowing them to be referenced by an integer ID, reducing the cost of passing style objects across the bridge.",
+            "The <View> component is the most fundamental building block for UI in React Native, serving a similar container role to <div>.",
+            "React Navigation is the most popular and community-standard routing and navigation library for React Native apps.",
+            "Keys help React identify which items have changed, are added, or are removed, ensuring stable identities across re-renders."
+          ],
+          "weighted_earned": 2,
+          "weighted_maximum": 16,
+          "weighted_percentage": "12.5000"
+        }
+      ],
+      "review": [
+        {
+          "question_id": "46720867-c808-5630-9f02-3ecdec5c0521",
+          "prompt": "Which keyword is used to declare a block-scoped variable in modern JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "let"
+            },
+            {
+              "id": "B",
+              "text": "var"
+            },
+            {
+              "id": "C",
+              "text": "def"
+            },
+            {
+              "id": "D",
+              "text": "mutable"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "The 'let' keyword (along with 'const') allows developers to declare variables that are limited in scope to the block, statement, or expression on which it is used, unlike 'var'.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "4eb1f8a0-d397-55a1-9a93-8bb17c72b6fa",
+          "prompt": "What is the output of typeof null in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "null"
+            },
+            {
+              "id": "B",
+              "text": "undefined"
+            },
+            {
+              "id": "C",
+              "text": "object"
+            },
+            {
+              "id": "D",
+              "text": "number"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Due to a historical bug in the first implementation of JavaScript, typeof null returns 'object' even though null is a primitive value.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "ffcc8469-38a1-5f49-b042-26af6df3d748",
+          "prompt": "Which built-in JavaScript method removes the last element from an array and returns that element?",
+          "options": [
+            {
+              "id": "A",
+              "text": "shift()"
+            },
+            {
+              "id": "B",
+              "text": "pop()"
+            },
+            {
+              "id": "C",
+              "text": "slice()"
+            },
+            {
+              "id": "D",
+              "text": "splice()"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The pop() method removes the last element from an array and returns that element, modifying the array's length.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "de3e4d74-129c-5d44-9649-339844cd5a97",
+          "prompt": "How do you write a single-line comment in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<!-- This is a comment -->"
+            },
+            {
+              "id": "B",
+              "text": "/* This is a comment */"
+            },
+            {
+              "id": "C",
+              "text": "// This is a comment"
+            },
+            {
+              "id": "D",
+              "text": "# This is a comment"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Double slashes (//) are used for single-line comments in JavaScript.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "3d2bc461-aee4-5a29-ba25-f73b356f2682",
+          "prompt": "Which comparison operator checks for both value and type equality without performing type coercion?",
+          "options": [
+            {
+              "id": "A",
+              "text": "=="
+            },
+            {
+              "id": "B",
+              "text": "==="
+            },
+            {
+              "id": "C",
+              "text": "="
+            },
+            {
+              "id": "D",
+              "text": "!="
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The strict equality operator (===) checks that both the value and the data type of the operands are identical.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "aa7fd58c-88ae-55c6-bbbc-634b858210bc",
+          "prompt": "What is the primary purpose of an arrow function in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "To provide a shorter syntax and lexically bind the 'this' value"
+            },
+            {
+              "id": "B",
+              "text": "To make functions execute asynchronously automatically"
+            },
+            {
+              "id": "C",
+              "text": "To replace all uses of loops in arrays"
+            },
+            {
+              "id": "D",
+              "text": "To allow functions to be called before they are declared"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "Arrow functions provide a concise syntax and do not create their own 'this' binding; instead, they inherit 'this' from the enclosing lexical scope.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "3b030d53-f394-5c81-b4cc-2dd240669d37",
+          "prompt": "Which JavaScript method is used to convert a JSON string into a JavaScript object?",
+          "options": [
+            {
+              "id": "A",
+              "text": "JSON.stringify()"
+            },
+            {
+              "id": "B",
+              "text": "JSON.parse()"
+            },
+            {
+              "id": "C",
+              "text": "JSON.object()"
+            },
+            {
+              "id": "D",
+              "text": "JSON.convert()"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "JSON.parse() parses a JSON string, constructing the JavaScript value or object described by the string.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "fcf039da-b72a-517a-bdb2-4cb5d9666251",
+          "prompt": "Which JavaScript array method creates a new array populated with the results of calling a provided function on every element in the calling array?",
+          "options": [
+            {
+              "id": "A",
+              "text": "filter()"
+            },
+            {
+              "id": "B",
+              "text": "forEach()"
+            },
+            {
+              "id": "C",
+              "text": "map()"
+            },
+            {
+              "id": "D",
+              "text": "reduce()"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The map() method transforms each element in an array using a callback function and returns a brand new array with the transformed results.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "fa6ec130-667e-5617-aa68-9a6fc40310ce",
+          "prompt": "What does the 'async' keyword do when placed before a JavaScript function declaration?",
+          "options": [
+            {
+              "id": "A",
+              "text": "It forces the function to run in a separate background thread"
+            },
+            {
+              "id": "B",
+              "text": "It ensures the function always returns a Promise"
+            },
+            {
+              "id": "C",
+              "text": "It disables error throwing inside the function block"
+            },
+            {
+              "id": "D",
+              "text": "It speeds up synchronous execution loops"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "An async function is a function that knows how to expect the possibility of the await keyword being used to invoke asynchronous code, and it always wraps its return value in a Promise.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "40e4e13e-6992-58eb-9f8c-6f37106a333f",
+          "prompt": "Which core React Native component is used to display text content?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Label"
+            },
+            {
+              "id": "B",
+              "text": "Span"
+            },
+            {
+              "id": "C",
+              "text": "Text"
+            },
+            {
+              "id": "D",
+              "text": "Paragraph"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The <Text> component is the fundamental building block in React Native specifically designed for displaying text.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "76c85397-2a85-57db-a593-6b42ed43c41d",
+          "prompt": "Which component should be used in React Native for building scrollable lists with high performance and optimized memory usage for large datasets?",
+          "options": [
+            {
+              "id": "A",
+              "text": "ScrollView"
+            },
+            {
+              "id": "B",
+              "text": "FlatList"
+            },
+            {
+              "id": "C",
+              "text": "ListView"
+            },
+            {
+              "id": "D",
+              "text": "StackView"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "FlatList renders items lazily, only rendering elements that are currently visible on the screen, making it ideal for long lists.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "2279692b-5e2b-59a6-a02d-f22e0c86de08",
+          "prompt": "Which React Hook is used to manage component-local state in functional React Native components?",
+          "options": [
+            {
+              "id": "A",
+              "text": "useEffect"
+            },
+            {
+              "id": "B",
+              "text": "useMemo"
+            },
+            {
+              "id": "C",
+              "text": "useState"
+            },
+            {
+              "id": "D",
+              "text": "useContext"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "useState is a React Hook that lets you add state variables to your functional components.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "ce35faf8-3d19-5c1c-aaca-4aeebc8a2d8d",
+          "prompt": "By default, how are flexbox items oriented in React Native containers compared to standard web CSS?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Row by default in React Native, Column by default in web CSS"
+            },
+            {
+              "id": "B",
+              "text": "Column by default in React Native, Row by default in web CSS"
+            },
+            {
+              "id": "C",
+              "text": "Grid by default in React Native, Block by default in web CSS"
+            },
+            {
+              "id": "D",
+              "text": "Absolute positioning by default in React Native"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "React Native's flexbox implementation defaults flex-direction to 'column', whereas standard web CSS defaults to 'row'.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "c84e704b-24e0-5ed5-bc5f-1509b7df4cdb",
+          "prompt": "Which React hook is commonly used to perform side effects such as data fetching or subscriptions in a functional component?",
+          "options": [
+            {
+              "id": "A",
+              "text": "useEffect"
+            },
+            {
+              "id": "B",
+              "text": "useReducer"
+            },
+            {
+              "id": "C",
+              "text": "useRef"
+            },
+            {
+              "id": "D",
+              "text": "useState"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "useEffect lets you synchronize a component with external systems, handling data fetching, subscriptions, or manual DOM/native mutations.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "2a4e2a42-bd88-5561-9c4a-9c9ae311521c",
+          "prompt": "What is the purpose of the StyleSheet.create() API in React Native?",
+          "options": [
+            {
+              "id": "A",
+              "text": "It compiles styles into native CSS stylesheets at runtime in the browser engine."
+            },
+            {
+              "id": "B",
+              "text": "It enables type checking and optimizes style objects by sending them over the bridge by reference ID rather than raw objects."
+            },
+            {
+              "id": "C",
+              "text": "It automatically generates responsive media queries for tablet devices."
+            },
+            {
+              "id": "D",
+              "text": "It converts React Native styles into native Android XML layouts automatically."
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "StyleSheet.create() optimizes styles by allowing them to be referenced by an integer ID, reducing the cost of passing style objects across the bridge.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "ebe69058-3e82-5339-a0a8-730fc0f58af5",
+          "prompt": "Which component is used as a generic container in React Native, similar to a <div> in HTML?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Container"
+            },
+            {
+              "id": "B",
+              "text": "Box"
+            },
+            {
+              "id": "C",
+              "text": "View"
+            },
+            {
+              "id": "D",
+              "text": "Wrapper"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "The <View> component is the most fundamental building block for UI in React Native, serving a similar container role to <div>.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "cc3fd377-ab5e-5784-a628-329a18f09de2",
+          "prompt": "Which library is widely adopted as the standard navigation solution for modern React Native applications?",
+          "options": [
+            {
+              "id": "A",
+              "text": "React Navigation"
+            },
+            {
+              "id": "B",
+              "text": "Native Router"
+            },
+            {
+              "id": "C",
+              "text": "Expo Navigator"
+            },
+            {
+              "id": "D",
+              "text": "Redux Router"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "React Navigation is the most popular and community-standard routing and navigation library for React Native apps.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "db398f13-5152-5534-8746-8f609a21cada",
+          "prompt": "What is the function of the 'key' prop when rendering a list of components in React?",
+          "options": [
+            {
+              "id": "A",
+              "text": "It defines the CSS class name for styling"
+            },
+            {
+              "id": "B",
+              "text": "It helps React identify which items have changed, been added, or been removed for efficient DOM/native node reconciliation"
+            },
+            {
+              "id": "C",
+              "text": "It encrypts component props for security"
+            },
+            {
+              "id": "D",
+              "text": "It sets the accessibility label for screen readers"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Keys help React identify which items have changed, are added, or are removed, ensuring stable identities across re-renders.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "aec651d7-fd53-5fab-9c0c-6e77b52f9524",
+          "prompt": "You need to flatten a deeply nested array of items in JavaScript without using external libraries. Which approach is most idiomatic?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Array.prototype.flat() with an appropriate depth parameter"
+            },
+            {
+              "id": "B",
+              "text": "Using a recursive for-in loop over array indices"
+            },
+            {
+              "id": "C",
+              "text": "JSON.stringify followed by regex replacement"
+            },
+            {
+              "id": "D",
+              "text": "Array.prototype.join() followed by split()"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "The built-in Array.prototype.flat(depth) method creates a new array with all sub-array elements concatenated into it recursively up to the specified depth.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "6883b96f-3242-5e82-b912-ffb7bf5f3875",
+          "prompt": "In a React Native app, you want to handle hardware back button presses on Android to navigate back in a custom stack. Which API or hook combination is appropriate?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Listening to window.onpopstate event listeners"
+            },
+            {
+              "id": "B",
+              "text": "Using BackHandler from 'react-native' combined with useEffect"
+            },
+            {
+              "id": "C",
+              "text": "Using navigator.hardwareBackPress()"
+            },
+            {
+              "id": "D",
+              "text": "Setting up an AndroidManifest.xml intent filter in JavaScript"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "React Native provides the BackHandler module to detect hardware back button presses on Android, which can be cleanly added and removed inside useEffect.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "f9c85a95-ca11-5122-977d-635ea23683a8",
+          "prompt": "When optimizing a React Native screen that renders a complex list of items where each item has independent interactive state, what is the best practice to prevent unnecessary re-renders of list items?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Wrap every list item component in React.memo and ensure stable callback references using useCallback"
+            },
+            {
+              "id": "B",
+              "text": "Disable virtualization in FlatList"
+            },
+            {
+              "id": "C",
+              "text": "Store all item states in a single global Redux store without local state"
+            },
+            {
+              "id": "D",
+              "text": "Use inline arrow functions for all item event handlers"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "React.memo prevents re-renders when props haven't changed, and useCallback prevents handler references from changing on parent re-renders.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "5d81d141-c1f0-549a-b300-e41e41873e02",
+          "prompt": "Consider implementing a custom deep cloning function in JavaScript. Which edge case is hardest to handle correctly without a library?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Primitive boolean values"
+            },
+            {
+              "id": "B",
+              "text": "Circular references and special object types like Date, RegExp, and Map"
+            },
+            {
+              "id": "C",
+              "text": "Standard string properties"
+            },
+            {
+              "id": "D",
+              "text": "Array length properties"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Circular references cause infinite recursion in naive deep copy algorithms, and special built-in types require specific instantiation logic.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "132215df-99aa-5035-95a5-f18b780e8a9d",
+          "prompt": "When analyzing memory leaks in a JavaScript application, which scenario commonly causes closures to retain unneeded memory?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Using const instead of var for block scoping"
+            },
+            {
+              "id": "B",
+              "text": "A nested function referencing outer scope variables that remain reachable from a long-lived global or event listener reference"
+            },
+            {
+              "id": "C",
+              "text": "Calling Array.prototype.map() on large arrays"
+            },
+            {
+              "id": "D",
+              "text": "Exporting modules using ES6 export syntax"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Closures retain references to their lexical environment. If a closure is held by a long-lived object, variables in that scope cannot be garbage collected.",
+          "primary_skill_id": "mobile_app_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "a2d34500-085b-5f37-8b5c-293e1040128a",
+          "prompt": "An application experiences severe stuttering and dropped frames during rapid gesture-driven animations in React Native. What is the primary architectural trade-off to consider when deciding between the Animated library and Reanimated?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Animated runs entirely on the JS thread causing blocking, whereas Reanimated runs animations and event handling on the UI thread using worklets"
+            },
+            {
+              "id": "B",
+              "text": "Reanimated only supports iOS, while Animated supports Android"
+            },
+            {
+              "id": "C",
+              "text": "Animated requires native Swift/Kotlin compilation for every keyframe, whereas Reanimated uses pure CSS"
+            },
+            {
+              "id": "D",
+              "text": "There is no performance difference; Reanimated is merely a syntax wrapper around React Native's standard Animated API"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Libraries like Reanimated leverage UI-thread worklets to execute animations and gestures without crossing the JS-native bridge on every frame, avoiding JS thread congestion.",
+          "primary_skill_id": "mobile_app_developer_custom_f4da5c30224acebdbbd76358",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "profile_revision_id": "10d03f62-de16-4584-918f-ec8ffe0b0de6",
+    "confirmed_stack_id": "cefd7e1e-2dd6-4a96-9ac3-0a47927e25a4",
+    "skill_snapshot_id": "63507bc8-dbf6-469e-85c7-363422d305b4",
+    "baseline_attempt_id": "6900e5a9-a693-47e1-9cdf-400ebb0a4957",
+    "domain_id": "mobile_app_development",
+    "role_id": "mobile_app_developer",
+    "initial_difficulty": "BEGINNER"
+  },
+  "handoff_authorized": false,
+  "confidentiality": {
+    "answer_keys_in_active_attempt": false,
+    "answer_keys_in_start_response": false,
+    "result_refused_before_submission": true,
+    "cross_student_attempt_status": 404
+  }
+}

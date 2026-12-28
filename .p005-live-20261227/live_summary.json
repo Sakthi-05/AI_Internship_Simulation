@@ -1,0 +1,66 @@
+{
+  "status": "live_passed",
+  "provider_http_requests": 2,
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": 24
+    }
+  ],
+  "tokens": 26907,
+  "prompt_tokens": 17599,
+  "candidate_tokens": 9308,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 34,
+    "weighted_percentage": "32.3529",
+    "initial_difficulty": "BEGINNER"
+  },
+  "attempt_id": "afd6e580-b145-4474-8cdd-5e161546faeb",
+  "deadline_seconds": 1800.0,
+  "saved_answers": 18,
+  "progression_gate": {
+    "result_continue_status": 204,
+    "updated_eligibility_status": 200,
+    "framework_sprints": 4,
+    "framework_slots_per_sprint": 5,
+    "blueprint_generation_executed": false
+  }
+}

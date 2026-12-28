@@ -444,6 +444,35 @@ def owned_event(db: Session, workspace_id: UUID, event_id: UUID) -> WorkplaceEve
     return row
 
 
+def pending_notifications(db: Session, student: str, workspace_id: UUID) -> list[dict]:
+    """Read persisted obligations without reconciling, scheduling, or delivering events."""
+    workspace = owned_workspace(db, student, workspace_id)
+    if workspace.status in {"completed", "discontinued"}:
+        return []
+    rows = db.scalars(select(WorkplaceEvent).where(
+        WorkplaceEvent.workspace_id == workspace_id,
+        WorkplaceEvent.status.in_(("delivered", "deferred")),
+        WorkplaceEvent.delivered_at.is_not(None),
+        WorkplaceEvent.mode != "informational",
+    ).order_by(WorkplaceEvent.delivered_at.desc(), WorkplaceEvent.id))
+    return [
+        {
+            "id": row.id,
+            "sprint_number": row.sprint_number,
+            "event_type": row.specification.get("event_type"),
+            "agent_id": row.specification.get("agent_id"),
+            "action": row.specification.get("action"),
+            "competencies": (opportunity_plan(row) or {}).get("assigned_dimensions", []),
+            "recovery_target": recovery_target(row),
+            "acknowledged": row.acknowledged_at is not None,
+            "acknowledgement_hours": row.specification.get("acknowledgement_hours"),
+            "resolution_policy": row.specification.get("resolution_policy"),
+        }
+        for row in rows if row.specification
+        and not (row.mode == "acknowledgement" and row.acknowledged_at is not None)
+    ]
+
+
 def list_events(db: Session, student: str, workspace_id: UUID) -> dict:
     from app.services.internship_workplace_responses import cancel_superseded_changes, deliver_completed_responses
 

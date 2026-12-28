@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { chromium, expect, test } from "@playwright/test";
 
 const workspaceFixtures = {
@@ -5,6 +6,193 @@ const workspaceFixtures = {
   "/workplace/chat": { agents: [], messages: [], can_send: false, remaining: 0 },
   "/workplace/events": { events: [], eligible: false },
 };
+
+const additionalOperations = [
+  "baseline_generation", "blueprint_generation", "defence_questions", "task_evaluation",
+  "workplace_chat", "workplace_event", "workplace_response",
+].map((operation, index) => ({ operation, requests: 12 + index, retries: 4, unvalidated: 4,
+  tokens: index === 4 ? null : 18400 + index * 9300, average_ms: 840 + index * 268, published_operations: 5 }));
+const additionalOutcomes = additionalOperations.flatMap(row => [
+  { operation: row.operation, outcome: "validated", count: row.requests - 4 },
+  { operation: row.operation, outcome: "provider_success", count: 2 },
+  { operation: row.operation, outcome: "verification_rejected", count: 1 },
+  { operation: row.operation, outcome: "not_validated", count: 1 },
+]);
+const sampleWorkspaces = ["Frontend Developer", "Full Stack Developer", "Data Analyst", "Mobile App Developer"].flatMap((role, index) =>
+  Array.from({ length: index + 2 }, (_, n) => ({
+    id: `mock-workspace-${index}-${n}`, student: `Sample learner ${index + 1}–${n + 1}`, role, status: "active",
+    sprints: [1, 2, 3, 4].map(number => ({ number, status: number <= index ? "completed" : number === index + 1 ? "active" : "locked" })),
+    task_counts: { accepted: index * 5 + 2, locked: 18 - index * 5 }, coverage_blockers: [], recoverable: [],
+  })));
+
+test("student monitoring prefers canonical internship records and keeps initial difficulty separate", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "admin-fixture", role: "administrator", token: "synthetic",
+  })));
+  const record = {
+    id: "modern", project: "Community marketplace", role: "Full Stack Developer", status: "active",
+    current_sprint: 2, initial_difficulty: "INTERMEDIATE", current_difficulty: "ADVANCED",
+    stack: [{ technology_label: "React" }], approved_tasks: 5, task_total: 20, evaluation_count: 7,
+    sprints: [{ number: 1, status: "completed" }], satisfaction: "Neutral",
+    adaptations: [{ type: "Sprint", sequence: 1, difficulty: "ADVANCED", rationale: "Recorded recommendation" }],
+    competencies: [{ id: "communication", score: null }], competency_labels: { communication: "Communication" },
+  };
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/activity")) return route.fulfill({ json: { events: [] } });
+    if (path.endsWith("/internships-v2")) return route.fulfill({ json: { items: [{ ...record, title: record.project }] } });
+    if (path.endsWith("/students/example")) return route.fulfill({ json: {
+      profile: { name: "[Synthetic demo] Sample", role: record.role }, versioned: record,
+      baseline: { status: "finalized", score: 77.78, question_count: 24, answered_count: 24 },
+      baseline_skill_scores: { "Component Development": 63.64 }, competencies: {},
+      simulation_summary: { adaptive_transitions: [] }, feedback: {}, simulations: [],
+    } });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/admin/students/example");
+  await expect(page.getByText("Community marketplace", { exact: true })).toBeVisible();
+  await expect(page.getByText("5/20", { exact: true })).toBeVisible();
+  await expect(page.getByText("intermediate", { exact: true })).toBeVisible();
+  await expect(page.getByText("advanced", { exact: true })).toBeVisible();
+  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
+  await page.getByText("Latest cumulative competency assessment", { exact: false }).click();
+  await expect(page.getByText("Communication · Unassessed")).toBeVisible();
+  await page.getByRole("link", { name: "Baseline Assessment" }).click();
+  await expect(page.getByText("77.78%", { exact: true })).toBeVisible();
+  await expect(page.getByText("Recorded skill scores", { exact: true })).toBeVisible();
+});
+test("admin login lands directly in Mission Control", async ({ page }) => {
+  await page.route(url => url.pathname.startsWith("/api/"), route => {
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({ json: path === "/api/auth/login"
+      ? { access_token: "synthetic-admin-login", student_id: "admin-login", role: "admin" }
+      : path === "/api/admin/internships-v2" ? { counts: {}, items: [], operations: [], outcomes: [], audit: [] } : {} });
+  });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+  await expect(page.getByText("Open administration")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+});
+
+for (const viewport of [{ width: 1366, height: 768 }, { width: 1024, height: 768 }]) {
+test(`admin internship coverage and operations at ${viewport.width}px`, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  async function capture(name) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (viewport.width === 1366 && process.env.MC_SCREENSHOT_DIR) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.screenshot({ path: join(process.env.MC_SCREENSHOT_DIR, name + ".png"), fullPage: name.endsWith("monitoring") || name.endsWith("overview") });
+    }
+  }
+  await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
+    studentId: "fixture-admin", role: "administrator", token: "synthetic",
+  })));
+  await page.route(url => url.pathname.startsWith("/api/"), async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/admin/internships-v2") return route.fulfill({ json: {
+      counts: { active: 11, sprint_review: 5, completed: 8, paused: 2 },
+      operations: [{ operation: "final_synthesis", requests: 4, retries: 1, unvalidated: 0, tokens: 12500, average_ms: 1250 },
+        { operation: "task_generation", requests: 18, retries: 5, unvalidated: 3, tokens: 38620, average_ms: 2100 },
+        { operation: "sprint_assessment", requests: 9, retries: 2, unvalidated: 2, tokens: 24190, average_ms: 1740 }, ...additionalOperations],
+      outcomes: [{ operation: "final_synthesis", outcome: "validated", count: 4 },
+        { operation: "task_generation", outcome: "validated", count: 15 },
+        { operation: "task_generation", outcome: "provider_failure", count: 3 },
+        { operation: "sprint_assessment", outcome: "validated", count: 7 },
+        { operation: "sprint_assessment", outcome: "invalid_response", count: 2 }, ...additionalOutcomes],
+      audit: [{ id: "audit-1", occurred_at: "2026-07-15T00:00:00Z", action: "reconcile_timing", outcome: "success", reason: "Checked sprint timing" }],
+      items: [{ id: "fixture-workspace", student: "Synthetic student", status: "sprint_review",
+        baseline: 93.567, role: "Backend Developer", domain: "Web Development",
+        sprints: [1, 2, 3, 4].map(number => ({ number, status: "completed" })), task_counts: { accepted: 20 },
+        coverage_blockers: [{ code: "competency_coverage", competency: "backend_developer_custom_3a98",
+          label: "PostgreSQL data modelling" }], recoverable: [], report_available: false }, ...sampleWorkspaces],
+    } });
+    if (path === "/api/admin/dashboard") return route.fulfill({ json: {
+      total_students: 44, active_students: 32, baseline_completed: 29, simulations_in_progress: 12,
+      average_readiness: 74.35, average_competency: 78.6, students_needing_attention: 1,
+      attention_students: [{ student_id: "fixture-student", name: "Jordan Rivera", reasons: ["Sprint review pending"], readiness_score: 76 }],
+      students_completed_simulations: 10, assessments_completed: 36, feedback_reports: 24,
+    } });
+    if (path === "/api/admin/analytics") return route.fulfill({ json: {
+      readiness_distribution: [{ level: "emerging", count: 7 }, { level: "developing", count: 16 }, { level: "ready", count: 9 }],
+      difficulty_distribution: [{ difficulty: "beginner", count: 12 }, { difficulty: "intermediate", count: 9 }, { difficulty: "advanced", count: 5 }],
+      average_competencies: [{ competency: "Code quality", score: 83 }, { competency: "Problem solving", score: 74 }],
+      baseline_performance: [{ range: "60–79", count: 14 }, { range: "80–100", count: 10 }],
+      simulation_performance: [{ range: "60–79", count: 7 }, { range: "80–100", count: 19 }],
+    } });
+    if (path === "/api/admin/students") return route.fulfill({ json: {
+      students: [
+        { student_id: "fixture-student", name: "Jordan Rivera", email: "jordan@example.test", baseline_status: "completed", baseline_score: 82,
+          readiness_score: 76, competency_score: 81, internship_status: "sprint_review", recommended_difficulty: "intermediate", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
+        { student_id: "fixture-student-2", name: "Casey Morgan", email: "casey@example.test", baseline_status: "completed", baseline_score: 91,
+          readiness_score: 85, competency_score: 87, internship_status: "active", recommended_difficulty: "advanced", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
+        { student_id: "fixture-student-3", name: "Taylor Patel", email: "taylor@example.test", baseline_status: "not_started", internship_status: "not_started", overall_status: "Not Started" },
+      ], pagination: { total: 3, page: 1, pages: 1 },
+    } });
+    if (path === "/api/admin/students/fixture-student") return route.fulfill({ json: {
+      profile: { name: "Jordan Rivera", email: "jordan@example.test", registered_at: "2026-07-01T10:00:00Z", target_role: "Backend Developer" },
+      baseline: { status: "finalized", score: 82, answered_count: 24, question_count: 24, recommended_level: "intermediate",
+        completed_at: "2026-07-03T10:00:00Z", strengths: ["Schema design"], weaknesses: ["API design"] },
+      competencies: { baseline: { schema_design: 84, API_design: 76, testing: 81 }, current: { schema_design: 88, API_design: 82, testing: 85 } }, internship: null, simulations: [], simulation_summary: { count: 0, evaluations: [], adaptive_transitions: [], responses: [] },
+      feedback: {}, readiness: {},
+    } });
+    if (path.endsWith("/records")) return route.fulfill({ json: {
+      submissions: [{ id: "sub", task: "Persisted API task", version: 2, score: 85 }], workplace: [], reviews: [], reports: [],
+    } });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByText("Open administration")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Internship lifecycle", exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Readiness distribution/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Internship lifecycle/ })).toBeVisible();
+  await page.getByText("Legacy baseline and practical performance", { exact: true }).click();
+  await capture("mission-control-overview");
+  await page.getByRole("link", { name: "Students", exact: true }).click();
+  await expect(page.getByText("PostgreSQL data modelling", { exact: true })).toBeVisible();
+  await expect(page.getByText(/custom 3a98/)).toHaveCount(0);
+  await expect(page.getByRole("row").filter({ hasText: "Jordan Rivera" })).toBeVisible();
+  await capture("mission-control-students");
+  await page.getByText("Synthetic student", { exact: true }).click();
+  await expect(page.getByText(/93\.57%/)).toBeVisible();
+  await expect(page.getByText(/20 approved core tasks/)).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "Synthetic student" }).getByRole("button", { name: "Suspend access" }).click();
+  await expect(page.getByRole("dialog", { name: "suspend" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("row").filter({ hasText: "Jordan Rivera" }).getByRole("link", { name: "View profile" }).click();
+  await page.getByRole("link", { name: "Baseline Assessment" }).click();
+  await expect(page.getByText("82.00%", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Recorded skill scores/ })).toBeVisible();
+  await capture("mission-control-student-detail");
+  await page.getByRole("link", { name: "Submissions", exact: true }).click();
+  await expect(page.getByRole("cell", { name: "Persisted API task", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page).toHaveURL(/\/admin\/students\/fixture-student\/submissions$/);
+  await expect(page.getByRole("cell", { name: "Persisted API task", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "AI Monitoring" }).click();
+  await expect(page.getByRole("img", { name: /Request volume by operation/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Response outcome mix: 136 requests" })).toBeVisible();
+  await page.getByText("Detailed response reasons", { exact: true }).click();
+  await expect(page.getByRole("cell", { name: "verification rejected", exact: true }).first()).toBeVisible();
+  await page.getByText("Detailed response reasons", { exact: true }).click();
+  await capture("mission-control-ai-monitoring");
+  await page.getByRole("combobox", { name: /^Operation/ }).selectOption("final_synthesis");
+  await expect(page.locator(".mc-chart-key").getByText("Validated", { exact: true })).toBeVisible();
+  await page.getByRole("combobox", { name: /^Metric/ }).selectOption("tokens");
+  await expect(page.getByText("12,500", { exact: true }).first()).toBeVisible();
+  await page.getByRole("combobox", { name: /^Metric/ }).selectOption("average_ms");
+  await expect(page.getByText("1.25 s", { exact: true }).first()).toBeVisible();
+  await page.getByRole("link", { name: "Activity Logs" }).click();
+  await expect(page.getByText("Checked sprint timing")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+}
 
 test("accepted task shows the authoritative revised specification and change submission", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("aiwse:auth", JSON.stringify({
@@ -113,6 +301,7 @@ test("completed sprint explains workplace blocker, resolves it and unlocks the n
     studentId: "sprint-gate", role: "student", token: "synthetic",
   })));
   let stage = "blocked";
+  let deliveredToNotifications = false;
   let overdue = false;
   let defence = null;
   let evaluationAttempts = 0;
@@ -144,6 +333,11 @@ test("completed sprint explains workplace blocker, resolves it and unlocks the n
         sprints: [{ number: 1, overdue, elapsed_seconds: 20, remaining_seconds: overdue ? 0 : 100 }] } });
     }
     if (suffix === "/task") return route.fulfill({ json: stage === "next" ? { status: "eligible" } : null });
+    if (suffix === "/workplace/notifications") return route.fulfill({ json: deliveredToNotifications && event.status === "delivered" ? [{
+      id: event.id, sprint_number: 1, event_type: "requirement_clarification", agent_id: "manager",
+      competencies: ["communication"], acknowledgement_hours: 24, resolution_policy: "within_24_active_hours",
+      acknowledged: false, action: "Acknowledge these steps.",
+    }] : [] });
     if (suffix === "/workplace/events") return route.fulfill({ json: { events: [event], eligible: false } });
     if (suffix === "/workplace/events/ack/acknowledge") {
       event.status = "resolved";
@@ -168,7 +362,9 @@ test("completed sprint explains workplace blocker, resolves it and unlocks the n
         }
         stage = "next";
         defence = { ...defence, status: "reviewed", failure_kind: null, failure_code: null, competency_labels: {}, assessment: { review_performance: 90,
-          findings: [], sprint_competencies: [], cumulative_competencies: [], levels: { sprint: {}, cumulative: {} },
+          findings: [{ question_id: "q1", status: "demonstrated", feedback: "Explained request validation.",
+            answer_excerpts: ["The route validates the request before saving it."] }],
+          sprint_competencies: [], cumulative_competencies: [], levels: { sprint: {}, cumulative: {} },
           satisfaction: { category: "Neutral", reasons: [] }, learning: [], coverage_plan: [],
           adaptation: { difficulty: "INTERMEDIATE", rationale: "Progress demonstrated" } } };
       }
@@ -179,8 +375,20 @@ test("completed sprint explains workplace blocker, resolves it and unlocks the n
   await page.goto("/internships?workspace=sprint-gate&section=tasks");
   await expect(page.getByText("5 of 5 core tasks fully approved.")).toBeVisible();
   await expect(page.getByText("Acknowledgement required")).toBeVisible();
-  await page.getByRole("link", { name: "Open workplace inbox" }).click();
+  await expect(page.getByRole("button", { name: "Workplace notifications, 0 pending actions" })).toBeVisible();
+  deliveredToNotifications = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByRole("button", { name: "Workplace notifications, 1 pending action" }).click();
+  const notifications = page.getByRole("region", { name: "Pending workplace actions" });
+  await expect(notifications.getByText("Competency: communication")).toBeVisible();
+  await expect(notifications.getByText(/Acknowledge within 24 active hours/)).toBeVisible();
+  await notifications.getByRole("link").click();
+  await expect(page).toHaveURL(/view=inbox&event=ack/);
+  await expect(page.getByRole("button", { name: "Acknowledge event" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Workplace notifications, 1 pending action" })).toBeVisible();
   await page.getByRole("button", { name: "Acknowledge event" }).click();
+  await expect(page.getByRole("button", { name: "Workplace notifications, 0 pending actions" })).toBeVisible();
   await openWorkspaceSection(page, "Sprint reviews");
   await expect(page.getByRole("button", { name: "Prepare defence" })).toBeVisible();
   await expect(page.getByText(/sprint time budget is overdue/)).toBeVisible();
@@ -199,6 +407,9 @@ test("completed sprint explains workplace blocker, resolves it and unlocks the n
   await expect(page.getByText("demonstrated requires specific answer evidence")).toHaveCount(0);
   await expect(page.getByText("View saved Defence answers")).toBeVisible();
   await page.getByRole("button", { name: "Retry evaluation" }).click();
+  await expect(page.getByRole("heading", { name: "Question 1" })).toBeVisible();
+  await page.getByText("Cited passages from your answer").click();
+  await expect(page.getByText("The route validates the request before saving it.")).toBeVisible();
   await page.getByRole("link", { name: "Open Sprint 2 tasks" }).click();
   await expect(page.getByRole("button", { name: "Prepare task" })).toBeVisible();
   await page.reload();
@@ -229,9 +440,14 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
       revision: { id: "profile", role_label: "Full Stack Developer — Accessible Digital Services" },
     }] });
     if (path === "/api/students/me") return route.fulfill({ json: { full_name: "Synthetic Student", college: "Example College" } });
+    if (path === "/api/baseline-v2/pinned-attempt/result" && method === "GET") return route.fulfill({ json: {
+      attempt_id: "pinned-attempt", profile_revision_id: "profile",
+      score: { weighted_percentage: 75, weighted_earned: 36, weighted_maximum: 48, initial_difficulty: "BEGINNER",
+        raw: { total: 24, correct: 18, incorrect: 6, unanswered: 0 }, review: [], skill_observations: [] },
+    } });
     if (path.endsWith("/history")) return route.fulfill({ json: [{ id: "shell", title, status }] });
     if (suffix === "") return route.fulfill({ json: {
-      id: "shell", title, status, profile_revision_id: "profile", initial_difficulty: "BEGINNER",
+      id: "shell", title, status, profile_revision_id: "profile", baseline_attempt_id: "pinned-attempt", initial_difficulty: "BEGINNER",
       locked_stack: [{ technology_id: "react", technology_label: "React", purposes: [] }],
       blueprint: { title, scenario: "Coordinate library catalogue access.", technology_ids: ["react"],
         milestones, slots: [{ slot_id: "framework-slot-0-0", artifact_categories: ["project_readme"] }],
@@ -308,7 +524,7 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
   await draft.fill("An unsaved working draft");
   await page.screenshot({ path: testInfo.outputPath("workspace-tasks.png"), fullPage: true });
   await openWorkspaceSection(page, "Virtual workplace");
-  await expect(page.getByRole("heading", { name: "Workplace inbox" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Team chat" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("workspace-workplace.png"), fullPage: true });
   await page.goBack();
   await expect(draft).toHaveValue("An unsaved working draft");
@@ -329,6 +545,10 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
   await expect(page.getByRole("link", { name: title })).toHaveAttribute("aria-current", "page");
   await openWorkspaceSection(page, "Profile");
   await expect(page.getByText("Example College")).toBeVisible();
+  await openWorkspaceSection(page, "View Baseline Results");
+  await expect(page.getByText("75.00%")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue to internships" })).toHaveCount(0);
+  expect(reads).toContain("/api/baseline-v2/pinned-attempt/result");
   expect(coreReads()).toBe(beforeNavigation);
   expect(writes.every(path => path.endsWith("/draft"))).toBe(true);
   await openWorkspaceSection(page, "Project brief");
@@ -371,6 +591,7 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
   await expect(page.getByText(/system-unavailable opportunities. No student failure recorded/)).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("phase4-final-assessment.png"), fullPage: true });
   await openWorkspaceSection(page, "Performance");
+  await page.getByText(/Cumulative assessment through Sprint/).click();
   await expect(page.getByText("Code quality · 85/100", { exact: true })).toBeVisible();
   await expect(page.getByText("35/100 · Weak", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Low proficiency with sufficient evidence.").filter({ visible: true })).toBeVisible();
@@ -381,9 +602,11 @@ test("versioned shell preserves section URLs, drafts and Defence across navigati
   await expect(page.getByText(/Recorded review: accepted response. Test execution unverified/).filter({ visible: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("phase4-cumulative-assessment.png"), fullPage: true });
   await openWorkspaceSection(page, "Virtual workplace");
+  await page.getByRole("link", { name: "Workplace Inbox" }).click();
   await expect(page.getByText("35/100 · Weak", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("phase4-workplace-assessment.png"), fullPage: true });
   await openWorkspaceSection(page, "Performance");
+  await page.getByText(/Cumulative assessment through Sprint/).click();
   await expect(page.getByText("Catalogue design · 76/100", { exact: true })).toBeVisible();
 });
 
@@ -698,6 +921,18 @@ test("restores an in-flight alternative without replaying its request", async ({
     if (endpoint === "/eligibility") return route.fulfill({ json: eligible });
     if (endpoint === "/frameworks/frontend_developer") return route.fulfill({ json: framework });
     if (endpoint === "/blueprints") return route.fulfill({ json: [restoredProject, alternative] });
+    if (endpoint === "/blueprints/saved-alternative/retry") {
+      alternative.status = "verified";
+      alternative.blueprint = {
+        ...restoredProject.blueprint, title: "Equipment checkout",
+        business_domain: "Workshop inventory",
+        milestones: framework.sprints.map(sprint => ({
+          sprint_number: sprint.number, description: `Checkout milestone ${sprint.number}`,
+          deliverables: [`Checkout evidence ${sprint.number}`],
+        })),
+      };
+      return route.fulfill({ json: alternative });
+    }
     return route.fulfill({ json: [] });
   });
   await page.goto("/internships");
@@ -707,9 +942,22 @@ test("restores an in-flight alternative without replaying its request", async ({
   await expect(page.getByText("Preparing your alternative project…")).toBeVisible();
   await expect(page.getByRole("button", { name: "Accept & start internship" })).toBeDisabled();
   alternative.status = "failed";
+  alternative.failure_kind = "semantic";
+  alternative.retryable = true;
   await expect(page.getByRole("button", { name: "Retry alternative blueprint" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Request alternative project" })).toHaveCount(0);
   expect(writes).toEqual([]);
+  await expect(page.getByRole("alert")).toContainText("didn’t pass project verification");
+  await page.getByRole("button", { name: "Retry alternative blueprint" }).click();
+  await page.getByRole("radio", { name: /Equipment checkout/ }).check();
+  await expect(page.getByText("Workshop inventory")).toBeVisible();
+  const sprints = page.locator(".briefing-roadmap summary");
+  await expect(sprints).toHaveCount(4);
+  for (let index = 0; index < 4; index++) {
+    if (index > 0) await sprints.nth(index).click();
+    await expect(page.getByText(`Checkout evidence ${index + 1}`, { exact: true })).toBeVisible();
+  }
+  expect(writes).toEqual(["/blueprints/saved-alternative/retry"]);
 });
 
 test("renders the confirmed custom stack and framework, then tracks generation and retry", async ({ page }, testInfo) => {
@@ -1251,10 +1499,12 @@ test("workplace distinguishes chat restrictions and filters event history on mob
       agents: [{ id: "manager", name: "Manager" }, { id: "technical_lead", name: "Technical Lead" },
         { id: "quality_reviewer", name: "QA Engineer" }, { id: "peer", name: "Peer Teammate" }],
       messages: [{ id: "qa", agent_id: "quality_reviewer", status: "completed",
-        message: "How should I verify ownership?", reply: "Review both allowed and forbidden cases.", created_at: time, finished_at: time }],
+        message: "How should I verify ownership?", reply: "**Review both allowed and forbidden cases.**", created_at: time, finished_at: time }],
     } });
     if (suffix === "/workplace/events") return route.fulfill({ json: { eligible: status === "active", recovery: { unavailable: 1, required: status === "active", eligible: status === "active", missing: ["adaptability"] }, events: [
       { id: "resolved", sprint_number: 1, category: "light", status: "resolved",
+        delivered_at: time, resolved_at: time,
+        opportunity_plan: { assigned_dimensions: ["communication"] },
         specification: { mode: "informational", agent_id: "manager", event_type: "requirement_clarification", description: "Review the milestone." } },
       { id: "skipped", sprint_number: 2, category: "substantial", status: "skipped", failure_code: "event_references_invalid", system_unavailable: true },
       { id: "reserved", sprint_number: 3, category: "light", status: "reserved",
@@ -1265,11 +1515,18 @@ test("workplace distinguishes chat restrictions and filters event history on mob
   });
   await page.goto("/internships?workspace=workplace-audit&section=workplace");
   await expect(page.getByText("You have used all ten messages for this task.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare replacement assessment" })).toBeVisible();
-  await expect(page.getByText("Evidence still needed: adaptability.")).toBeVisible();
   await page.getByRole("button", { name: "QA Engineer" }).click();
   await expect(page.getByText("Review both allowed and forbidden cases.")).toBeVisible();
-  await expect(page.locator(`time[datetime="${time}"]`)).toHaveCount(2);
+  await expect(page.locator(`time[datetime="${time}"]:visible`)).toHaveCount(2);
+  await page.getByRole("link", { name: "Workplace Inbox" }).click();
+  await expect(page.getByRole("button", { name: "Prepare replacement assessment" })).toBeVisible();
+  await expect(page.getByText("Evidence still needed: adaptability.")).toBeVisible();
+  await page.getByText("requirement clarification").click();
+  const notice = page.locator("details").filter({ hasText: "Review the milestone." });
+  await expect(notice.getByText("Informational", { exact: true })).toBeVisible();
+  await expect(notice.getByText("No acknowledgement or response required.")).toBeVisible();
+  await expect(notice.locator("time")).toHaveCount(1);
+  await expect(notice.getByText("Planned competency opportunities", { exact: false })).toHaveCount(0);
   await page.getByLabel("Sprint", { exact: true }).selectOption("2");
   await page.getByLabel("Event status").selectOption("skipped");
   await page.getByText("substantial workplace event").click();
@@ -1281,6 +1538,7 @@ test("workplace distinguishes chat restrictions and filters event history on mob
   await expect(page.getByText("Assessment depends on demonstrated evidence.", { exact: false })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("link", { name: "Team Chat" }).click();
   await expect(page.getByRole("complementary", { name: "Team members" })).toBeVisible();
   status = "sprint_review";
   await page.reload();
@@ -1295,10 +1553,12 @@ test("passive timing outage recovers and never hides a finalized Defence retry",
   })));
   let timingUnavailable = false;
   let posted = 0;
+  let finishEvaluation;
+  const evaluationResponse = new Promise(resolve => { finishEvaluation = resolve; });
   const defence = { id: "defence", status: "evaluation_failed", failure_code: "invalid_assessment_contract",
     questions: [{ id: "q1", text: "Explain the transaction." }], answers: { q1: "Saved answer." },
     answer_revision: 5, accepted_work: [], server_time: new Date().toISOString() };
-  await page.route(url => url.pathname.startsWith("/api/"), route => {
+  await page.route(url => url.pathname.startsWith("/api/"), async route => {
     const suffix = new URL(route.request().url()).pathname.split("/workspaces/connectivity")[1];
     if (suffix === "") return route.fulfill({ json: {
       id: "connectivity", title: "Connectivity fixture", status: "sprint_review", locked_stack: [],
@@ -1314,6 +1574,7 @@ test("passive timing outage recovers and never hides a finalized Defence retry",
     if (suffix === "/sprints/3/defence/evaluate") {
       expect(route.request().method()).toBe("POST");
       posted++;
+      await evaluationResponse;
       return route.abort("connectionrefused");
     }
     if (suffix === "/task") return route.fulfill({ json: null });
@@ -1328,7 +1589,13 @@ test("passive timing outage recovers and never hides a finalized Defence retry",
   await expect(retry).toBeEnabled();
   await retry.click();
   await expect.poll(() => posted).toBe(1);
+  try {
+    await expect(page.getByText("Evaluating your saved answers and evidence.", { exact: false })).toBeVisible();
+  } finally {
+    finishEvaluation();
+  }
   await expect(retry).toBeEnabled();
+  await expect(page.getByText("Check saved status before retrying.", { exact: false })).toBeVisible();
   timingUnavailable = false;
   await expect(warning).toHaveCount(0);
   await expect(retry).toBeEnabled();

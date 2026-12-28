@@ -1,0 +1,66 @@
+warning: in the working copy of 'backend/alembic/env.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/api/routes/auth.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/api/routes/students.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/core/passwords.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/auth_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/baseline_generation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/internship_final_pdf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/requirements.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_custom_stack_coherence.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_stack_first_onboarding.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/Authentication.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/BaselineResults.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/InternshipWorkspaceShell.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/lib/internshipWorkspaceRoutes.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/tests/e2e/authentication.spec.js', LF will be replaced by CRLF the next time Git touches it
+ README.md                                          |  30 [32m+++[m[31m-[m
+ backend/.env.example                               |   3 [32m+[m[31m-[m
+ backend/alembic/env.py                             |   2 [32m+[m[31m-[m
+ backend/app/api/routes/auth.py                     |  38 [32m++++[m[31m-[m
+ backend/app/api/routes/students.py                 |   2 [32m+[m
+ backend/app/core/config.py                         |   7 [32m+[m[31m-[m
+ backend/app/core/passwords.py                      |   4 [32m+[m
+ backend/app/schemas/internship_blueprint.py        |  17 [32m+++[m
+ backend/app/services/ai/ai_service.py              |  90 [32m++++++[m[31m------[m
+ backend/app/services/auth_service.py               |  38 [32m++++[m[31m-[m
+ backend/app/services/baseline_generation.py        |  17 [32m++[m[31m-[m
+ backend/app/services/internship_blueprint.py       | 101 [32m++++++++++++[m[31m--[m
+ .../app/services/internship_blueprint_lifecycle.py |  31 [32m++++[m[31m-[m
+ backend/app/services/internship_defence.py         |  13 [32m+[m[31m-[m
+ backend/app/services/internship_final_pdf.py       |  58 [32m++++++[m[31m--[m
+ backend/app/services/internship_task_generation.py |  18 [32m++[m[31m-[m
+ backend/app/services/internship_workplace_chat.py  |   5 [32m+[m
+ backend/app/services/internship_workspace.py       |   3 [32m+[m
+ backend/app/services/stack_first_onboarding.py     |  10 [32m+[m[31m-[m
+ backend/app/services/stack_first_review.py         |  20 [32m++[m[31m-[m
+ backend/requirements.txt                           |   2 [32m+[m[31m-[m
+ backend/tests/test_baseline_generation.py          | 153 [32m++++++++++++++++++++[m[31m-[m
+ backend/tests/test_custom_stack_coherence.py       |  15 [32m++[m
+ backend/tests/test_internship_blueprints.py        | 142 [32m++++++++++++++++++[m[31m-[m
+ backend/tests/test_internship_defence.py           |  23 [32m+++[m[31m-[m
+ backend/tests/test_internship_submissions.py       |  48 [32m++++++[m[31m-[m
+ backend/tests/test_internship_workplace.py         |  21 [32m++[m[31m-[m
+ backend/tests/test_phase1_baseline_e2e.py          |  18 [32m++[m[31m-[m
+ backend/tests/test_phase1_persistence.py           |  27 [32m+++[m[31m-[m
+ backend/tests/test_review_provider_validation.py   |  24 [32m++[m[31m--[m
+ backend/tests/test_stack_first_onboarding.py       |   3 [32m+[m[31m-[m
+ backend/tests/test_technical_onboarding.py         |   1 [32m+[m
+ docker/docker-compose.yml                          |   5 [32m+[m[31m-[m
+ frontend/src/components/Authentication.jsx         |  13 [32m+[m[31m-[m
+ frontend/src/components/BaselineResults.jsx        |   4 [32m+[m[31m-[m
+ frontend/src/components/DomainStack.jsx            |   2 [32m+[m[31m-[m
+ frontend/src/components/InternshipAdmin.jsx        |  91 [32m+++++++++[m[31m---[m
+ frontend/src/components/InternshipDefence.jsx      |  22 [32m++[m[31m-[m
+ frontend/src/components/InternshipFinal.jsx        |  28 [32m++[m[31m--[m
+ frontend/src/components/InternshipSubmission.jsx   |  10 [32m+[m[31m-[m
+ frontend/src/components/InternshipWorkplace.jsx    |   3 [32m+[m[31m-[m
+ .../src/components/InternshipWorkspaceShell.jsx    |   3 [32m+[m[31m-[m
+ frontend/src/components/ProjectBriefing.jsx        |  32 [32m+++[m[31m--[m
+ .../src/components/WorkplaceCompetencyResults.jsx  |   8 [32m+[m[31m-[m
+ frontend/src/context/AuthContext.jsx               |  41 [32m+++[m[31m---[m
+ frontend/src/lib/internshipWorkspaceRoutes.js      |   2 [32m+[m[31m-[m
+ frontend/src/pages/Admin.jsx                       |  10 [32m+[m[31m-[m
+ frontend/src/pages/Internships.jsx                 |   7 [32m+[m
+ frontend/tests/e2e/authentication.spec.js          |  31 [32m+++++[m
+ frontend/tests/e2e/phase2-internships.spec.js      |  82 [32m++++++++++[m[31m-[m
+ 50 files changed, 1152 insertions(+), 226 deletions(-)

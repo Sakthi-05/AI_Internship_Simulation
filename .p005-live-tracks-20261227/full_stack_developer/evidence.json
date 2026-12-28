@@ -1,0 +1,2667 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "role_id": "full_stack_developer",
+  "domain_id": "web_development",
+  "assessment_version": "baseline-v2.3",
+  "student_email": "phase16-cbad70edcd14448facca661e5d14e97d@example.invalid",
+  "student_id": "26c907ee-1c1a-42a4-bc36-5312781677e7",
+  "profile_revision_id": "0bb3ce73-9b7e-4079-b794-53d877e81578",
+  "confirmed_technologies": [
+    {
+      "technology_id": "html",
+      "technology_label": "HTML"
+    },
+    {
+      "technology_id": "css",
+      "technology_label": "CSS"
+    },
+    {
+      "technology_id": "javascript",
+      "technology_label": "JavaScript"
+    },
+    {
+      "technology_id": "react",
+      "technology_label": "React"
+    },
+    {
+      "technology_id": "python",
+      "technology_label": "Python"
+    },
+    {
+      "technology_id": "fastapi",
+      "technology_label": "FastAPI"
+    },
+    {
+      "technology_id": "postgresql",
+      "technology_label": "PostgreSQL"
+    }
+  ],
+  "skills": [
+    {
+      "skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+      "name": "HTML proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "name": "CSS proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+      "name": "JavaScript proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+      "name": "React proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+      "name": "Python proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+      "name": "FastAPI proficiency"
+    },
+    {
+      "skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+      "name": "PostgreSQL proficiency"
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 3,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": 24
+    }
+  ],
+  "resumed_existing_attempt": false,
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 503,
+      "provider_status": "UNAVAILABLE",
+      "tokens": {},
+      "finish_reason": null,
+      "seconds": 2.828
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5729,
+        "candidatesTokenCount": 5349,
+        "totalTokenCount": 11078
+      },
+      "finish_reason": "STOP",
+      "seconds": 12.157
+    },
+    {
+      "request": 3,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "full_stack_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react",
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": 24
+    },
+    {
+      "request": 3,
+      "kind": "verification",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 12192,
+        "candidatesTokenCount": 2073,
+        "totalTokenCount": 14265
+      },
+      "finish_reason": "STOP",
+      "seconds": 5.0
+    }
+  ],
+  "allocation": {
+    "slots": [
+      {
+        "order": 1,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "e75d63d1-14a3-5131-b5f5-672c82d9af49",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 2,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "ace72dac-2759-5e07-98ad-fa0c9cc6b9c2",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 3,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "df4a0bf7-b4bb-53a0-923b-808a82204a93",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 4,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "f665c05d-e8fe-50bf-9749-907faf32b568",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 5,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "1ddb00bb-e55b-5330-88ab-ed93d8710d10",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 6,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "c40c2040-9005-5a94-a7e0-bdb1d08f78da",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 7,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "f5313a96-7b43-5a92-85e2-9ef28464c855",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 8,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "bbe49f50-205d-5af2-af46-c10925d370b7",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 9,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "32ef562b-563c-5e87-bc4e-2c968b721705",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 10,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "e818dd1a-3532-5602-8182-3226c32d0a0d",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 11,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "657edd11-45b1-5830-85ce-01bcb17a9f11",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 12,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "082e8df8-8ca8-5238-84dc-d54a7d4e9701",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 13,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "6a06c5dd-45d9-593e-b144-f4f93561a646",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 14,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "d05a9c31-b90e-572c-ad02-18d98aa1afce",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 15,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "5833ad25-4d2f-5b50-8afa-96227265cba9",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 16,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 7,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "769d9dbe-8961-5392-8dae-40b229d3dc91",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 17,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 7,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "41d2c257-e791-5b73-8a3f-dc82e13a7e85",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 18,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "1976f909-c350-5de2-8779-06929b1c9b2f",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 19,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "a9febfa6-dbc0-597b-a47b-33d8b45ea254",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 20,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "8ec55d52-61b5-5c87-8f31-fea23de8e51b",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 21,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 7,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "a7fd9cba-9026-5fc2-85b3-e325c7164691",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 22,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "34b973b3-f801-5aa0-98b1-1d7e10806fd6",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 23,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "216c89f0-6156-58c4-9524-4aa54c6b6515",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 24,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "full_stack_developer",
+          "skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "1d6dcaaa-034d-5e60-af8a-1e2397893b41",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      }
+    ],
+    "role_id": "full_stack_developer",
+    "coverage": {
+      "full_stack_developer_custom_11a4a60b518bf24989d48146": 4,
+      "full_stack_developer_custom_275976081ce1abf67779eb3c": 4,
+      "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7": 3,
+      "full_stack_developer_custom_6aee0e678a168eeae8df707e": 3,
+      "full_stack_developer_custom_a478b4566be5cb007a5d8ae5": 3,
+      "full_stack_developer_custom_e5e239560bc125a20ff2ac1f": 3,
+      "full_stack_developer_custom_eda71746c01c3f465ffd02b6": 4
+    },
+    "fingerprint": "ea5989b984604c37fc8f39159cf26d4c49e0fa8f9294a2e569d8be7c46e4963d",
+    "snapshot_id": "20cd0600-3d9c-4266-9b9f-f07ce01a655b",
+    "total_questions": 24,
+    "weighted_maximum": 34,
+    "allocation_version": "3.0.0",
+    "assessment_version": "baseline-v2.3",
+    "catalogue_versions": {
+      "catalogue_version": "1.0.0",
+      "skill_catalogue_version": "1.0.0",
+      "technology_catalogue_version": "1.1.0"
+    },
+    "complexity_distribution": {
+      "ANALYTICAL": 3,
+      "APPLICATION": 4,
+      "FOUNDATIONAL": 17
+    },
+    "importance_distribution": {
+      "CRITICAL": 18,
+      "INTERMEDIATE": 6
+    }
+  },
+  "snapshot_questions": [
+    {
+      "question_id": "e75d63d1-14a3-5131-b5f5-672c82d9af49",
+      "allocation_slot_id": "e75d63d1-14a3-5131-b5f5-672c82d9af49",
+      "display_order": 1,
+      "prompt": "Which HTML element is used to define the main content area of a document that is unique to the document?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<section>"
+        },
+        {
+          "id": "B",
+          "text": "<main>"
+        },
+        {
+          "id": "C",
+          "text": "<div>"
+        },
+        {
+          "id": "D",
+          "text": "<article>"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The <main> element represents the dominant content of the <body> of a document, containing content that is unique to that document.",
+      "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ace72dac-2759-5e07-98ad-fa0c9cc6b9c2",
+      "allocation_slot_id": "ace72dac-2759-5e07-98ad-fa0c9cc6b9c2",
+      "display_order": 2,
+      "prompt": "What is the correct HTML element for inserting a line break?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<lb>"
+        },
+        {
+          "id": "B",
+          "text": "<break>"
+        },
+        {
+          "id": "C",
+          "text": "<br>"
+        },
+        {
+          "id": "D",
+          "text": "<hr>"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The <br> tag inserts a single line break in text, such as an address or a poem.",
+      "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "df4a0bf7-b4bb-53a0-923b-808a82204a93",
+      "allocation_slot_id": "df4a0bf7-b4bb-53a0-923b-808a82204a93",
+      "display_order": 3,
+      "prompt": "Which CSS property is used to change the background color of an element?",
+      "options": [
+        {
+          "id": "A",
+          "text": "color"
+        },
+        {
+          "id": "B",
+          "text": "background-color"
+        },
+        {
+          "id": "C",
+          "text": "bg-color"
+        },
+        {
+          "id": "D",
+          "text": "fill-color"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The background-color property sets the background color of an element.",
+      "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f665c05d-e8fe-50bf-9749-907faf32b568",
+      "allocation_slot_id": "f665c05d-e8fe-50bf-9749-907faf32b568",
+      "display_order": 4,
+      "prompt": "In CSS, how do you select an element with the id 'header'?",
+      "options": [
+        {
+          "id": "A",
+          "text": ".header"
+        },
+        {
+          "id": "B",
+          "text": "#header"
+        },
+        {
+          "id": "C",
+          "text": "header"
+        },
+        {
+          "id": "D",
+          "text": "*header"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The hash symbol (#) is used in CSS to select elements by their id attribute.",
+      "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "1ddb00bb-e55b-5330-88ab-ed93d8710d10",
+      "allocation_slot_id": "1ddb00bb-e55b-5330-88ab-ed93d8710d10",
+      "display_order": 5,
+      "prompt": "Which keyword is used to declare a block-scoped variable in modern JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "var"
+        },
+        {
+          "id": "B",
+          "text": "let"
+        },
+        {
+          "id": "C",
+          "text": "val"
+        },
+        {
+          "id": "D",
+          "text": "dim"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The 'let' keyword declares a block-scoped local variable, optionally initializing it to a value.",
+      "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "c40c2040-9005-5a94-a7e0-bdb1d08f78da",
+      "allocation_slot_id": "c40c2040-9005-5a94-a7e0-bdb1d08f78da",
+      "display_order": 6,
+      "prompt": "What is the output of typeof null in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "\"null\""
+        },
+        {
+          "id": "B",
+          "text": "\"undefined\""
+        },
+        {
+          "id": "C",
+          "text": "\"object\""
+        },
+        {
+          "id": "D",
+          "text": "\"boolean\""
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Due to a historical bug in the initial implementation of JavaScript, typeof null returns \"object\".",
+      "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f5313a96-7b43-5a92-85e2-9ef28464c855",
+      "allocation_slot_id": "f5313a96-7b43-5a92-85e2-9ef28464c855",
+      "display_order": 7,
+      "prompt": "Which built-in method adds one or more elements to the end of an array and returns the new length of the array?",
+      "options": [
+        {
+          "id": "A",
+          "text": "push()"
+        },
+        {
+          "id": "B",
+          "text": "pop()"
+        },
+        {
+          "id": "C",
+          "text": "shift()"
+        },
+        {
+          "id": "D",
+          "text": "unshift()"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The push() method adds elements to the end of an array and returns the new length.",
+      "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "bbe49f50-205d-5af2-af46-c10925d370b7",
+      "allocation_slot_id": "bbe49f50-205d-5af2-af46-c10925d370b7",
+      "display_order": 8,
+      "prompt": "What is the primary mechanism for passing data from a parent component to a child component in React?",
+      "options": [
+        {
+          "id": "A",
+          "text": "State"
+        },
+        {
+          "id": "B",
+          "text": "Props"
+        },
+        {
+          "id": "C",
+          "text": "Redux"
+        },
+        {
+          "id": "D",
+          "text": "Refs"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Props are read-only properties passed from parent components to child components to configure them.",
+      "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "32ef562b-563c-5e87-bc4e-2c968b721705",
+      "allocation_slot_id": "32ef562b-563c-5e87-bc4e-2c968b721705",
+      "display_order": 9,
+      "prompt": "Which React hook is used to perform side effects in functional components?",
+      "options": [
+        {
+          "id": "A",
+          "text": "useState"
+        },
+        {
+          "id": "B",
+          "text": "useEffect"
+        },
+        {
+          "id": "C",
+          "text": "useContext"
+        },
+        {
+          "id": "D",
+          "text": "useReducer"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The useEffect hook lets you perform side effect operations such as data fetching, subscriptions, or manually changing the DOM.",
+      "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "e818dd1a-3532-5602-8182-3226c32d0a0d",
+      "allocation_slot_id": "e818dd1a-3532-5602-8182-3226c32d0a0d",
+      "display_order": 10,
+      "prompt": "What is JSX in the context of React?",
+      "options": [
+        {
+          "id": "A",
+          "text": "A JavaScript syntax extension that allows writing HTML-like code within JavaScript"
+        },
+        {
+          "id": "B",
+          "text": "A JSON parser for API responses"
+        },
+        {
+          "id": "C",
+          "text": "A CSS preprocessor for React applications"
+        },
+        {
+          "id": "D",
+          "text": "A package manager for React libraries"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "JSX stands for JavaScript XML and allows developers to write HTML elements in JavaScript and place them in the DOM without createElement() or appendChild().",
+      "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "657edd11-45b1-5830-85ce-01bcb17a9f11",
+      "allocation_slot_id": "657edd11-45b1-5830-85ce-01bcb17a9f11",
+      "display_order": 11,
+      "prompt": "Which keyword is used to define a function in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "func"
+        },
+        {
+          "id": "B",
+          "text": "define"
+        },
+        {
+          "id": "C",
+          "text": "def"
+        },
+        {
+          "id": "D",
+          "text": "function"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "In Python, functions are defined using the 'def' keyword followed by the function name and parentheses.",
+      "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "082e8df8-8ca8-5238-84dc-d54a7d4e9701",
+      "allocation_slot_id": "082e8df8-8ca8-5238-84dc-d54a7d4e9701",
+      "display_order": 12,
+      "prompt": "Which of the following is a mutable built-in data type in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "tuple"
+        },
+        {
+          "id": "B",
+          "text": "str"
+        },
+        {
+          "id": "C",
+          "text": "list"
+        },
+        {
+          "id": "D",
+          "text": "int"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Lists are mutable sequences in Python, meaning their elements can be modified after creation, unlike tuples, strings, and integers.",
+      "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "6a06c5dd-45d9-593e-b144-f4f93561a646",
+      "allocation_slot_id": "6a06c5dd-45d9-593e-b144-f4f93561a646",
+      "display_order": 13,
+      "prompt": "How do you start a single-line comment in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "//"
+        },
+        {
+          "id": "B",
+          "text": "/*"
+        },
+        {
+          "id": "C",
+          "text": "#"
+        },
+        {
+          "id": "D",
+          "text": "!--"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Python uses the hash character (#) to begin a single-line comment.",
+      "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "d05a9c31-b90e-572c-ad02-18d98aa1afce",
+      "allocation_slot_id": "d05a9c31-b90e-572c-ad02-18d98aa1afce",
+      "display_order": 14,
+      "prompt": "Which class is instantiated to create a FastAPI application instance?",
+      "options": [
+        {
+          "id": "A",
+          "text": "App"
+        },
+        {
+          "id": "B",
+          "text": "FastAPI"
+        },
+        {
+          "id": "C",
+          "text": "Router"
+        },
+        {
+          "id": "D",
+          "text": "Server"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A FastAPI application is created by instantiating the FastAPI class from the fastapi module.",
+      "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5833ad25-4d2f-5b50-8afa-96227265cba9",
+      "allocation_slot_id": "5833ad25-4d2f-5b50-8afa-96227265cba9",
+      "display_order": 15,
+      "prompt": "Which library does FastAPI use under the hood for data validation and settings management based on Python type hints?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Pydantic"
+        },
+        {
+          "id": "B",
+          "text": "Marshmallow"
+        },
+        {
+          "id": "C",
+          "text": "SQLAlchemy"
+        },
+        {
+          "id": "D",
+          "text": "Django ORM"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "FastAPI relies entirely on Pydantic for data validation, serialization, and settings management using standard Python type annotations.",
+      "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "769d9dbe-8961-5392-8dae-40b229d3dc91",
+      "allocation_slot_id": "769d9dbe-8961-5392-8dae-40b229d3dc91",
+      "display_order": 16,
+      "prompt": "Which SQL clause is used to filter records in a PostgreSQL query?",
+      "options": [
+        {
+          "id": "A",
+          "text": "FILTER BY"
+        },
+        {
+          "id": "B",
+          "text": "WHERE"
+        },
+        {
+          "id": "C",
+          "text": "HAVING"
+        },
+        {
+          "id": "D",
+          "text": "SEARCH"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The WHERE clause is used to extract only those records that fulfill a specified condition.",
+      "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "41d2c257-e791-5b73-8a3f-dc82e13a7e85",
+      "allocation_slot_id": "41d2c257-e791-5b73-8a3f-dc82e13a7e85",
+      "display_order": 17,
+      "prompt": "Which PostgreSQL data type is best suited for storing unique identifier keys generated automatically?",
+      "options": [
+        {
+          "id": "A",
+          "text": "VARCHAR"
+        },
+        {
+          "id": "B",
+          "text": "SERIAL or UUID"
+        },
+        {
+          "id": "C",
+          "text": "BOOLEAN"
+        },
+        {
+          "id": "D",
+          "text": "TEXT"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "SERIAL and UUID are standard PostgreSQL data types typically used for primary keys and unique identifiers.",
+      "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "1976f909-c350-5de2-8779-06929b1c9b2f",
+      "allocation_slot_id": "1976f909-c350-5de2-8779-06929b1c9b2f",
+      "display_order": 18,
+      "prompt": "You need to transform an array of numbers into a single aggregated sum using native JavaScript methods. Which method is most appropriate?",
+      "options": [
+        {
+          "id": "A",
+          "text": "map()"
+        },
+        {
+          "id": "B",
+          "text": "filter()"
+        },
+        {
+          "id": "C",
+          "text": "reduce()"
+        },
+        {
+          "id": "D",
+          "text": "forEach()"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The reduce() method executes a reducer function on each element of the array, resulting in a single output value.",
+      "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "a9febfa6-dbc0-597b-a47b-33d8b45ea254",
+      "allocation_slot_id": "a9febfa6-dbc0-597b-a47b-33d8b45ea254",
+      "display_order": 19,
+      "prompt": "When building a dynamic list in React, why is providing a unique 'key' prop to each child element important?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It ensures styling is applied correctly to each item."
+        },
+        {
+          "id": "B",
+          "text": "It helps React identify which items have changed, been added, or been removed, optimizing re-renders."
+        },
+        {
+          "id": "C",
+          "text": "It automatically sorts the list items alphabetically."
+        },
+        {
+          "id": "D",
+          "text": "It prevents memory leaks in useEffect hooks."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Keys help React reconcile the virtual DOM by tracking item identity across renders, improving rendering performance and preventing bugs.",
+      "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "8ec55d52-61b5-5c87-8f31-fea23de8e51b",
+      "allocation_slot_id": "8ec55d52-61b5-5c87-8f31-fea23de8e51b",
+      "display_order": 20,
+      "prompt": "How do you implement a list comprehension in Python to generate a list of even numbers from 0 to 9?",
+      "options": [
+        {
+          "id": "A",
+          "text": "[x for x in range(10) if x % 2 == 0]"
+        },
+        {
+          "id": "B",
+          "text": "{x for x in range(10) if x % 2 == 0}"
+        },
+        {
+          "id": "C",
+          "text": "(x for x in range(10) if x % 2 == 0)"
+        },
+        {
+          "id": "D",
+          "text": "[x in range(10) if x % 2 == 0]"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "List comprehensions in Python use square brackets with an expression, a for clause, and optional if conditions.",
+      "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "a7fd9cba-9026-5fc2-85b3-e325c7164691",
+      "allocation_slot_id": "a7fd9cba-9026-5fc2-85b3-e325c7164691",
+      "display_order": 21,
+      "prompt": "You need to retrieve paginated results from a PostgreSQL table named 'orders' starting from row 21 to 40. Which clause combination is correct?",
+      "options": [
+        {
+          "id": "A",
+          "text": "LIMIT 20 OFFSET 20"
+        },
+        {
+          "id": "B",
+          "text": "OFFSET 20 LIMIT 40"
+        },
+        {
+          "id": "C",
+          "text": "LIMIT 40 OFFSET 21"
+        },
+        {
+          "id": "D",
+          "text": "PAGE 2 SIZE 20"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "LIMIT specifies the number of rows to return (20 rows), and OFFSET skips the first N rows (skipping the first 20 rows starts at row 21).",
+      "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "34b973b3-f801-5aa0-98b1-1d7e10806fd6",
+      "allocation_slot_id": "34b973b3-f801-5aa0-98b1-1d7e10806fd6",
+      "display_order": 22,
+      "prompt": "When designing an accessible web application, what are the architectural trade-offs between using native semantic HTML elements versus relying entirely on ARIA roles in custom <div> structures?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Native elements provide built-in keyboard navigation, browser support, and screen reader behaviors, whereas ARIA attributes require manual JavaScript event handling and are prone to accessibility mismatch."
+        },
+        {
+          "id": "B",
+          "text": "ARIA roles automatically style elements faster than CSS, while semantic elements lack styling hooks."
+        },
+        {
+          "id": "C",
+          "text": "Native HTML elements cannot be modified by JavaScript frameworks, whereas ARIA roles bypass the virtual DOM."
+        },
+        {
+          "id": "D",
+          "text": "There are no trade-offs; ARIA roles fully replace all semantic HTML requirements in modern browsers."
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Native HTML elements come with robust, out-of-the-box accessibility features and browser behaviors. Overusing ARIA requires manually replicating keyboard management and state semantics, increasing maintenance overhead and error risk.",
+      "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "216c89f0-6156-58c4-9524-4aa54c6b6515",
+      "allocation_slot_id": "216c89f0-6156-58c4-9524-4aa54c6b6515",
+      "display_order": 23,
+      "prompt": "When structuring a large scale CSS architecture using methodologies like BEM (Block, Element, Modifier), how do you resolve specificity wars and ensure component encapsulation without native Shadow DOM?",
+      "options": [
+        {
+          "id": "A",
+          "text": "By nesting all selectors deeply inside ID selectors to guarantee uniqueness."
+        },
+        {
+          "id": "B",
+          "text": "By flattening selector chains, keeping specificity low and consistent, and relying on strict naming conventions to namespace rules."
+        },
+        {
+          "id": "C",
+          "text": "By appending !important to every CSS declaration."
+        },
+        {
+          "id": "D",
+          "text": "By using universal selectors for all layout components."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "BEM and similar methodologies advocate keeping CSS specificity flat and relying on explicit class names to prevent cascading side effects and specificity conflicts in large codebases.",
+      "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "1d6dcaaa-034d-5e60-af8a-1e2397893b41",
+      "allocation_slot_id": "1d6dcaaa-034d-5e60-af8a-1e2397893b41",
+      "display_order": 24,
+      "prompt": "You are designing a high-throughput FastAPI microservice that handles both CPU-bound cryptography tasks and asynchronous database I/O. What is the optimal architectural strategy regarding route definitions?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Define all routes as standard 'def' functions so FastAPI automatically runs them in a process pool."
+        },
+        {
+          "id": "B",
+          "text": "Define I/O-bound routes using 'async def' and offload CPU-bound tasks using run_in_executor or background task workers to avoid blocking the event loop."
+        },
+        {
+          "id": "C",
+          "text": "Define all routes as 'async def' to ensure maximum concurrency for CPU-bound computations."
+        },
+        {
+          "id": "D",
+          "text": "Disable Uvicorn workers and execute synchronous code directly inside the main thread."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "In FastAPI, 'async def' routes run directly on the single-threaded event loop. Blocking that loop with CPU-bound work freezes all concurrent requests. CPU-bound work must be offloaded using thread/process executors.",
+      "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    }
+  ],
+  "attempt_id": "18089d5b-6769-4c17-bc6c-908d6efbc68f",
+  "started_at": "2026-12-27T12:09:41.069697Z",
+  "deadline_at": "2026-12-27T12:39:41.069697Z",
+  "saved_selection_count": 18,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 34,
+    "weighted_percentage": "32.3529",
+    "initial_difficulty": "BEGINNER"
+  },
+  "result": {
+    "attempt_id": "18089d5b-6769-4c17-bc6c-908d6efbc68f",
+    "profile_revision_id": "0bb3ce73-9b7e-4079-b794-53d877e81578",
+    "skill_snapshot_id": "20cd0600-3d9c-4266-9b9f-f07ce01a655b",
+    "confirmed_stack_id": "b8f43326-0ebd-4512-9cb1-d56d5dbc4e49",
+    "assessment_version": "baseline-v2.3",
+    "scoring_version": "3.0.0",
+    "submission_reason": "early",
+    "started_at": "2026-12-27T17:39:41.069697+05:30",
+    "finalized_at": "2026-12-27T17:39:41.968578+05:30",
+    "score": {
+      "raw": {
+        "total": 24,
+        "correct": 11,
+        "incorrect": 7,
+        "unanswered": 6,
+        "accuracy_percentage": null
+      },
+      "raw_percentage": "45.8333",
+      "weighted_earned": 11,
+      "weighted_maximum": 34,
+      "weighted_percentage": "32.3529",
+      "complexity": {
+        "ANALYTICAL": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "APPLICATION": {
+          "total": 4,
+          "correct": 0,
+          "incorrect": 1,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "FOUNDATIONAL": {
+          "total": 17,
+          "correct": 11,
+          "incorrect": 6,
+          "unanswered": 0,
+          "accuracy_percentage": "64.7059"
+        }
+      },
+      "importance": {
+        "CRITICAL": {
+          "total": 18,
+          "correct": 7,
+          "incorrect": 7,
+          "unanswered": 4,
+          "accuracy_percentage": null
+        },
+        "OPTIONAL": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        },
+        "INTERMEDIATE": {
+          "total": 6,
+          "correct": 4,
+          "incorrect": 0,
+          "unanswered": 2,
+          "accuracy_percentage": null
+        }
+      },
+      "initial_difficulty": "BEGINNER",
+      "classification_explanation": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet. This is theoretical evidence for initial task difficulty.",
+      "skill_observations": [
+        {
+          "skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "assigned": 3,
+          "correct": 2,
+          "observation": "2 of 3 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 2,
+          "weighted_maximum": 5,
+          "weighted_percentage": "40.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "assigned": 3,
+          "correct": 2,
+          "observation": "2 of 3 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 2,
+          "weighted_maximum": 5,
+          "weighted_percentage": "40.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "assigned": 4,
+          "correct": 3,
+          "observation": "3 of 4 primary theoretical questions correct.",
+          "explanations": [
+            "The reduce() method executes a reducer function on each element of the array, resulting in a single output value."
+          ],
+          "weighted_earned": 3,
+          "weighted_maximum": 5,
+          "weighted_percentage": "60.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "assigned": 4,
+          "correct": 3,
+          "observation": "3 of 4 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 3,
+          "weighted_maximum": 5,
+          "weighted_percentage": "60.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "assigned": 4,
+          "correct": 1,
+          "observation": "1 of 4 primary theoretical questions correct.",
+          "explanations": [
+            "Lists are mutable sequences in Python, meaning their elements can be modified after creation, unlike tuples, strings, and integers.",
+            "Python uses the hash character (#) to begin a single-line comment."
+          ],
+          "weighted_earned": 1,
+          "weighted_maximum": 5,
+          "weighted_percentage": "20.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "assigned": 3,
+          "correct": 0,
+          "observation": "0 of 3 primary theoretical questions correct.",
+          "explanations": [
+            "A FastAPI application is created by instantiating the FastAPI class from the fastapi module.",
+            "FastAPI relies entirely on Pydantic for data validation, serialization, and settings management using standard Python type annotations."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 5,
+          "weighted_percentage": "0.0000"
+        },
+        {
+          "skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "assigned": 3,
+          "correct": 0,
+          "observation": "0 of 3 primary theoretical questions correct.",
+          "explanations": [
+            "The WHERE clause is used to extract only those records that fulfill a specified condition.",
+            "SERIAL and UUID are standard PostgreSQL data types typically used for primary keys and unique identifiers."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 4,
+          "weighted_percentage": "0.0000"
+        }
+      ],
+      "review": [
+        {
+          "question_id": "e75d63d1-14a3-5131-b5f5-672c82d9af49",
+          "prompt": "Which HTML element is used to define the main content area of a document that is unique to the document?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<section>"
+            },
+            {
+              "id": "B",
+              "text": "<main>"
+            },
+            {
+              "id": "C",
+              "text": "<div>"
+            },
+            {
+              "id": "D",
+              "text": "<article>"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The <main> element represents the dominant content of the <body> of a document, containing content that is unique to that document.",
+          "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "ace72dac-2759-5e07-98ad-fa0c9cc6b9c2",
+          "prompt": "What is the correct HTML element for inserting a line break?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<lb>"
+            },
+            {
+              "id": "B",
+              "text": "<break>"
+            },
+            {
+              "id": "C",
+              "text": "<br>"
+            },
+            {
+              "id": "D",
+              "text": "<hr>"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The <br> tag inserts a single line break in text, such as an address or a poem.",
+          "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "df4a0bf7-b4bb-53a0-923b-808a82204a93",
+          "prompt": "Which CSS property is used to change the background color of an element?",
+          "options": [
+            {
+              "id": "A",
+              "text": "color"
+            },
+            {
+              "id": "B",
+              "text": "background-color"
+            },
+            {
+              "id": "C",
+              "text": "bg-color"
+            },
+            {
+              "id": "D",
+              "text": "fill-color"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The background-color property sets the background color of an element.",
+          "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "f665c05d-e8fe-50bf-9749-907faf32b568",
+          "prompt": "In CSS, how do you select an element with the id 'header'?",
+          "options": [
+            {
+              "id": "A",
+              "text": ".header"
+            },
+            {
+              "id": "B",
+              "text": "#header"
+            },
+            {
+              "id": "C",
+              "text": "header"
+            },
+            {
+              "id": "D",
+              "text": "*header"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The hash symbol (#) is used in CSS to select elements by their id attribute.",
+          "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "1ddb00bb-e55b-5330-88ab-ed93d8710d10",
+          "prompt": "Which keyword is used to declare a block-scoped variable in modern JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "var"
+            },
+            {
+              "id": "B",
+              "text": "let"
+            },
+            {
+              "id": "C",
+              "text": "val"
+            },
+            {
+              "id": "D",
+              "text": "dim"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The 'let' keyword declares a block-scoped local variable, optionally initializing it to a value.",
+          "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "c40c2040-9005-5a94-a7e0-bdb1d08f78da",
+          "prompt": "What is the output of typeof null in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "\"null\""
+            },
+            {
+              "id": "B",
+              "text": "\"undefined\""
+            },
+            {
+              "id": "C",
+              "text": "\"object\""
+            },
+            {
+              "id": "D",
+              "text": "\"boolean\""
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Due to a historical bug in the initial implementation of JavaScript, typeof null returns \"object\".",
+          "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "f5313a96-7b43-5a92-85e2-9ef28464c855",
+          "prompt": "Which built-in method adds one or more elements to the end of an array and returns the new length of the array?",
+          "options": [
+            {
+              "id": "A",
+              "text": "push()"
+            },
+            {
+              "id": "B",
+              "text": "pop()"
+            },
+            {
+              "id": "C",
+              "text": "shift()"
+            },
+            {
+              "id": "D",
+              "text": "unshift()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "The push() method adds elements to the end of an array and returns the new length.",
+          "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "bbe49f50-205d-5af2-af46-c10925d370b7",
+          "prompt": "What is the primary mechanism for passing data from a parent component to a child component in React?",
+          "options": [
+            {
+              "id": "A",
+              "text": "State"
+            },
+            {
+              "id": "B",
+              "text": "Props"
+            },
+            {
+              "id": "C",
+              "text": "Redux"
+            },
+            {
+              "id": "D",
+              "text": "Refs"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "Props are read-only properties passed from parent components to child components to configure them.",
+          "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "32ef562b-563c-5e87-bc4e-2c968b721705",
+          "prompt": "Which React hook is used to perform side effects in functional components?",
+          "options": [
+            {
+              "id": "A",
+              "text": "useState"
+            },
+            {
+              "id": "B",
+              "text": "useEffect"
+            },
+            {
+              "id": "C",
+              "text": "useContext"
+            },
+            {
+              "id": "D",
+              "text": "useReducer"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The useEffect hook lets you perform side effect operations such as data fetching, subscriptions, or manually changing the DOM.",
+          "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "e818dd1a-3532-5602-8182-3226c32d0a0d",
+          "prompt": "What is JSX in the context of React?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A JavaScript syntax extension that allows writing HTML-like code within JavaScript"
+            },
+            {
+              "id": "B",
+              "text": "A JSON parser for API responses"
+            },
+            {
+              "id": "C",
+              "text": "A CSS preprocessor for React applications"
+            },
+            {
+              "id": "D",
+              "text": "A package manager for React libraries"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "JSX stands for JavaScript XML and allows developers to write HTML elements in JavaScript and place them in the DOM without createElement() or appendChild().",
+          "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "657edd11-45b1-5830-85ce-01bcb17a9f11",
+          "prompt": "Which keyword is used to define a function in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "func"
+            },
+            {
+              "id": "B",
+              "text": "define"
+            },
+            {
+              "id": "C",
+              "text": "def"
+            },
+            {
+              "id": "D",
+              "text": "function"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "In Python, functions are defined using the 'def' keyword followed by the function name and parentheses.",
+          "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "082e8df8-8ca8-5238-84dc-d54a7d4e9701",
+          "prompt": "Which of the following is a mutable built-in data type in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "tuple"
+            },
+            {
+              "id": "B",
+              "text": "str"
+            },
+            {
+              "id": "C",
+              "text": "list"
+            },
+            {
+              "id": "D",
+              "text": "int"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "Lists are mutable sequences in Python, meaning their elements can be modified after creation, unlike tuples, strings, and integers.",
+          "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "6a06c5dd-45d9-593e-b144-f4f93561a646",
+          "prompt": "How do you start a single-line comment in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "//"
+            },
+            {
+              "id": "B",
+              "text": "/*"
+            },
+            {
+              "id": "C",
+              "text": "#"
+            },
+            {
+              "id": "D",
+              "text": "!--"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "Python uses the hash character (#) to begin a single-line comment.",
+          "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "d05a9c31-b90e-572c-ad02-18d98aa1afce",
+          "prompt": "Which class is instantiated to create a FastAPI application instance?",
+          "options": [
+            {
+              "id": "A",
+              "text": "App"
+            },
+            {
+              "id": "B",
+              "text": "FastAPI"
+            },
+            {
+              "id": "C",
+              "text": "Router"
+            },
+            {
+              "id": "D",
+              "text": "Server"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "A FastAPI application is created by instantiating the FastAPI class from the fastapi module.",
+          "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "5833ad25-4d2f-5b50-8afa-96227265cba9",
+          "prompt": "Which library does FastAPI use under the hood for data validation and settings management based on Python type hints?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Pydantic"
+            },
+            {
+              "id": "B",
+              "text": "Marshmallow"
+            },
+            {
+              "id": "C",
+              "text": "SQLAlchemy"
+            },
+            {
+              "id": "D",
+              "text": "Django ORM"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "FastAPI relies entirely on Pydantic for data validation, serialization, and settings management using standard Python type annotations.",
+          "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "769d9dbe-8961-5392-8dae-40b229d3dc91",
+          "prompt": "Which SQL clause is used to filter records in a PostgreSQL query?",
+          "options": [
+            {
+              "id": "A",
+              "text": "FILTER BY"
+            },
+            {
+              "id": "B",
+              "text": "WHERE"
+            },
+            {
+              "id": "C",
+              "text": "HAVING"
+            },
+            {
+              "id": "D",
+              "text": "SEARCH"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "The WHERE clause is used to extract only those records that fulfill a specified condition.",
+          "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "41d2c257-e791-5b73-8a3f-dc82e13a7e85",
+          "prompt": "Which PostgreSQL data type is best suited for storing unique identifier keys generated automatically?",
+          "options": [
+            {
+              "id": "A",
+              "text": "VARCHAR"
+            },
+            {
+              "id": "B",
+              "text": "SERIAL or UUID"
+            },
+            {
+              "id": "C",
+              "text": "BOOLEAN"
+            },
+            {
+              "id": "D",
+              "text": "TEXT"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "SERIAL and UUID are standard PostgreSQL data types typically used for primary keys and unique identifiers.",
+          "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "1976f909-c350-5de2-8779-06929b1c9b2f",
+          "prompt": "You need to transform an array of numbers into a single aggregated sum using native JavaScript methods. Which method is most appropriate?",
+          "options": [
+            {
+              "id": "A",
+              "text": "map()"
+            },
+            {
+              "id": "B",
+              "text": "filter()"
+            },
+            {
+              "id": "C",
+              "text": "reduce()"
+            },
+            {
+              "id": "D",
+              "text": "forEach()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "The reduce() method executes a reducer function on each element of the array, resulting in a single output value.",
+          "primary_skill_id": "full_stack_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "a9febfa6-dbc0-597b-a47b-33d8b45ea254",
+          "prompt": "When building a dynamic list in React, why is providing a unique 'key' prop to each child element important?",
+          "options": [
+            {
+              "id": "A",
+              "text": "It ensures styling is applied correctly to each item."
+            },
+            {
+              "id": "B",
+              "text": "It helps React identify which items have changed, been added, or been removed, optimizing re-renders."
+            },
+            {
+              "id": "C",
+              "text": "It automatically sorts the list items alphabetically."
+            },
+            {
+              "id": "D",
+              "text": "It prevents memory leaks in useEffect hooks."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Keys help React reconcile the virtual DOM by tracking item identity across renders, improving rendering performance and preventing bugs.",
+          "primary_skill_id": "full_stack_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "8ec55d52-61b5-5c87-8f31-fea23de8e51b",
+          "prompt": "How do you implement a list comprehension in Python to generate a list of even numbers from 0 to 9?",
+          "options": [
+            {
+              "id": "A",
+              "text": "[x for x in range(10) if x % 2 == 0]"
+            },
+            {
+              "id": "B",
+              "text": "{x for x in range(10) if x % 2 == 0}"
+            },
+            {
+              "id": "C",
+              "text": "(x for x in range(10) if x % 2 == 0)"
+            },
+            {
+              "id": "D",
+              "text": "[x in range(10) if x % 2 == 0]"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "List comprehensions in Python use square brackets with an expression, a for clause, and optional if conditions.",
+          "primary_skill_id": "full_stack_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "a7fd9cba-9026-5fc2-85b3-e325c7164691",
+          "prompt": "You need to retrieve paginated results from a PostgreSQL table named 'orders' starting from row 21 to 40. Which clause combination is correct?",
+          "options": [
+            {
+              "id": "A",
+              "text": "LIMIT 20 OFFSET 20"
+            },
+            {
+              "id": "B",
+              "text": "OFFSET 20 LIMIT 40"
+            },
+            {
+              "id": "C",
+              "text": "LIMIT 40 OFFSET 21"
+            },
+            {
+              "id": "D",
+              "text": "PAGE 2 SIZE 20"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "LIMIT specifies the number of rows to return (20 rows), and OFFSET skips the first N rows (skipping the first 20 rows starts at row 21).",
+          "primary_skill_id": "full_stack_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "34b973b3-f801-5aa0-98b1-1d7e10806fd6",
+          "prompt": "When designing an accessible web application, what are the architectural trade-offs between using native semantic HTML elements versus relying entirely on ARIA roles in custom <div> structures?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Native elements provide built-in keyboard navigation, browser support, and screen reader behaviors, whereas ARIA attributes require manual JavaScript event handling and are prone to accessibility mismatch."
+            },
+            {
+              "id": "B",
+              "text": "ARIA roles automatically style elements faster than CSS, while semantic elements lack styling hooks."
+            },
+            {
+              "id": "C",
+              "text": "Native HTML elements cannot be modified by JavaScript frameworks, whereas ARIA roles bypass the virtual DOM."
+            },
+            {
+              "id": "D",
+              "text": "There are no trade-offs; ARIA roles fully replace all semantic HTML requirements in modern browsers."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Native HTML elements come with robust, out-of-the-box accessibility features and browser behaviors. Overusing ARIA requires manually replicating keyboard management and state semantics, increasing maintenance overhead and error risk.",
+          "primary_skill_id": "full_stack_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "ANALYTICAL",
+          "importance": "INTERMEDIATE",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "216c89f0-6156-58c4-9524-4aa54c6b6515",
+          "prompt": "When structuring a large scale CSS architecture using methodologies like BEM (Block, Element, Modifier), how do you resolve specificity wars and ensure component encapsulation without native Shadow DOM?",
+          "options": [
+            {
+              "id": "A",
+              "text": "By nesting all selectors deeply inside ID selectors to guarantee uniqueness."
+            },
+            {
+              "id": "B",
+              "text": "By flattening selector chains, keeping specificity low and consistent, and relying on strict naming conventions to namespace rules."
+            },
+            {
+              "id": "C",
+              "text": "By appending !important to every CSS declaration."
+            },
+            {
+              "id": "D",
+              "text": "By using universal selectors for all layout components."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "BEM and similar methodologies advocate keeping CSS specificity flat and relying on explicit class names to prevent cascading side effects and specificity conflicts in large codebases.",
+          "primary_skill_id": "full_stack_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "ANALYTICAL",
+          "importance": "INTERMEDIATE",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "1d6dcaaa-034d-5e60-af8a-1e2397893b41",
+          "prompt": "You are designing a high-throughput FastAPI microservice that handles both CPU-bound cryptography tasks and asynchronous database I/O. What is the optimal architectural strategy regarding route definitions?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Define all routes as standard 'def' functions so FastAPI automatically runs them in a process pool."
+            },
+            {
+              "id": "B",
+              "text": "Define I/O-bound routes using 'async def' and offload CPU-bound tasks using run_in_executor or background task workers to avoid blocking the event loop."
+            },
+            {
+              "id": "C",
+              "text": "Define all routes as 'async def' to ensure maximum concurrency for CPU-bound computations."
+            },
+            {
+              "id": "D",
+              "text": "Disable Uvicorn workers and execute synchronous code directly inside the main thread."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "In FastAPI, 'async def' routes run directly on the single-threaded event loop. Blocking that loop with CPU-bound work freezes all concurrent requests. CPU-bound work must be offloaded using thread/process executors.",
+          "primary_skill_id": "full_stack_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "profile_revision_id": "0bb3ce73-9b7e-4079-b794-53d877e81578",
+    "confirmed_stack_id": "b8f43326-0ebd-4512-9cb1-d56d5dbc4e49",
+    "skill_snapshot_id": "20cd0600-3d9c-4266-9b9f-f07ce01a655b",
+    "baseline_attempt_id": "18089d5b-6769-4c17-bc6c-908d6efbc68f",
+    "domain_id": "web_development",
+    "role_id": "full_stack_developer",
+    "initial_difficulty": "BEGINNER"
+  },
+  "handoff_authorized": false,
+  "confidentiality": {
+    "answer_keys_in_active_attempt": false,
+    "answer_keys_in_start_response": false,
+    "result_refused_before_submission": true,
+    "cross_student_attempt_status": 404
+  }
+}

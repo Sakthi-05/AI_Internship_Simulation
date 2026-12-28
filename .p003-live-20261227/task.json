@@ -1,0 +1,87 @@
+{
+  "title": "Establish Frontend Project Foundation",
+  "workplace_context": "The Community Craft Bazaar non-profit organization connects local artisans with patrons through digital storefronts. As a frontend developer intern, you will build the web application interface using React, HTML, CSS, and JavaScript to empower artisans to manage listings and patrons to discover handcrafted goods.",
+  "objective": "Set up the frontend project structure using Vite and React with clean configuration files and a runnable application shell.",
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "description": "Initialize a React application structure using Vite with configured entry points and supporting semantic HTML landmarks."
+    },
+    {
+      "id": "REQ-02",
+      "description": "Implement a modular CSS styling layout supporting responsive viewports and reusable UI component foundations."
+    }
+  ],
+  "deliverable": "A ZIP archive containing the source code for the runnable React application shell, configuration files, and project README.",
+  "implementation_outcomes": [
+    "Configured Vite project with React plugin and working build setup",
+    "Semantic HTML page landmarks establishing accessible document structure",
+    "Reusable UI component and layout framework supporting responsive viewports",
+    "Project documentation detailing local installation and execution steps"
+  ],
+  "constraints": [
+    "Use Vite, React, modern JavaScript (ES6+), HTML5, and CSS3.",
+    "Ensure all source code files use UTF-8 encoding.",
+    "Do not include external backend services or production hosting configurations."
+  ],
+  "prerequisites": [
+    "Node.js runtime and npm installed locally",
+    "Modern web browser for local development and review"
+  ],
+  "dependency_version_ids": [],
+  "skill_ids": [],
+  "competency_ids": [
+    "TC08"
+  ],
+  "technology_ids": [
+    "html",
+    "css",
+    "javascript",
+    "react"
+  ],
+  "artifact_categories": [
+    "project_readme",
+    "source_code"
+  ],
+  "difficulty": "BEGINNER",
+  "expected_hours": [
+    2,
+    4
+  ],
+  "submission_format": "zip",
+  "criteria": [
+    {
+      "id": "CRT-01",
+      "classification": "mandatory",
+      "description": "Verify that the Vite configuration and package manifest correctly define dependencies and scripts for building the React application.",
+      "expected_evidence": "Inspect package.json and vite.config.js files for valid configuration and React plugin setup.",
+      "requirement_id": "REQ-01",
+      "skill_id": null
+    },
+    {
+      "id": "CRT-02",
+      "classification": "mandatory",
+      "description": "Verify that the application shell renders semantic HTML landmarks including header, main, and footer sections.",
+      "expected_evidence": "Inspect index.html and root React component source files for semantic landmark tags.",
+      "requirement_id": "REQ-01",
+      "skill_id": null
+    },
+    {
+      "id": "CRT-03",
+      "classification": "mandatory",
+      "description": "Verify that CSS stylesheets provide a responsive layout foundation and style base UI components cleanly.",
+      "expected_evidence": "Inspect CSS module or stylesheet files for responsive rules and layout styling.",
+      "requirement_id": "REQ-02",
+      "skill_id": null
+    },
+    {
+      "id": "CRT-04",
+      "classification": "improvement",
+      "description": "Ensure the project README provides clear, concise instructions for installing dependencies and running the local development server.",
+      "expected_evidence": "Inspect the project README.md file for setup guidance and project description.",
+      "requirement_id": "REQ-01",
+      "skill_id": null
+    }
+  ],
+  "clarification_boundaries": "All work is performed locally using static source artifacts. Do not assume or require live test execution, container orchestration, or external cloud deployment services."
+}

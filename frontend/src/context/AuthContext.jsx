@@ -10,29 +10,38 @@ function persist(next) {
   return next;
 }
 
+function storedSession(raw) {
+  try {
+    const session = JSON.parse(raw);
+    return session?.token && session?.studentId ? session : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const stored = raw ? JSON.parse(raw) : null;
-      if (!stored?.token || !stored?.studentId) {
-        localStorage.removeItem(STORAGE_KEY);
-        setAuthToken(null);
-        return null;
-      }
-      // Restore the interceptor token before child effects issue authenticated requests.
-      setAuthToken(stored.token);
-      return stored;
-    } catch {
-      localStorage.removeItem(STORAGE_KEY);
-      setAuthToken(null);
-      return null;
-    }
+    const stored = storedSession(localStorage.getItem(STORAGE_KEY));
+    if (!stored) localStorage.removeItem(STORAGE_KEY);
+    // Restore the interceptor token before child effects issue authenticated requests.
+    setAuthToken(stored?.token || null);
+    return stored;
   });
 
   useEffect(() => {
     setAuthToken(auth?.token || null);
   }, [auth]);
+
+  useEffect(() => {
+    const syncSession = event => {
+      if (event.storageArea !== localStorage || (event.key !== null && event.key !== STORAGE_KEY)) return;
+      const next = storedSession(localStorage.getItem(STORAGE_KEY));
+      setAuthToken(next?.token || null);
+      setAuth(next);
+    };
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, []);
 
   useEffect(() => {
     setAuthFailureHandler((error) => {

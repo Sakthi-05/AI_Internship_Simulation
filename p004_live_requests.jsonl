@@ -1,0 +1,30 @@
+{"role": "frontend_developer", "stage": "goal", "request": 1, "dispatch": true}
+{"role": "frontend_developer", "stage": "goal", "request": 1, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 248, "candidatesTokenCount": 39, "totalTokenCount": 287}, "seconds": 1.25}
+{"role": "frontend_developer", "stage": "goal", "api_status": 200, "result": "approved", "requests": 1, "failure": null}
+{"role": "frontend_developer", "stage": "invalid_custom", "api_status": 200, "result": "rejected", "requests": 0, "failure": null}
+{"role": "frontend_developer", "stage": "valid_custom", "request": 2, "dispatch": true}
+{"role": "frontend_developer", "stage": "valid_custom", "request": 2, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 2088, "candidatesTokenCount": 612, "totalTokenCount": 2700}, "seconds": 3.062}
+{"role": "frontend_developer", "stage": "valid_custom", "api_status": 200, "result": "requires_revision", "requests": 1, "failure": null}
+{"role": "backend_developer", "stage": "goal", "request": 3, "dispatch": true}
+{"role": "backend_developer", "stage": "goal", "request": 3, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 251, "candidatesTokenCount": 30, "totalTokenCount": 281}, "seconds": 1.828}
+{"role": "backend_developer", "stage": "goal", "api_status": 200, "result": "approved", "requests": 1, "failure": null}
+{"role": "backend_developer", "stage": "invalid_custom", "api_status": 200, "result": "rejected", "requests": 0, "failure": null}
+{"role": "backend_developer", "stage": "valid_custom", "request": 4, "dispatch": true}
+{"role": "backend_developer", "stage": "valid_custom", "request": 4, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 2004, "candidatesTokenCount": 636, "totalTokenCount": 2640}, "seconds": 3.734}
+{"role": "backend_developer", "stage": "valid_custom", "request": 5, "dispatch": true}
+{"role": "backend_developer", "stage": "valid_custom", "request": 5, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 992, "candidatesTokenCount": 57, "totalTokenCount": 1049}, "seconds": 1.375}
+{"role": "backend_developer", "stage": "valid_custom", "api_status": 200, "result": "accepted", "requests": 2, "failure": null}
+{"role": "backend_developer", "stage": "setup", "finalized": true, "technologies": [{"technology_id": "python", "technology_label": "Python", "purposes": ["server_language"]}, {"technology_id": "django", "technology_label": "Django", "purposes": ["server_api"]}, {"technology_id": "postgresql", "technology_label": "PostgreSQL", "purposes": ["server_persistence"]}], "skills": [{"id": "backend_developer_custom_2c3934ff670cbb1aa1384038", "name": "Python Backend Logic Implementation", "description": "Write and inspect Python source code to implement application features and business logic.", "technology_id": "python", "importance": "CRITICAL", "evidence": "source", "artifact_extension": "py"}, {"id": "backend_developer_custom_5656ae3b3b0c9621823bf9f4", "name": "Django REST API Development", "description": "Implement and review Django REST-style API endpoints and request handlers.", "technology_id": "django", "importance": "CRITICAL", "evidence": "source", "artifact_extension": "py"}, {"id": "backend_developer_custom_fca68eb9374f3081f8772844", "name": "PostgreSQL Relational Schema Management", "description": "Design and inspect relational database schemas and migrations.", "technology_id": "postgresql", "importance": "CRITICAL", "evidence": "schema", "artifact_extension": "sql"}, {"id": "backend_developer_custom_36a70720c94022c424ba8caa", "name": "Relational Query Optimization", "description": "Write and analyze SQL queries for data retrieval and manipulation.", "technology_id": "postgresql", "importance": "INTERMEDIATE", "evidence": "query", "artifact_extension": "sql"}, {"id": "backend_developer_custom_bb580349322704356ab1eeec", "name": "Backend Unit Testing", "description": "Write and inspect test source code to verify backend API endpoints and business logic.", "technology_id": "django", "importance": "INTERMEDIATE", "evidence": "tests_as_source", "artifact_extension": "py"}]}
+{"role": "full_stack_developer", "stage": "goal", "request": 6, "dispatch": true}
+{"role": "full_stack_developer", "stage": "goal", "request": 6, "http_status": 503, "provider_status": "UNAVAILABLE", "usage": {}, "seconds": 2.735}
+{"role": "full_stack_developer", "stage": "goal", "request": 7, "dispatch": true}
+{"role": "full_stack_developer", "stage": "goal", "request": 7, "http_status": 200, "provider_status": null, "usage": {"promptTokenCount": 255, "candidatesTokenCount": 31, "totalTokenCount": 286}, "seconds": 0.953}
+{"role": "full_stack_developer", "stage": "goal", "api_status": 200, "result": "approved", "requests": 2, "failure": null}
+{"role": "full_stack_developer", "stage": "invalid_custom", "api_status": 200, "result": "rejected", "requests": 0, "failure": null}
+{"role": "full_stack_developer", "stage": "valid_custom", "request": 8, "dispatch": true}
+{"role": "full_stack_developer", "stage": "valid_custom", "request": 8, "http_status": 503, "provider_status": "UNAVAILABLE", "usage": {}, "seconds": 1.656}
+{"role": "full_stack_developer", "stage": "valid_custom", "request": 9, "dispatch": true}
+{"role": "full_stack_developer", "stage": "valid_custom", "request": 9, "http_status": 503, "provider_status": "UNAVAILABLE", "usage": {}, "seconds": 2.016}
+{"role": "full_stack_developer", "stage": "valid_custom", "api_status": 503, "result": null, "requests": 2, "failure": "PROVIDER_UNAVAILABLE"}
+{"role": "data_analyst", "stage": "goal", "request": 10, "dispatch": true}
+{"role": "data_analyst", "stage": "goal", "request": 10, "http_status": 503, "provider_status": "UNAVAILABLE", "usage": {}, "seconds": 1.734}

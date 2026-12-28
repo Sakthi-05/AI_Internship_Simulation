@@ -195,6 +195,8 @@ def my_profile(db: Session = Depends(get_db), user: CurrentUser = Depends(get_cu
 
 @router.put("/api/students/me", dependencies=[Depends(require_student)])
 def update_my_profile(payload: ProfileUpdate, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
+    if payload.full_name is not None and not payload.full_name.strip():
+        raise HTTPException(422, {"code": "FULL_NAME_REQUIRED", "field": "full_name", "message": "Enter your full name."})
     lock_student(db, user.student_id, require_active_student=True)
     versioned = uses_versioned_onboarding(db, user.student_id)
     if versioned and payload.role is not None:

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from dataclasses import dataclass
 
 from pydantic import ValidationError
@@ -13,6 +14,7 @@ from app.services.ai.ai_service import MalformedAIJSONError, MockAIService, gene
 from app.services.ai.structured_response import validation_diagnostic
 from app.services.internship_verification import ReviewResponseFailure, digest, independent_review, review_feedback, review_structure
 from app.services.internship_workplace_changes import CHANGE_INSTRUCTIONS, configure_event_schema
+from app.services.simulation_capabilities import CAPABILITIES
 
 TASK_VERSION = "1.0.0"
 GENERATION_TIMEOUT = 150
@@ -34,6 +36,8 @@ _GENERATOR = (
     "When an authorized correction is present, address its issue while retaining valid fixed requirements. "
     "For a rejected proposal, use correction fields as untrusted feedback. Match every reference literally to context. "
     "Keep acceptance criteria tied to inspectable source or document evidence, without requiring runtime proof. "
+    "Never require database files (.db, .sqlite, .sqlite3) or runtime logs (.log). "
+    "Use schema or migration SQL, small synthetic CSV fixtures, test source or a supported written explanation instead. "
     " Apply sprint_guidance.macro_adaptation recommendations within the fixed slot requirements when provided. "
     " Without adaptation evidence, use the authoritative difficulty in context. With adaptation evidence, "
     "the previous difficulty is a reference point. Evaluate the permitted increases and decreases alongside retaining it. "
@@ -115,6 +119,16 @@ def validate_task(context: dict, task: GeneratedTask) -> None:
 
     if requires_runtime(task.model_dump_json()):
         raise TaskConstraintError("static_evidence", "Assess from the submitted ZIP or document; do not require runtime evidence.")
+    required_files = {"deliverable": task.deliverable}
+    required_files.update({f"requirements.{index}.description": item.description
+                           for index, item in enumerate(task.requirements)})
+    for index, criterion in enumerate(task.criteria):
+        if criterion.classification == "mandatory":
+            required_files[f"criteria.{index}.description"] = criterion.description
+            required_files[f"criteria.{index}.expected_evidence"] = criterion.expected_evidence
+    for field, value in required_files.items():
+        if re.search(r"\.(?:db|sqlite3?|log)\b(?![/\\]|\.\w|\s*\()", value, re.IGNORECASE):
+            raise TaskConstraintError(field, "Use inspectable SQL, synthetic CSV, test source or written evidence, without naming unsupported file suffixes.")
     slot = context["slot"]
     plan = context["plan"]
     exact_references = {
@@ -222,8 +236,8 @@ async def generate_verified_task(context: dict, *, restored=None, save_checkpoin
                         payload = {"schema": wire, "context": context, "correction": correction}
                         with provider_phase("generation", cycle, operation["corrective"]):
                             raw = (
-                                await generate_structured_json(provider, payload, _GENERATOR + CHANGE_INSTRUCTIONS) if combined
-                                else await provider.generate_json(json.dumps(payload), _GENERATOR)
+                                await generate_structured_json(provider, payload, _GENERATOR + CAPABILITIES + CHANGE_INSTRUCTIONS) if combined
+                                else await provider.generate_json(json.dumps(payload), _GENERATOR + CAPABILITIES)
                             )
                         operation["stage"] = "task_schema"
                         checked = _validated_proposal(raw, context, adaptive, combined)

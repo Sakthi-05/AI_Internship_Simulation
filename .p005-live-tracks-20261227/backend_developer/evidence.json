@@ -1,0 +1,2521 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "role_id": "backend_developer",
+  "domain_id": "web_development",
+  "assessment_version": "baseline-v2.3",
+  "student_email": "phase16-7905bfaeaf8947d0bb458174e87cbd63@example.invalid",
+  "student_id": "019fce7b-7e69-4d12-845b-81a2983a537d",
+  "profile_revision_id": "11318892-d317-4593-b9cf-f32ac13081ba",
+  "confirmed_technologies": [
+    {
+      "technology_id": "python",
+      "technology_label": "Python"
+    },
+    {
+      "technology_id": "fastapi",
+      "technology_label": "FastAPI"
+    },
+    {
+      "technology_id": "postgresql",
+      "technology_label": "PostgreSQL"
+    }
+  ],
+  "skills": [
+    {
+      "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "name": "Python proficiency"
+    },
+    {
+      "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "name": "FastAPI proficiency"
+    },
+    {
+      "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "name": "PostgreSQL proficiency"
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": 24
+    }
+  ],
+  "resumed_existing_attempt": false,
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5558,
+        "candidatesTokenCount": 5267,
+        "totalTokenCount": 10825
+      },
+      "finish_reason": "STOP",
+      "seconds": 12.062
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": 24
+    },
+    {
+      "request": 2,
+      "kind": "verification",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 11926,
+        "candidatesTokenCount": 2182,
+        "totalTokenCount": 14108
+      },
+      "finish_reason": "STOP",
+      "seconds": 4.985
+    }
+  ],
+  "allocation": {
+    "slots": [
+      {
+        "order": 1,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "d203338a-b791-592b-b3a9-d244eb387478",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 2,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "0e05814d-d258-5078-b8c9-a8ed3cd61488",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 3,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "76ad9683-1eb1-591f-9381-88a2d2d52140",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 4,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "95bc7ff2-2aa7-5af3-baef-10715a5674c4",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 5,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "5e799017-67c9-5d2e-8720-83e673fa153f",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 6,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "9c93a945-4d88-5bb3-a633-1f39d66f0713",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 7,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "da8bfa64-4859-5ded-a838-cb652dafb25a",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 8,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "46601f09-0ac6-544a-9d62-f59dfce7733a",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 9,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "f59ec8db-d478-59f5-a889-cf23fb1988ff",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 10,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "3f9ec051-d036-53a3-bd32-80c19bed40d8",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 11,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "0faffa47-6a6b-5edb-97d4-70fdc656dced",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 12,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "34a96ffc-1b1c-57bb-83c9-754c885a6f4b",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 13,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "613de216-0867-5d66-856d-029eccfbb119",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 14,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "86395830-dfc5-5645-a5ea-6e5fb81c123c",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 15,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "eeb75698-1fd6-5648-bf85-8903d3cc67c8",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 16,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "f80bd248-32e5-58a7-bc00-b6dcbf736a54",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 17,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "b3492749-37c3-53d0-a40d-cf85032c386f",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 18,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "af179c61-2a46-51f0-841d-b8eaf2e9cd50",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 19,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "3aa1421c-2a70-5345-b50f-654acc49586e",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 20,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "4e26cdad-ca52-5a9f-a16e-b346180049af",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 21,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "76ebaecb-20e1-51b4-b3e3-ce59fd3533fb",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 22,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "eb8361cf-530f-522b-8203-e1c8061bc0aa",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 23,
+        "skill": {
+          "name": "FastAPI proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "importance": "CRITICAL",
+          "description": "Implement FastAPI routes, dependency injection and request models.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "fastapi",
+          "technology_label": "FastAPI",
+          "assessment_weight": 3
+        },
+        "slot_id": "7a78d991-e891-5da6-921c-d3a0555ba9e0",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 24,
+        "skill": {
+          "name": "PostgreSQL proficiency",
+          "role_id": "backend_developer",
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "importance": "CRITICAL",
+          "description": "Implement relational persistence with PostgreSQL queries, constraints and transactions.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "postgresql",
+          "technology_label": "PostgreSQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "43d8981b-08a6-5453-b6d6-907520814590",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      }
+    ],
+    "role_id": "backend_developer",
+    "coverage": {
+      "backend_developer_custom_11a4a60b518bf24989d48146": 8,
+      "backend_developer_custom_6aee0e678a168eeae8df707e": 8,
+      "backend_developer_custom_a478b4566be5cb007a5d8ae5": 8
+    },
+    "fingerprint": "33075a85847747fd4d811dfb746a45e9eeb82a2bc8817689cd5d763627709f97",
+    "snapshot_id": "e96c1e38-643f-41ce-bfcd-a570f3a2d7ad",
+    "total_questions": 24,
+    "weighted_maximum": 33,
+    "allocation_version": "3.0.0",
+    "assessment_version": "baseline-v2.3",
+    "catalogue_versions": {
+      "catalogue_version": "1.0.0",
+      "skill_catalogue_version": "1.0.0",
+      "technology_catalogue_version": "1.1.0"
+    },
+    "complexity_distribution": {
+      "ANALYTICAL": 3,
+      "APPLICATION": 3,
+      "FOUNDATIONAL": 18
+    },
+    "importance_distribution": {
+      "CRITICAL": 24
+    }
+  },
+  "snapshot_questions": [
+    {
+      "question_id": "d203338a-b791-592b-b3a9-d244eb387478",
+      "allocation_slot_id": "d203338a-b791-592b-b3a9-d244eb387478",
+      "display_order": 1,
+      "prompt": "Which of the following built-in Python data types is mutable?",
+      "options": [
+        {
+          "id": "A",
+          "text": "tuple"
+        },
+        {
+          "id": "B",
+          "text": "list"
+        },
+        {
+          "id": "C",
+          "text": "str"
+        },
+        {
+          "id": "D",
+          "text": "frozenset"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Lists are mutable sequences in Python, whereas tuples, strings, and frozensets are immutable.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "0e05814d-d258-5078-b8c9-a8ed3cd61488",
+      "allocation_slot_id": "0e05814d-d258-5078-b8c9-a8ed3cd61488",
+      "display_order": 2,
+      "prompt": "What is the correct file extension for Python source code files?",
+      "options": [
+        {
+          "id": "A",
+          "text": ".pt"
+        },
+        {
+          "id": "B",
+          "text": ".py"
+        },
+        {
+          "id": "C",
+          "text": ".pyx"
+        },
+        {
+          "id": "D",
+          "text": ".p"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Standard Python source files use the .py extension.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "76ad9683-1eb1-591f-9381-88a2d2d52140",
+      "allocation_slot_id": "76ad9683-1eb1-591f-9381-88a2d2d52140",
+      "display_order": 3,
+      "prompt": "Which keyword is used to define a function in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "function"
+        },
+        {
+          "id": "B",
+          "text": "def"
+        },
+        {
+          "id": "C",
+          "text": "fun"
+        },
+        {
+          "id": "D",
+          "text": "define"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The 'def' keyword is used to begin a function definition in Python.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "95bc7ff2-2aa7-5af3-baef-10715a5674c4",
+      "allocation_slot_id": "95bc7ff2-2aa7-5af3-baef-10715a5674c4",
+      "display_order": 4,
+      "prompt": "How do you insert a single-line comment in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "// This is a comment"
+        },
+        {
+          "id": "B",
+          "text": "/* This is a comment */"
+        },
+        {
+          "id": "C",
+          "text": "# This is a comment"
+        },
+        {
+          "id": "D",
+          "text": "<!-- This is a comment -->"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Python uses the hash symbol (#) to denote single-line comments.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5e799017-67c9-5d2e-8720-83e673fa153f",
+      "allocation_slot_id": "5e799017-67c9-5d2e-8720-83e673fa153f",
+      "display_order": 5,
+      "prompt": "Which built-in Python function returns the length of a list or string?",
+      "options": [
+        {
+          "id": "A",
+          "text": "size()"
+        },
+        {
+          "id": "B",
+          "text": "length()"
+        },
+        {
+          "id": "C",
+          "text": "count()"
+        },
+        {
+          "id": "D",
+          "text": "len()"
+        }
+      ],
+      "correct_option_id": "D",
+      "explanation": "The built-in len() function returns the number of items in an object like a list or string.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "9c93a945-4d88-5bb3-a633-1f39d66f0713",
+      "allocation_slot_id": "9c93a945-4d88-5bb3-a633-1f39d66f0713",
+      "display_order": 6,
+      "prompt": "What is the result of the expression 3 + 2 * 4 in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "20"
+        },
+        {
+          "id": "B",
+          "text": "11"
+        },
+        {
+          "id": "C",
+          "text": "14"
+        },
+        {
+          "id": "D",
+          "text": "24"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Following standard operator precedence, multiplication is performed before addition (2 * 4 = 8, then 3 + 8 = 11).",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "da8bfa64-4859-5ded-a838-cb652dafb25a",
+      "allocation_slot_id": "da8bfa64-4859-5ded-a838-cb652dafb25a",
+      "display_order": 7,
+      "prompt": "Which library or framework is primarily used for building fast, modern APIs with Python based on standard type hints?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Django"
+        },
+        {
+          "id": "B",
+          "text": "FastAPI"
+        },
+        {
+          "id": "C",
+          "text": "Flask"
+        },
+        {
+          "id": "D",
+          "text": "Pyramid"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "FastAPI is a modern, high-performance web framework for building APIs with Python standard type hints.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "46601f09-0ac6-544a-9d62-f59dfce7733a",
+      "allocation_slot_id": "46601f09-0ac6-544a-9d62-f59dfce7733a",
+      "display_order": 8,
+      "prompt": "What is the primary Python library that FastAPI uses under the hood for data validation and settings management?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Marshmallow"
+        },
+        {
+          "id": "B",
+          "text": "Pydantic"
+        },
+        {
+          "id": "C",
+          "text": "Cerberus"
+        },
+        {
+          "id": "D",
+          "text": "Attrs"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "FastAPI relies entirely on Pydantic for data validation and serialization based on Python type annotations.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f59ec8db-d478-59f5-a889-cf23fb1988ff",
+      "allocation_slot_id": "f59ec8db-d478-59f5-a889-cf23fb1988ff",
+      "display_order": 9,
+      "prompt": "In FastAPI, which decorator is typically used to register a path operation for an HTTP GET request?",
+      "options": [
+        {
+          "id": "A",
+          "text": "@app.post()"
+        },
+        {
+          "id": "B",
+          "text": "@app.get()"
+        },
+        {
+          "id": "C",
+          "text": "@app.route()"
+        },
+        {
+          "id": "D",
+          "text": "@app.fetch()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "@app.get() is the standard decorator used to define a path operation handling HTTP GET requests.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "3f9ec051-d036-53a3-bd32-80c19bed40d8",
+      "allocation_slot_id": "3f9ec051-d036-53a3-bd32-80c19bed40d8",
+      "display_order": 10,
+      "prompt": "Which command is commonly used to run a FastAPI application using Uvicorn from the terminal?",
+      "options": [
+        {
+          "id": "A",
+          "text": "python main.py"
+        },
+        {
+          "id": "B",
+          "text": "uvicorn main:app --reload"
+        },
+        {
+          "id": "C",
+          "text": "fastapi run main.py"
+        },
+        {
+          "id": "D",
+          "text": "gunicorn main:app"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Uvicorn is the ASGI server commonly invoked via 'uvicorn module:app --reload' to run FastAPI apps.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "0faffa47-6a6b-5edb-97d4-70fdc656dced",
+      "allocation_slot_id": "0faffa47-6a6b-5edb-97d4-70fdc656dced",
+      "display_order": 11,
+      "prompt": "Where are interactive API documentation docs automatically hosted by default in a running FastAPI application?",
+      "options": [
+        {
+          "id": "A",
+          "text": "/docs"
+        },
+        {
+          "id": "B",
+          "text": "/api"
+        },
+        {
+          "id": "C",
+          "text": "/swagger"
+        },
+        {
+          "id": "D",
+          "text": "/redoc-ui"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "FastAPI automatically serves interactive Swagger UI documentation at the '/docs' endpoint.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "34a96ffc-1b1c-57bb-83c9-754c885a6f4b",
+      "allocation_slot_id": "34a96ffc-1b1c-57bb-83c9-754c885a6f4b",
+      "display_order": 12,
+      "prompt": "In FastAPI, how are query parameters defined in a path operation function?",
+      "options": [
+        {
+          "id": "A",
+          "text": "By adding parameters that are not part of the path parameters and not defined as Pydantic models"
+        },
+        {
+          "id": "B",
+          "text": "By using the @app.query decorator"
+        },
+        {
+          "id": "C",
+          "text": "By prefixing every parameter with 'q_'"
+        },
+        {
+          "id": "D",
+          "text": "By declaring them inside the URL path string only"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Function parameters that are not part of the path string and are singular types default to being interpreted as query parameters.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "613de216-0867-5d66-856d-029eccfbb119",
+      "allocation_slot_id": "613de216-0867-5d66-856d-029eccfbb119",
+      "display_order": 13,
+      "prompt": "What type of database system is PostgreSQL?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Key-value store"
+        },
+        {
+          "id": "B",
+          "text": "Document store"
+        },
+        {
+          "id": "C",
+          "text": "Relational database management system"
+        },
+        {
+          "id": "D",
+          "text": "Graph database"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "PostgreSQL is a powerful, open-source object-relational database management system (RDBMS).",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "86395830-dfc5-5645-a5ea-6e5fb81c123c",
+      "allocation_slot_id": "86395830-dfc5-5645-a5ea-6e5fb81c123c",
+      "display_order": 14,
+      "prompt": "Which SQL keyword is used to filter rows returned by a SELECT query in PostgreSQL?",
+      "options": [
+        {
+          "id": "A",
+          "text": "FILTER"
+        },
+        {
+          "id": "B",
+          "text": "WHERE"
+        },
+        {
+          "id": "C",
+          "text": "HAVING"
+        },
+        {
+          "id": "D",
+          "text": "ORDER BY"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The WHERE clause is used to filter records that fulfill a specified condition.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "eeb75698-1fd6-5648-bf85-8903d3cc67c8",
+      "allocation_slot_id": "eeb75698-1fd6-5648-bf85-8903d3cc67c8",
+      "display_order": 15,
+      "prompt": "Which constraint ensures that all values in a column are distinct from one another in PostgreSQL?",
+      "options": [
+        {
+          "id": "A",
+          "text": "NOT NULL"
+        },
+        {
+          "id": "B",
+          "text": "CHECK"
+        },
+        {
+          "id": "C",
+          "text": "UNIQUE"
+        },
+        {
+          "id": "D",
+          "text": "FOREIGN KEY"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The UNIQUE constraint ensures that all values in a column are different across rows.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f80bd248-32e5-58a7-bc00-b6dcbf736a54",
+      "allocation_slot_id": "f80bd248-32e5-58a7-bc00-b6dcbf736a54",
+      "display_order": 16,
+      "prompt": "What command is used to add a new table to a PostgreSQL database?",
+      "options": [
+        {
+          "id": "A",
+          "text": "ADD TABLE"
+        },
+        {
+          "id": "B",
+          "text": "CREATE TABLE"
+        },
+        {
+          "id": "C",
+          "text": "NEW TABLE"
+        },
+        {
+          "id": "D",
+          "text": "MAKE TABLE"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "CREATE TABLE is the standard SQL command used to create a new table in PostgreSQL.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "b3492749-37c3-53d0-a40d-cf85032c386f",
+      "allocation_slot_id": "b3492749-37c3-53d0-a40d-cf85032c386f",
+      "display_order": 17,
+      "prompt": "Which SQL statement is used to remove existing records from a PostgreSQL table?",
+      "options": [
+        {
+          "id": "A",
+          "text": "REMOVE"
+        },
+        {
+          "id": "B",
+          "text": "DROP"
+        },
+        {
+          "id": "C",
+          "text": "DELETE"
+        },
+        {
+          "id": "D",
+          "text": "CLEAR"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The DELETE statement is used to delete existing records from a table.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "af179c61-2a46-51f0-841d-b8eaf2e9cd50",
+      "allocation_slot_id": "af179c61-2a46-51f0-841d-b8eaf2e9cd50",
+      "display_order": 18,
+      "prompt": "Which SQL clause is used to combine rows from two or more tables based on a related column between them?",
+      "options": [
+        {
+          "id": "A",
+          "text": "MERGE"
+        },
+        {
+          "id": "B",
+          "text": "JOIN"
+        },
+        {
+          "id": "C",
+          "text": "UNION"
+        },
+        {
+          "id": "D",
+          "text": "COMBINE"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A JOIN clause is used to combine rows from multiple tables based on a shared related column.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "3aa1421c-2a70-5345-b50f-654acc49586e",
+      "allocation_slot_id": "3aa1421c-2a70-5345-b50f-654acc49586e",
+      "display_order": 19,
+      "prompt": "How do generator functions differ from regular functions in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Generators execute entirely upon first call and store all results in memory."
+        },
+        {
+          "id": "B",
+          "text": "Generators use the yield keyword to produce a sequence of values lazily over time."
+        },
+        {
+          "id": "C",
+          "text": "Generators cannot accept arguments or local variables."
+        },
+        {
+          "id": "D",
+          "text": "Generators are automatically executed concurrently in separate threads."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Generator functions use 'yield' to return values one at a time, pausing execution and saving state, which is memory efficient.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "4e26cdad-ca52-5a9f-a16e-b346180049af",
+      "allocation_slot_id": "4e26cdad-ca52-5a9f-a16e-b346180049af",
+      "display_order": 20,
+      "prompt": "How does FastAPI's Depends mechanism facilitate dependency injection?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It requires manual instantiation of all sub-dependencies inside every route handler."
+        },
+        {
+          "id": "B",
+          "text": "It resolves and injects callable dependencies recursively, handling execution and request-scoped resources automatically."
+        },
+        {
+          "id": "C",
+          "text": "It operates strictly as a global middleware executed before routing begins."
+        },
+        {
+          "id": "D",
+          "text": "It only supports asynchronous generator functions for database connections."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "FastAPI's Depends system evaluates and injects dependencies (sync or async) automatically, managing their lifecycle and sub-dependencies.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "76ebaecb-20e1-51b4-b3e3-ce59fd3533fb",
+      "allocation_slot_id": "76ebaecb-20e1-51b4-b3e3-ce59fd3533fb",
+      "display_order": 21,
+      "prompt": "When designing a transactional workflow in PostgreSQL accessed via Python, what is the best practice for handling database sessions and rollbacks?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Commit after every individual SQL statement and ignore exceptions."
+        },
+        {
+          "id": "B",
+          "text": "Use context managers to ensure transactions commit on success or rollback automatically if an exception occurs."
+        },
+        {
+          "id": "C",
+          "text": "Keep transactions open indefinitely across HTTP requests to maximize cache reuse."
+        },
+        {
+          "id": "D",
+          "text": "Disable autocommit and manually manage rollbacks only in global error handlers."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Context managers ensure proper resource cleanup, committing changes on success and rolling back to maintain consistency if errors arise.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "eb8361cf-530f-522b-8203-e1c8061bc0aa",
+      "allocation_slot_id": "eb8361cf-530f-522b-8203-e1c8061bc0aa",
+      "display_order": 22,
+      "prompt": "When analyzing a Python application experiencing high memory consumption due to deep object recursion and large nested dictionaries, which strategy demonstrates advanced profiling and mitigation?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Switching the interpreter from CPython to PyPy without modifying data structures."
+        },
+        {
+          "id": "B",
+          "text": "Using tracemalloc or memory_profiler to pinpoint allocation bottlenecks, and refactoring to slots (__slots__), generators, or iterative algorithms."
+        },
+        {
+          "id": "C",
+          "text": "Increasing the recursion limit via sys.setrecursionlimit() to prevent crashes."
+        },
+        {
+          "id": "D",
+          "text": "Replacing all built-in dictionaries with global variables."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Advanced memory diagnosis requires profiling tools like tracemalloc followed by structural optimizations such as __slots__ or lazy generators.",
+      "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "7a78d991-e891-5da6-921c-d3a0555ba9e0",
+      "allocation_slot_id": "7a78d991-e891-5da6-921c-d3a0555ba9e0",
+      "display_order": 23,
+      "prompt": "In a high-throughput FastAPI application, you notice significant request latency caused by blocking synchronous I/O operations inside standard 'def' path operations. How should you diagnose and resolve this architectural bottleneck?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Convert all endpoint functions to 'async def' without changing blocking calls."
+        },
+        {
+          "id": "B",
+          "text": "Identify blocking I/O calls using profiling, move CPU-bound tasks to process pools, and offload synchronous blocking I/O calls to run_in_threadpool or dedicated async drivers."
+        },
+        {
+          "id": "C",
+          "text": "Disable FastAPI automatic documentation generation to speed up request parsing."
+        },
+        {
+          "id": "D",
+          "text": "Increase the number of Uvicorn worker threads to infinite."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Blocking calls inside 'async def' block the event loop. They must be offloaded to threads or run synchronously via standard 'def' (which FastAPI runs in an external threadpool) or explicit threadpool execution.",
+      "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "43d8981b-08a6-5453-b6d6-907520814590",
+      "allocation_slot_id": "43d8981b-08a6-5453-b6d6-907520814590",
+      "display_order": 24,
+      "prompt": "A critical PostgreSQL table experiences intermittent deadlocks and severe query latency degradation under concurrent writes. How should an advanced backend engineer diagnose and resolve this issue?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Run EXPLAIN ANALYZE on slow queries, check lock contention via pg_stat_activity / pg_locks, add missing indexes, and ensure consistent lock acquisition ordering across transactions."
+        },
+        {
+          "id": "B",
+          "text": "Change the isolation level to Read Uncommitted globally for all transactions."
+        },
+        {
+          "id": "C",
+          "text": "Drop all foreign key constraints and primary keys to eliminate validation overhead."
+        },
+        {
+          "id": "D",
+          "text": "Restart the PostgreSQL server cluster every hour."
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Diagnosing locks and query performance requires inspecting statistics views (pg_stat_activity, pg_locks), execution plans (EXPLAIN ANALYZE), proper indexing, and avoiding circular locking patterns.",
+      "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    }
+  ],
+  "attempt_id": "a0a36435-4345-406d-a121-40d4325b506a",
+  "started_at": "2026-12-27T12:07:29.765857Z",
+  "deadline_at": "2026-12-27T12:37:29.765857Z",
+  "saved_selection_count": 18,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 33,
+    "weighted_percentage": "33.3333",
+    "initial_difficulty": "BEGINNER"
+  },
+  "result": {
+    "attempt_id": "a0a36435-4345-406d-a121-40d4325b506a",
+    "profile_revision_id": "11318892-d317-4593-b9cf-f32ac13081ba",
+    "skill_snapshot_id": "e96c1e38-643f-41ce-bfcd-a570f3a2d7ad",
+    "confirmed_stack_id": "0450638c-f057-46f5-9c84-a41ebe9471ef",
+    "assessment_version": "baseline-v2.3",
+    "scoring_version": "3.0.0",
+    "submission_reason": "early",
+    "started_at": "2026-12-27T17:37:29.765857+05:30",
+    "finalized_at": "2026-12-27T17:37:30.700561+05:30",
+    "score": {
+      "raw": {
+        "total": 24,
+        "correct": 11,
+        "incorrect": 7,
+        "unanswered": 6,
+        "accuracy_percentage": null
+      },
+      "raw_percentage": "45.8333",
+      "weighted_earned": 11,
+      "weighted_maximum": 33,
+      "weighted_percentage": "33.3333",
+      "complexity": {
+        "ANALYTICAL": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "APPLICATION": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "FOUNDATIONAL": {
+          "total": 18,
+          "correct": 11,
+          "incorrect": 7,
+          "unanswered": 0,
+          "accuracy_percentage": "61.1111"
+        }
+      },
+      "importance": {
+        "CRITICAL": {
+          "total": 24,
+          "correct": 11,
+          "incorrect": 7,
+          "unanswered": 6,
+          "accuracy_percentage": null
+        },
+        "OPTIONAL": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        },
+        "INTERMEDIATE": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        }
+      },
+      "initial_difficulty": "BEGINNER",
+      "classification_explanation": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet. This is theoretical evidence for initial task difficulty.",
+      "skill_observations": [
+        {
+          "skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "assigned": 8,
+          "correct": 6,
+          "observation": "6 of 8 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 6,
+          "weighted_maximum": 11,
+          "weighted_percentage": "54.5455"
+        },
+        {
+          "skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "assigned": 8,
+          "correct": 5,
+          "observation": "5 of 8 primary theoretical questions correct.",
+          "explanations": [
+            "Function parameters that are not part of the path string and are singular types default to being interpreted as query parameters."
+          ],
+          "weighted_earned": 5,
+          "weighted_maximum": 11,
+          "weighted_percentage": "45.4545"
+        },
+        {
+          "skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "assigned": 8,
+          "correct": 0,
+          "observation": "0 of 8 primary theoretical questions correct.",
+          "explanations": [
+            "PostgreSQL is a powerful, open-source object-relational database management system (RDBMS).",
+            "The WHERE clause is used to filter records that fulfill a specified condition.",
+            "The UNIQUE constraint ensures that all values in a column are different across rows.",
+            "CREATE TABLE is the standard SQL command used to create a new table in PostgreSQL.",
+            "The DELETE statement is used to delete existing records from a table.",
+            "A JOIN clause is used to combine rows from multiple tables based on a shared related column."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 11,
+          "weighted_percentage": "0.0000"
+        }
+      ],
+      "review": [
+        {
+          "question_id": "d203338a-b791-592b-b3a9-d244eb387478",
+          "prompt": "Which of the following built-in Python data types is mutable?",
+          "options": [
+            {
+              "id": "A",
+              "text": "tuple"
+            },
+            {
+              "id": "B",
+              "text": "list"
+            },
+            {
+              "id": "C",
+              "text": "str"
+            },
+            {
+              "id": "D",
+              "text": "frozenset"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "Lists are mutable sequences in Python, whereas tuples, strings, and frozensets are immutable.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "0e05814d-d258-5078-b8c9-a8ed3cd61488",
+          "prompt": "What is the correct file extension for Python source code files?",
+          "options": [
+            {
+              "id": "A",
+              "text": ".pt"
+            },
+            {
+              "id": "B",
+              "text": ".py"
+            },
+            {
+              "id": "C",
+              "text": ".pyx"
+            },
+            {
+              "id": "D",
+              "text": ".p"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "Standard Python source files use the .py extension.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "76ad9683-1eb1-591f-9381-88a2d2d52140",
+          "prompt": "Which keyword is used to define a function in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "function"
+            },
+            {
+              "id": "B",
+              "text": "def"
+            },
+            {
+              "id": "C",
+              "text": "fun"
+            },
+            {
+              "id": "D",
+              "text": "define"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The 'def' keyword is used to begin a function definition in Python.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "95bc7ff2-2aa7-5af3-baef-10715a5674c4",
+          "prompt": "How do you insert a single-line comment in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "// This is a comment"
+            },
+            {
+              "id": "B",
+              "text": "/* This is a comment */"
+            },
+            {
+              "id": "C",
+              "text": "# This is a comment"
+            },
+            {
+              "id": "D",
+              "text": "<!-- This is a comment -->"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Python uses the hash symbol (#) to denote single-line comments.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "5e799017-67c9-5d2e-8720-83e673fa153f",
+          "prompt": "Which built-in Python function returns the length of a list or string?",
+          "options": [
+            {
+              "id": "A",
+              "text": "size()"
+            },
+            {
+              "id": "B",
+              "text": "length()"
+            },
+            {
+              "id": "C",
+              "text": "count()"
+            },
+            {
+              "id": "D",
+              "text": "len()"
+            }
+          ],
+          "selected_option_id": "D",
+          "correct_option_id": "D",
+          "correct": true,
+          "explanation": "The built-in len() function returns the number of items in an object like a list or string.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "9c93a945-4d88-5bb3-a633-1f39d66f0713",
+          "prompt": "What is the result of the expression 3 + 2 * 4 in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "20"
+            },
+            {
+              "id": "B",
+              "text": "11"
+            },
+            {
+              "id": "C",
+              "text": "14"
+            },
+            {
+              "id": "D",
+              "text": "24"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "Following standard operator precedence, multiplication is performed before addition (2 * 4 = 8, then 3 + 8 = 11).",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "da8bfa64-4859-5ded-a838-cb652dafb25a",
+          "prompt": "Which library or framework is primarily used for building fast, modern APIs with Python based on standard type hints?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Django"
+            },
+            {
+              "id": "B",
+              "text": "FastAPI"
+            },
+            {
+              "id": "C",
+              "text": "Flask"
+            },
+            {
+              "id": "D",
+              "text": "Pyramid"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "FastAPI is a modern, high-performance web framework for building APIs with Python standard type hints.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "46601f09-0ac6-544a-9d62-f59dfce7733a",
+          "prompt": "What is the primary Python library that FastAPI uses under the hood for data validation and settings management?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Marshmallow"
+            },
+            {
+              "id": "B",
+              "text": "Pydantic"
+            },
+            {
+              "id": "C",
+              "text": "Cerberus"
+            },
+            {
+              "id": "D",
+              "text": "Attrs"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "FastAPI relies entirely on Pydantic for data validation and serialization based on Python type annotations.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "f59ec8db-d478-59f5-a889-cf23fb1988ff",
+          "prompt": "In FastAPI, which decorator is typically used to register a path operation for an HTTP GET request?",
+          "options": [
+            {
+              "id": "A",
+              "text": "@app.post()"
+            },
+            {
+              "id": "B",
+              "text": "@app.get()"
+            },
+            {
+              "id": "C",
+              "text": "@app.route()"
+            },
+            {
+              "id": "D",
+              "text": "@app.fetch()"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "@app.get() is the standard decorator used to define a path operation handling HTTP GET requests.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "3f9ec051-d036-53a3-bd32-80c19bed40d8",
+          "prompt": "Which command is commonly used to run a FastAPI application using Uvicorn from the terminal?",
+          "options": [
+            {
+              "id": "A",
+              "text": "python main.py"
+            },
+            {
+              "id": "B",
+              "text": "uvicorn main:app --reload"
+            },
+            {
+              "id": "C",
+              "text": "fastapi run main.py"
+            },
+            {
+              "id": "D",
+              "text": "gunicorn main:app"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "Uvicorn is the ASGI server commonly invoked via 'uvicorn module:app --reload' to run FastAPI apps.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "0faffa47-6a6b-5edb-97d4-70fdc656dced",
+          "prompt": "Where are interactive API documentation docs automatically hosted by default in a running FastAPI application?",
+          "options": [
+            {
+              "id": "A",
+              "text": "/docs"
+            },
+            {
+              "id": "B",
+              "text": "/api"
+            },
+            {
+              "id": "C",
+              "text": "/swagger"
+            },
+            {
+              "id": "D",
+              "text": "/redoc-ui"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "FastAPI automatically serves interactive Swagger UI documentation at the '/docs' endpoint.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "34a96ffc-1b1c-57bb-83c9-754c885a6f4b",
+          "prompt": "In FastAPI, how are query parameters defined in a path operation function?",
+          "options": [
+            {
+              "id": "A",
+              "text": "By adding parameters that are not part of the path parameters and not defined as Pydantic models"
+            },
+            {
+              "id": "B",
+              "text": "By using the @app.query decorator"
+            },
+            {
+              "id": "C",
+              "text": "By prefixing every parameter with 'q_'"
+            },
+            {
+              "id": "D",
+              "text": "By declaring them inside the URL path string only"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Function parameters that are not part of the path string and are singular types default to being interpreted as query parameters.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "613de216-0867-5d66-856d-029eccfbb119",
+          "prompt": "What type of database system is PostgreSQL?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Key-value store"
+            },
+            {
+              "id": "B",
+              "text": "Document store"
+            },
+            {
+              "id": "C",
+              "text": "Relational database management system"
+            },
+            {
+              "id": "D",
+              "text": "Graph database"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "PostgreSQL is a powerful, open-source object-relational database management system (RDBMS).",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "86395830-dfc5-5645-a5ea-6e5fb81c123c",
+          "prompt": "Which SQL keyword is used to filter rows returned by a SELECT query in PostgreSQL?",
+          "options": [
+            {
+              "id": "A",
+              "text": "FILTER"
+            },
+            {
+              "id": "B",
+              "text": "WHERE"
+            },
+            {
+              "id": "C",
+              "text": "HAVING"
+            },
+            {
+              "id": "D",
+              "text": "ORDER BY"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "The WHERE clause is used to filter records that fulfill a specified condition.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "eeb75698-1fd6-5648-bf85-8903d3cc67c8",
+          "prompt": "Which constraint ensures that all values in a column are distinct from one another in PostgreSQL?",
+          "options": [
+            {
+              "id": "A",
+              "text": "NOT NULL"
+            },
+            {
+              "id": "B",
+              "text": "CHECK"
+            },
+            {
+              "id": "C",
+              "text": "UNIQUE"
+            },
+            {
+              "id": "D",
+              "text": "FOREIGN KEY"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "The UNIQUE constraint ensures that all values in a column are different across rows.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "f80bd248-32e5-58a7-bc00-b6dcbf736a54",
+          "prompt": "What command is used to add a new table to a PostgreSQL database?",
+          "options": [
+            {
+              "id": "A",
+              "text": "ADD TABLE"
+            },
+            {
+              "id": "B",
+              "text": "CREATE TABLE"
+            },
+            {
+              "id": "C",
+              "text": "NEW TABLE"
+            },
+            {
+              "id": "D",
+              "text": "MAKE TABLE"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "CREATE TABLE is the standard SQL command used to create a new table in PostgreSQL.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "b3492749-37c3-53d0-a40d-cf85032c386f",
+          "prompt": "Which SQL statement is used to remove existing records from a PostgreSQL table?",
+          "options": [
+            {
+              "id": "A",
+              "text": "REMOVE"
+            },
+            {
+              "id": "B",
+              "text": "DROP"
+            },
+            {
+              "id": "C",
+              "text": "DELETE"
+            },
+            {
+              "id": "D",
+              "text": "CLEAR"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "The DELETE statement is used to delete existing records from a table.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "af179c61-2a46-51f0-841d-b8eaf2e9cd50",
+          "prompt": "Which SQL clause is used to combine rows from two or more tables based on a related column between them?",
+          "options": [
+            {
+              "id": "A",
+              "text": "MERGE"
+            },
+            {
+              "id": "B",
+              "text": "JOIN"
+            },
+            {
+              "id": "C",
+              "text": "UNION"
+            },
+            {
+              "id": "D",
+              "text": "COMBINE"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "A JOIN clause is used to combine rows from multiple tables based on a shared related column.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "3aa1421c-2a70-5345-b50f-654acc49586e",
+          "prompt": "How do generator functions differ from regular functions in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Generators execute entirely upon first call and store all results in memory."
+            },
+            {
+              "id": "B",
+              "text": "Generators use the yield keyword to produce a sequence of values lazily over time."
+            },
+            {
+              "id": "C",
+              "text": "Generators cannot accept arguments or local variables."
+            },
+            {
+              "id": "D",
+              "text": "Generators are automatically executed concurrently in separate threads."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Generator functions use 'yield' to return values one at a time, pausing execution and saving state, which is memory efficient.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "4e26cdad-ca52-5a9f-a16e-b346180049af",
+          "prompt": "How does FastAPI's Depends mechanism facilitate dependency injection?",
+          "options": [
+            {
+              "id": "A",
+              "text": "It requires manual instantiation of all sub-dependencies inside every route handler."
+            },
+            {
+              "id": "B",
+              "text": "It resolves and injects callable dependencies recursively, handling execution and request-scoped resources automatically."
+            },
+            {
+              "id": "C",
+              "text": "It operates strictly as a global middleware executed before routing begins."
+            },
+            {
+              "id": "D",
+              "text": "It only supports asynchronous generator functions for database connections."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "FastAPI's Depends system evaluates and injects dependencies (sync or async) automatically, managing their lifecycle and sub-dependencies.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "76ebaecb-20e1-51b4-b3e3-ce59fd3533fb",
+          "prompt": "When designing a transactional workflow in PostgreSQL accessed via Python, what is the best practice for handling database sessions and rollbacks?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Commit after every individual SQL statement and ignore exceptions."
+            },
+            {
+              "id": "B",
+              "text": "Use context managers to ensure transactions commit on success or rollback automatically if an exception occurs."
+            },
+            {
+              "id": "C",
+              "text": "Keep transactions open indefinitely across HTTP requests to maximize cache reuse."
+            },
+            {
+              "id": "D",
+              "text": "Disable autocommit and manually manage rollbacks only in global error handlers."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Context managers ensure proper resource cleanup, committing changes on success and rolling back to maintain consistency if errors arise.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "eb8361cf-530f-522b-8203-e1c8061bc0aa",
+          "prompt": "When analyzing a Python application experiencing high memory consumption due to deep object recursion and large nested dictionaries, which strategy demonstrates advanced profiling and mitigation?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Switching the interpreter from CPython to PyPy without modifying data structures."
+            },
+            {
+              "id": "B",
+              "text": "Using tracemalloc or memory_profiler to pinpoint allocation bottlenecks, and refactoring to slots (__slots__), generators, or iterative algorithms."
+            },
+            {
+              "id": "C",
+              "text": "Increasing the recursion limit via sys.setrecursionlimit() to prevent crashes."
+            },
+            {
+              "id": "D",
+              "text": "Replacing all built-in dictionaries with global variables."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Advanced memory diagnosis requires profiling tools like tracemalloc followed by structural optimizations such as __slots__ or lazy generators.",
+          "primary_skill_id": "backend_developer_custom_11a4a60b518bf24989d48146",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "7a78d991-e891-5da6-921c-d3a0555ba9e0",
+          "prompt": "In a high-throughput FastAPI application, you notice significant request latency caused by blocking synchronous I/O operations inside standard 'def' path operations. How should you diagnose and resolve this architectural bottleneck?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Convert all endpoint functions to 'async def' without changing blocking calls."
+            },
+            {
+              "id": "B",
+              "text": "Identify blocking I/O calls using profiling, move CPU-bound tasks to process pools, and offload synchronous blocking I/O calls to run_in_threadpool or dedicated async drivers."
+            },
+            {
+              "id": "C",
+              "text": "Disable FastAPI automatic documentation generation to speed up request parsing."
+            },
+            {
+              "id": "D",
+              "text": "Increase the number of Uvicorn worker threads to infinite."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Blocking calls inside 'async def' block the event loop. They must be offloaded to threads or run synchronously via standard 'def' (which FastAPI runs in an external threadpool) or explicit threadpool execution.",
+          "primary_skill_id": "backend_developer_custom_6aee0e678a168eeae8df707e",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "43d8981b-08a6-5453-b6d6-907520814590",
+          "prompt": "A critical PostgreSQL table experiences intermittent deadlocks and severe query latency degradation under concurrent writes. How should an advanced backend engineer diagnose and resolve this issue?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Run EXPLAIN ANALYZE on slow queries, check lock contention via pg_stat_activity / pg_locks, add missing indexes, and ensure consistent lock acquisition ordering across transactions."
+            },
+            {
+              "id": "B",
+              "text": "Change the isolation level to Read Uncommitted globally for all transactions."
+            },
+            {
+              "id": "C",
+              "text": "Drop all foreign key constraints and primary keys to eliminate validation overhead."
+            },
+            {
+              "id": "D",
+              "text": "Restart the PostgreSQL server cluster every hour."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Diagnosing locks and query performance requires inspecting statistics views (pg_stat_activity, pg_locks), execution plans (EXPLAIN ANALYZE), proper indexing, and avoiding circular locking patterns.",
+          "primary_skill_id": "backend_developer_custom_a478b4566be5cb007a5d8ae5",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "profile_revision_id": "11318892-d317-4593-b9cf-f32ac13081ba",
+    "confirmed_stack_id": "0450638c-f057-46f5-9c84-a41ebe9471ef",
+    "skill_snapshot_id": "e96c1e38-643f-41ce-bfcd-a570f3a2d7ad",
+    "baseline_attempt_id": "a0a36435-4345-406d-a121-40d4325b506a",
+    "domain_id": "web_development",
+    "role_id": "backend_developer",
+    "initial_difficulty": "BEGINNER"
+  },
+  "handoff_authorized": false,
+  "confidentiality": {
+    "answer_keys_in_active_attempt": false,
+    "answer_keys_in_start_response": false,
+    "result_refused_before_submission": true,
+    "cross_student_attempt_status": 404
+  }
+}

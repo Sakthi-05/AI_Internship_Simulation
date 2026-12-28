@@ -62,7 +62,8 @@ async def test_503_then_success_returns_text_with_one_retry(monkeypatch, _patch_
     text = await _service()._call("prompt", None)
     assert text == "recovered"
     assert len(calls) == 2
-    assert _patch_sleep == [pytest.approx(1.0)]
+    assert len(_patch_sleep) == 1
+    assert 1.0 <= _patch_sleep[0] <= 1.25
 
 
 @pytest.mark.asyncio

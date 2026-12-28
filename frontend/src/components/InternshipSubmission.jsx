@@ -27,11 +27,13 @@ function EvaluationHistory({ model }) {
         {item.evaluation.score != null && <p><strong>Correctness {item.evaluation.score}/100</strong></p>}
         <p>{item.evaluation.justification}</p>
         <ul className="list-disc pl-5">{item.evaluation.findings.map(finding => <li key={finding.criterion_id}>
-          {readable(finding.status)} · {finding.explanation}
-          {finding.evidence.map(ref => <p key={ref.path + ref.excerpt}>{ref.path} · {ref.excerpt}</p>)}
+          <strong className="capitalize">{readable(finding.status)}</strong> · {finding.explanation}
+          {finding.evidence.map(ref => <blockquote className="my-2 break-words border-l border-current/20 pl-3 text-sm" key={ref.path + ref.excerpt}><strong>{ref.path}</strong><p>{ref.excerpt}</p></blockquote>)}
         </li>)}</ul>
         <ul className="list-disc pl-5">{item.evaluation.feedback.map((line, index) => <li key={index}>{line}</li>)}</ul>
-        <p>{item.evaluation.limitations}</p>
+        {item.evaluation.limitations?.trim() && <details className="text-sm"><summary className="cursor-pointer">Evaluation scope</summary>
+          <p className="mt-1">{item.evaluation.limitations}</p>
+        </details>}
       </div>}
     </li>)}</ul>
   </>;
@@ -166,7 +168,9 @@ export default function InternshipSubmission({ path, onEvaluated, onReconcile, c
         </label>
         : <label className="block space-y-2">ZIP archive
           <input key={latest?.id ?? "new"} className="block w-full" type="file" accept=".zip,application/zip"
+            aria-describedby="practical-zip-help"
             onChange={event => { setFile(event.target.files[0] ?? null); setConfirming(false); requestId.current = null; }} />
+          <span id="practical-zip-help" className="block text-sm text-text-muted">Include inspectable source, tests, SQL or small synthetic data files. For database evidence, include the schema or migrations and sample data.</span>
         </label>}
       {model.format === "document" && <p role="status">{saving || dirty ? "Draft has unsaved changes" : "Draft saved"}</p>}
       {draftFailed && <button className="btn-secondary" onClick={() => action(async () => {

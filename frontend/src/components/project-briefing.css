@@ -1,4 +1,3 @@
-.onboarding-main:has(> .project-briefing) { max-width: 880px; }
 .project-briefing { display: grid; gap: 18px; overflow-wrap: anywhere; }
 .project-briefing .onboarding-intro { margin: 0; }
 .project-briefing .onboarding-intro p { margin-top: 8px; color: var(--royal-text-secondary); }

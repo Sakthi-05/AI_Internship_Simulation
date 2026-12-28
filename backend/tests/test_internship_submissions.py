@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models import InternshipEvaluation, InternshipSubmission, InternshipWorkspace
+from app.models import InternshipArtifactVersion, InternshipEvaluation, InternshipSubmission, InternshipTaskSpec, InternshipWorkspace
 from app.services import baseline_generation, internship_blueprint, internship_evaluator, internship_submissions, internship_task_generation
 from app.services.ai.ai_service import GeminiAIService, GeminiAuthenticationError
 from app.schemas.internship_task import GeneratedTask
@@ -366,12 +366,22 @@ def test_fresh_student_technical_reviews_change_difficulty_and_next_task(api, po
         record = db.scalar(select(InternshipEvaluation).where(InternshipEvaluation.submission_id == weak["id"]))
         record.completed_at = now() - timedelta(minutes=11)
 
-    _, strong = submit_and_evaluate("Setup reproduced with troubleshooting.")
+    accepted, strong = submit_and_evaluate("Setup reproduced with troubleshooting.")
     assert strong["outcome"] == "APPROVED" and strong["evaluation"]["score"] == 87
     next_task = checked(client.post(path + "/task/prepare", headers=headers))
     assert next_task["sequence"] == 2 and next_task["task"]["difficulty"] == "INTERMEDIATE"
     assert next_task["adaptation"]["previous_difficulty"] == "BEGINNER"
-    assert checked(client.get(path + "/task", headers=headers))["task_id"] == next_task["task_id"]
+    assert next_task["adaptation"]["proposed_difficulty"] == "INTERMEDIATE"
+    assert next_task["adaptation"]["reason"].strip()
+    assert checked(client.get(path + "/task", headers=headers)) == next_task
+    count = len(generator.calls)
+    assert checked(client.post(path + "/task/prepare", headers=headers)) == next_task
+    assert len(generator.calls) == count
+    with Session(postgres) as db:
+        task_spec = db.get(InternshipTaskSpec, UUID(next_task["task_id"]))
+        accepted_evaluation = db.scalar(select(InternshipEvaluation).where(InternshipEvaluation.submission_id == accepted["id"]))
+        assert task_spec.adaptation["evaluation_id"] == str(accepted_evaluation.id)
+        assert task_spec.adaptation["reason"] == next_task["adaptation"]["reason"]
 
 
 @pytest.mark.parametrize("role", [
@@ -419,6 +429,7 @@ def test_production_submission_workflow(api, postgres, monkeypatch, role):
             record.completed_at = now() - timedelta(minutes=11)
 
     if role == "frontend_developer":
+        assert task["task"]["submission_format"] == "zip"
         request_id = uuid4()
         body = zip_payload("README.md", "Setup needs work.")
         def concurrent_submit(_):
@@ -430,6 +441,12 @@ def test_production_submission_workflow(api, postgres, monkeypatch, role):
         provider.authentication_failure = True
         failed = evaluate_sub(first)
         assert failed["status"] == "failed" and failed["failure_code"] == "provider_authentication_failed"
+        assert failed["evaluation"] is None and failed["outcome"] is None
+        assert checked(client.get(path + "/artifacts", headers=headers)) == []
+        failure_state = checked(client.get(state, headers=headers))
+        assert [item["id"] for item in failure_state["submissions"]] == [first["id"]]
+        assert all(score is None for score in failure_state["scores"].values())
+        assert checked(client.get(path, headers=headers))["sprints"][0]["slots"][1]["status"] == "locked"
         assert evaluate_sub(first) == failed and len(provider.calls) == 1
         provider.authentication_failure = False
         result = evaluate_sub(first, retry=True)
@@ -542,6 +559,31 @@ def test_production_submission_workflow(api, postgres, monkeypatch, role):
     assert next_task["sequence"] == 2 and next_task["task"]["difficulty"] == generator.proposed
     assert next_task["adaptation"]["previous_difficulty"] == task["task"]["difficulty"]
     assert generator.calls[-1]["adaptation"]["proposed_difficulty"] == generator.proposed
+    if role == "frontend_developer":
+        dependency = next(item for items in next_task["dependencies"].values() for item in items)
+        # Rejected submissions increment the submission sequence only.
+        assert final["version"] == 4 and dependency["version"] == 1
+        with Session(postgres) as db:
+            artifact = db.get(InternshipArtifactVersion, UUID(dependency["version_id"]))
+            assert artifact.version == 1 and artifact.submission_id == UUID(final["id"])
+            assert db.get(InternshipSubmission, UUID(first["id"])).evidence == {"README.md": "Setup needs work."}
+            assert db.get(InternshipSubmission, artifact.submission_id).evidence == {
+                "README.md": "Setup reproduced with troubleshooting.",
+            }
+        from contextlib import closing
+        from fastapi.testclient import TestClient
+        from app.main import app
+
+        with closing(TestClient(app)) as reopened:
+            restored = checked(reopened.get(state, headers=headers))
+            assert [item["version"] for item in restored["submissions"]] == [4, 3, 2, 1]
+            assert [item["outcome"] for item in restored["submissions"]] == [
+                "APPROVED", "SUPERFICIAL", "UNRELATED", "CHANGES_REQUESTED",
+            ]
+            assert restored["scores"] == {"initial": 94, "latest": 87, "first_accepted": 87, "final_accepted": 87}
+            assert checked(reopened.get(path + "/task", headers=headers))["dependencies"] == next_task["dependencies"]
+            read = checked(reopened.get(path + "/artifacts/" + dependency["version_id"], headers=headers))
+            assert read == {"path": "README.md", "version": 1, "content": "Setup reproduced with troubleshooting."}
     task = next_task
     task_path = path + "/task/" + task["task_id"]
     state = task_path + "/submissions"

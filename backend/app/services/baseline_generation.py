@@ -7,10 +7,10 @@ import unicodedata
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator
 
 from app.schemas.baseline_snapshot import BaselineQuestionSnapshot, DIFFICULTY_MARKS, PrivateBaselineSnapshot, SnapshotOption
-from app.services.ai.ai_service import GeminiAuthenticationError, MalformedAIJSONError, MockAIService, get_ai_service
+from app.services.ai.ai_service import MalformedAIJSONError, MockAIService, generation_provider_failure, get_ai_service
 from app.services.baseline_allocation import AllocationPlan, plan_fingerprint
 from app.services.simulation_capabilities import WEIGHTED_ASSESSMENT
 
@@ -49,6 +49,13 @@ class GenerationResponse(StrictModel):
 class WeightedQuestion(GeneratedQuestion):
     primary_skill_id: str = Field(min_length=1, max_length=180)
     target_level: Literal[1, 3, 5]
+
+    @field_validator("target_level", mode="before")
+    @classmethod
+    def require_integer_target(cls, value):
+        if type(value) is not int:
+            raise ValueError("Target level must be an integer")
+        return value
 
 
 class WeightedGenerationResponse(GenerationResponse):
@@ -220,10 +227,6 @@ async def generate_verified(
                         "verification_metadata": {"model": model, "version": VERIFICATION_VERSION, "verdict": "APPROVED"},
                     }) for question in questions
                 ))
-    except GeminiAuthenticationError:
-        raise GenerationFailure("provider_authentication_failed", cycle) from None
-    except TimeoutError as exc:
-        raise GenerationFailure("provider_timeout", cycle) from exc
     except Exception as exc:
-        raise GenerationFailure("provider_unavailable", cycle) from exc
+        raise GenerationFailure(generation_provider_failure(exc), cycle) from None
     raise GenerationFailure(last, cycle)

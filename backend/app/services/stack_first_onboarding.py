@@ -39,7 +39,15 @@ def require_goal(db, student):
 
 
 def provider_failure(exc):
-    profiles.error(503, exc.code, "AI validation is temporarily unavailable. Retry the review.", retryable=True)
+    configuration_help = {
+        "PROVIDER_AUTHENTICATION_FAILED": "AI validation credentials were rejected. Contact the application administrator.",
+        "PROVIDER_MODEL_UNAVAILABLE": "The configured AI model is unavailable. Contact the application administrator.",
+        "PROVIDER_CONFIGURATION_ERROR": "AI validation configuration needs attention. Contact the application administrator.",
+    }
+    message = configuration_help.get(exc.code, "AI validation is temporarily unavailable. Retry the review.")
+    if exc.code == "PROVIDER_QUOTA_EXHAUSTED":
+        message = "AI validation has reached its service quota. Retry after quota is restored."
+    profiles.error(503, exc.code, message, retryable=exc.code not in configuration_help)
 
 
 async def validate_goal(db, student):

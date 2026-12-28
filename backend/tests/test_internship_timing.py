@@ -1,14 +1,14 @@
 """Isolated clock, lifecycle, and administrator regression cases."""
 
 from datetime import timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
-from app.models import InternshipAdminAction, User
+from app.models import InternshipAdminAction, InternshipWorkspace, User, WorkplaceEvent
 from app.services import baseline_generation, internship_blueprint, internship_evaluator, internship_task_generation, internship_timing
 from app.services.baseline_lifecycle import now
 from test_baseline_generation import Provider
@@ -60,7 +60,49 @@ def test_lifecycle_clock(api, postgres, monkeypatch, role):
     admin = {"Authorization": "Bearer " + create_access_token(student_id=administrator, role="administrator")}
     listing = checked(client.get(admin_path + "?status=active", headers=admin))
     assert any(item["id"] == workspace.rsplit("/", 1)[-1] for item in listing["items"])
+    student_id = next(item["student_id"] for item in listing["items"] if item["id"] == workspace.rsplit("/", 1)[-1])
+    assert len(checked(client.get(admin_path, params={"student_id": student_id}, headers=admin))["items"]) == 1
+    assert checked(client.get(admin_path, params={"student_id": administrator}, headers=admin))["items"] == []
+    records = admin_path + "/" + workspace.rsplit("/", 1)[-1] + "/records"
+    checked(client.get(records, headers=headers), 403)
+    saved = checked(client.get(records, headers=admin))
+    assert saved["submissions"] == saved["reviews"] == saved["reports"] == []
+    assert [event["sprint_number"] for event in saved["workplace"]] == [1, 2, 2, 3, 3, 4]
+    roster = checked(client.get("/api/admin/students", params={"internship_status": "active"}, headers=admin))
+    assert any(item["student_id"] == student_id and item["baseline_status"] == "completed"
+               and item["baseline_score"] is not None for item in roster["students"])
+    row = next(item for item in roster["students"] if item["student_id"] == student_id)
+    assert row["overall_status"] == "Active" and row["current_difficulty"] and row["role"]
+    filtered = checked(client.get("/api/admin/students", params={"difficulty": row["current_difficulty"].lower()}, headers=admin))
+    assert any(item["student_id"] == student_id for item in filtered["students"])
+    detail_url = f"/api/admin/students/{student_id}"
+    checked(client.get(detail_url, headers=headers), 403)
+    detail = checked(client.get(detail_url, headers=admin))
+    assert detail["versioned"]["project"] == row["project"] and detail["baseline_skill_scores"]
+    assert detail["profile"]["role"] == row["role"]
+    assert detail["versioned"]["competencies"] == []
+    assert any(item["activity"] == "Core task started" for item in checked(
+        client.get(detail_url + "/activity", headers=admin))["events"])
     route = admin_path + "/" + workspace.rsplit("/", 1)[-1] + "/actions"
+    reconcile = {"action": "reconcile_timing", "reason": "Controlled timing check"}
+    checked(client.post(route, headers=headers, json=reconcile), 403)
+    assert checked(client.post(route, headers=admin, json=reconcile)) == {"outcome": "recomputed", "timing_changes": []}
+    assert checked(client.get(records, headers=admin)) == saved
+    if role == "full_stack_developer":
+        event_id = saved["workplace"][0]["id"]
+        with Session(postgres) as db, db.begin():
+            event = db.get(WorkplaceEvent, UUID(event_id))
+            event.status, event.mode = "delivered", "written"
+            event.delivered_at = at - timedelta(minutes=2)
+            event.active_seconds = 5
+        prior = checked(client.get(records, headers=admin))
+        result = checked(client.post(route, headers=admin, json=reconcile))
+        assert result["timing_changes"] == [{"event_id": event_id, "before": 5, "after": 120}]
+        assert checked(client.get(records, headers=admin)) == prior
+        with Session(postgres) as db, db.begin():
+            event = db.get(WorkplaceEvent, UUID(event_id))
+            assert event.active_seconds == 120 and db.get(InternshipWorkspace, event.workspace_id).status == "active"
+            event.status, event.mode, event.delivered_at, event.active_seconds = "reserved", None, None, None
     checked(client.post(route, headers=headers, json={"action": "suspend", "reason": "Controlled case"}), 403)
     checked(client.post(route, headers=admin, json={"action": "suspend", "reason": "Controlled case"}))
     checked(client.get(path, headers=headers), 403)
@@ -75,7 +117,7 @@ def test_lifecycle_clock(api, postgres, monkeypatch, role):
     checked(client.get("/api/internships-v2/eligibility", headers=headers))
     with Session(postgres) as db:
         assert len(list(db.scalars(select(InternshipAdminAction).where(
-            InternshipAdminAction.target == workspace.rsplit("/", 1)[-1])))) == 2
+            InternshipAdminAction.target == workspace.rsplit("/", 1)[-1])))) == (4 if role == "full_stack_developer" else 3)
 
 
 def test_exclusion_union_clips_intervals():

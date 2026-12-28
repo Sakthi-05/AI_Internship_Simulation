@@ -180,6 +180,11 @@ async def send_chat(db: Session, student: str, workspace_id: UUID, payload: Chat
     context = {
         "agent": agent.name, "responsibility": agent.responsibility,
         "role": role,
+        "project": {key: blueprint.content[key] for key in ("title", "scenario") if key in blueprint.content},
+        "confirmed_technologies": [
+            {"technology_id": item["technology_id"], "technology_label": item["technology_label"]}
+            for item in workspace.locked_stack
+        ],
         "task": {key: spec.content[key] for key in task_fields},
         "artifacts": [item.model_dump(mode="json") for item in latest_artifacts(db, workspace_id, limit=6, offset=0)],
         "events": [item.specification["description"] for item in events],

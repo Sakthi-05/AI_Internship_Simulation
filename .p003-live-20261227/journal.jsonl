@@ -1,0 +1,24 @@
+{"request": 3, "stage": "career", "dispatch": true}
+{"request": 3, "stage": "career", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 257, "candidatesTokenCount": 34, "totalTokenCount": 291}, "seconds": 2.515}
+{"stage": "career", "http_status": 200, "result": "approved", "failure_code": null}
+{"stage": "career", "persisted_and_reused": true}
+{"request": 4, "stage": "baseline", "dispatch": true}
+{"request": 4, "stage": "baseline", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 5456, "candidatesTokenCount": 5586, "totalTokenCount": 11042}, "seconds": 12.735}
+{"request": 5, "stage": "baseline", "dispatch": true}
+{"request": 5, "stage": "baseline", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 12202, "candidatesTokenCount": 2117, "totalTokenCount": 14319}, "seconds": 4.453}
+{"stage": "baseline", "result": "ready", "failure_code": null}
+{"stage": "baseline", "mcqs": 24, "persisted_and_reused": true, "answer_keys_exposed": false}
+{"request": 6, "stage": "blueprint", "dispatch": true}
+{"request": 6, "stage": "blueprint", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 8404, "candidatesTokenCount": 4142, "totalTokenCount": 12546}, "seconds": 10.812}
+{"request": 7, "stage": "blueprint", "dispatch": true}
+{"request": 7, "stage": "blueprint", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 10485, "candidatesTokenCount": 805, "totalTokenCount": 11290}, "seconds": 5.281}
+{"stage": "blueprint", "result": "verified", "failure_code": null}
+{"request": 8, "stage": "first_task", "dispatch": true}
+{"request": 8, "stage": "first_task", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 3711, "candidatesTokenCount": 974, "totalTokenCount": 4685}, "seconds": 3.547}
+{"request": 9, "stage": "first_task", "dispatch": true}
+{"request": 9, "stage": "first_task", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 3767, "candidatesTokenCount": 1176, "totalTokenCount": 4943}, "seconds": 4.343}
+{"stage": "first_task", "result": "available", "failure_code": null}
+{"request": 10, "stage": "evaluation", "dispatch": true}
+{"request": 10, "stage": "evaluation", "http_status": 200, "provider_status": null, "tokens": {"promptTokenCount": 5459, "candidatesTokenCount": 1514, "totalTokenCount": 6973}, "seconds": 5.218}
+{"stage": "evaluation", "result": "completed", "outcome": "APPROVED", "failure_code": null}
+{"stage": "evaluation", "persisted_and_reused": true}

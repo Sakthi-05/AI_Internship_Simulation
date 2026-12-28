@@ -1,3 +1,4 @@
+import { displayStudentTitle, isDemoAccount } from "../lib/demoPresentation";
 import { useAuth } from "../context/AuthContext";
 import { onboardingSteps } from "../lib/onboarding";
 import "./onboarding.css";
@@ -21,9 +22,10 @@ export default function OnboardingLayout({ configuration, activeStep, baselineIn
   return (
     <div className="onboarding" data-examination={examination || undefined}>
       <header className="onboarding-header">
-        <span className="onboarding-brand">AI Internship Simulator</span>
+        <div className="student-brand"><span className="onboarding-brand">AI Internship Simulator</span>
+          {isDemoAccount(auth) && <span className="student-demo-badge">Demo Account</span>}</div>
         <div className="onboarding-account">
-          {auth.fullName && <span>{auth.fullName}</span>}
+          {auth.fullName && <span>{displayStudentTitle(auth.fullName)}</span>}
           <button type="button" onClick={logout}>Sign out</button>
         </div>
       </header>

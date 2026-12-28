@@ -4,6 +4,7 @@ import json
 import io
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from threading import Event
 from types import SimpleNamespace
 from uuid import UUID, uuid4
@@ -12,9 +13,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import InternshipArtifact, InternshipArtifactVersion, InternshipEvaluation, InternshipSlot, InternshipSprint, InternshipTaskSpec, InternshipWorkspace, WorkplaceEvent
+from app.models import (
+    InternshipArtifact, InternshipArtifactVersion, InternshipBlueprint, InternshipEvaluation, InternshipSlot,
+    InternshipSprint, InternshipTaskSpec, InternshipWorkspace, WorkplaceEvent, WorkplaceEvidence, WorkplaceResponse,
+)
 from app.services import baseline_generation, internship_blueprint, internship_evaluator, internship_task_generation
-from app.services import internship_workplace_ai, internship_workplace_events
+from app.services import internship_submissions, internship_workplace_ai, internship_workplace_events
 from app.services.ai.ai_service import GeminiAuthenticationError
 from app.services.internship_progression import consider_sprint_review
 from app.services.internship_workplace_handoff import record_active_time, workplace_handoff
@@ -135,6 +139,66 @@ def accept_core(client, headers, path, task):
     return base, result
 
 
+def test_first_sprint_notice_is_ineligible_during_revision_and_closes_at_delivery(api, postgres, monkeypatch):
+    client, sessions = api
+    headers, _ = account(client)
+    monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: BlueprintProvider(sessions))
+    monkeypatch.setattr(internship_task_generation, "get_ai_service", lambda: AdaptiveProvider(sessions))
+    monkeypatch.setattr(internship_evaluator, "get_ai_service", EvaluationProvider)
+    provider = WorkplaceProvider()
+    provider.mode = "informational"
+    monkeypatch.setattr(internship_workplace_ai, "get_ai_service", lambda: provider)
+    path, _, task = bootstrap(client, headers, "full_stack_developer")
+    workspace_id = UUID(path.rsplit("/", 1)[-1])
+    task_path = f"{path}/task/{task['task_id']}"
+    assert task["task"]["submission_format"] == "zip"
+    first = checked(client.post(
+        task_path + "/submissions/zip", headers=headers | {"Content-Type": "application/zip"},
+        params={"request_id": str(uuid4())}, content=zip_payload("README.md", "Setup notes without a reproducible check."),
+    ))
+    evaluation = checked(client.post(task_path + "/submissions/" + first["id"] + "/evaluate", headers=headers))
+    assert evaluation["outcome"] == "CHANGES_REQUESTED"
+    events_url = path + "/workplace/events"
+    inbox = checked(client.get(events_url, headers=headers))
+    assert not inbox["eligible"] and all(event["status"] == "reserved" for event in inbox["events"])
+    assert checked(client.post(events_url + "/prepare", headers=headers)) is None
+    assert not provider.calls
+
+    after_cooldown = datetime.now(timezone.utc) + timedelta(minutes=2)
+    monkeypatch.setattr(internship_submissions, "now", lambda: after_cooldown)
+    accept_core(client, headers, path, task)
+    eligible = checked(client.get(events_url, headers=headers))
+    assert eligible["eligible"] and not provider.calls
+    event = checked(client.post(events_url + "/prepare", headers=headers))
+    assert event["specification"]["mode"] == "informational"
+    assert event["specification"]["action"] is None
+    assert event["status"] == "resolved"
+    assert event["delivered_at"] == event["resolved_at"] and event["delivered_at"] is not None
+    assert event["acknowledged_at"] is None
+    assert [call["schema"]["title"] for call in provider.calls] == ["OptionalEvent"]
+    event_url = events_url + "/" + event["id"]
+    checked(client.post(event_url + "/acknowledge", headers=headers), 409)
+    checked(client.post(event_url + "/responses/text", headers=headers, json={
+        "request_id": str(uuid4()), "text": "No response was requested.",
+    }), 409)
+    assert checked(client.get(event_url + "/responses", headers=headers)) == []
+    assert checked(client.get(path + "/workplace/notifications", headers=headers)) == []
+    assert checked(client.post(events_url + "/prepare", headers=headers)) is None
+    assert len(provider.calls) == 1
+    with Session(postgres) as db, db.begin():
+        saved_notice = db.get(WorkplaceEvent, UUID(event["id"]))
+        assert saved_notice.verification == {"verdict": "APPROVED", "method": "deterministic"}
+        assert db.scalar(select(WorkplaceEvidence).where(WorkplaceEvidence.workspace_id == workspace_id)) is None
+        assert db.scalar(select(WorkplaceResponse).where(WorkplaceResponse.event_id == UUID(event["id"]))) is None
+        for slot in db.scalars(select(InternshipSlot).where(
+            InternshipSlot.workspace_id == workspace_id, InternshipSlot.sprint_number == 1,
+        )):
+            slot.status = "accepted"
+    checked(client.get(events_url, headers=headers))
+    assert checked(client.get(path, headers=headers))["status"] == "sprint_review"
+
+
 @pytest.mark.parametrize("role", ["frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer"])
 def test_workplace_workflows(api, postgres, monkeypatch, role):
     client, sessions = api
@@ -152,6 +216,9 @@ def test_workplace_workflows(api, postgres, monkeypatch, role):
     path, _, task = bootstrap(client, headers, role)
     workspace_id = UUID(path.rsplit("/", 1)[-1])
     base = path + "/workplace"
+    notifications = base + "/notifications"
+    assert checked(client.get(notifications, headers=headers)) == []
+    checked(client.get(notifications, headers=other), 404)
     initial = checked(client.get(base + "/events", headers=headers))
     assert initial["eligible"] is False
     expected = {f"s{sprint}:{category}" for sprint, categories in internship_workplace_events.PLANS.items()
@@ -228,9 +295,26 @@ def test_workplace_workflows(api, postgres, monkeypatch, role):
         exhausted = checked(client.get(base + "/chat", headers=headers))
         assert exhausted["remaining"] == 0 and exhausted["unavailable_reason"] == "allowance_exhausted"
         send("Another request", status=409)
-        assert len(provider.calls[-1]["context"]["history"]) == 9
+        context = provider.calls[-1]["context"]
+        assert len(context["history"]) == 9
+        assert context["history"][0]["agent"] == "manager"
+        assert context["history"][0]["student"] == "How should I test setup?"
+        assert context["history"][0]["reply"] == "Compare the inputs with the task requirements."
     else:
         assert send("How should I validate setup?", "technical_lead")["status"] == "completed"
+        context = provider.calls[-1]["context"]
+
+    with Session(postgres) as db:
+        workspace = db.get(InternshipWorkspace, workspace_id)
+        blueprint = db.get(InternshipBlueprint, workspace.blueprint_id)
+        assert context["project"] == {key: blueprint.content[key] for key in ("title", "scenario")}
+        assert {item["technology_id"] for item in context["confirmed_technologies"]} == {
+            item["technology_id"] for item in workspace.locked_stack
+        }
+    assert context["role"] == role and context["task"]["objective"] == task["task"]["objective"]
+    assert context["agent"] == next(
+        item["name"] for item in agents if item["id"] == ("peer" if role == "frontend_developer" else "technical_lead")
+    )
 
     first_path, first = accept_core(client, headers, path, task)
     provider.mode = {"backend_developer": "informational", "data_analyst": "written"}.get(role, "acknowledgement")
@@ -273,17 +357,39 @@ def test_workplace_workflows(api, postgres, monkeypatch, role):
     assert light["specification"]["mode"] == provider.mode
     assert checked(client.post(base + "/events/prepare", headers=headers)) is None
     light_path = base + "/events/" + light["id"]
+    provider_calls = len(provider.calls)
+    pending = checked(client.get(notifications, headers=headers))
+    assert [item["id"] for item in pending] == ([] if provider.mode == "informational" else [light["id"]])
+    assert checked(client.get(notifications, headers=headers)) == pending
+    assert len(provider.calls) == provider_calls
     if provider.mode == "acknowledgement":
         with Session(postgres) as db, db.begin():
             record_active_time(db, student_id, workspace_id, UUID(light["id"]), 86500)
         ack = checked(client.post(light_path + "/acknowledge", headers=headers))
         assert ack["status"] == "resolved" and ack["acknowledgement_late"] is True
+        repeated = checked(client.post(light_path + "/acknowledge", headers=headers))
+        assert repeated["status"] == "resolved"
+        for field in ("acknowledged_at", "resolved_at"):
+            assert datetime.fromisoformat(repeated[field]) == datetime.fromisoformat(ack[field])
+        assert len(provider.calls) == provider_calls
+        with Session(postgres) as db:
+            receipt = db.scalars(select(WorkplaceEvidence).where(WorkplaceEvidence.source_id == UUID(light["id"]))).all()
+            assert len(receipt) == 1 and receipt[0].source_type == "acknowledgement"
+            assert receipt[0].behaviour["basis"] == "acknowledgement"
     elif provider.mode == "written":
+        checked(client.post(light_path + "/acknowledge", headers=headers))
+        acknowledged = checked(client.get(notifications, headers=headers))
+        assert len(acknowledged) == 1 and acknowledged[0]["acknowledged"]
         first_response = checked(client.post(light_path + "/responses/text", headers=headers, json={
             "request_id": str(uuid4()), "text": "The validation plan is missing.",
         }))
+        assert first_response["status"] == "submitted" and first_response["evaluation"] is None
+        assert checked(client.get(light_path + "/responses", headers=headers))[0]["status"] == "submitted"
+        assert len(provider.calls) == provider_calls
+        assert checked(client.get(notifications, headers=headers)) == acknowledged
         bad = checked(client.post(light_path + "/responses/" + first_response["id"] + "/evaluate", headers=headers))
         assert bad["evaluation"]["verdict"] == "REVISION_REQUIRED"
+        assert checked(client.get(notifications, headers=headers)) == acknowledged
         revision = checked(client.post(light_path + "/responses/text", headers=headers, json={
             "request_id": str(uuid4()), "text": "I will check reproducibility and report the result.",
         }))
@@ -291,6 +397,7 @@ def test_workplace_workflows(api, postgres, monkeypatch, role):
         assert good["evaluation"]["verdict"] == "ACCEPTED"
     else:
         assert light["status"] == "resolved"
+    assert checked(client.get(notifications, headers=headers)) == []
 
     later = checked(client.post(path + "/task/prepare", headers=headers))
     assert later["sequence"] == 2

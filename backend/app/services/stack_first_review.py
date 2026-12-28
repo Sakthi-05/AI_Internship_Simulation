@@ -9,7 +9,9 @@ from hashlib import sha256
 from pydantic import ValidationError
 
 from app.schemas.stack_first_onboarding import GoalReview, MAX_APPROVED_SKILLS, ProposedSkill, ProposedTechnology, StackReview
-from app.services.ai.ai_service import MalformedAIJSONError, MockAIService, generate_structured_json, get_ai_service
+from app.services.ai.ai_service import (
+    MalformedAIJSONError, MockAIService, generate_structured_json, generation_provider_failure, get_ai_service,
+)
 from app.services.internship_framework import FRAMEWORKS, _PURPOSE_SLOTS
 from app.services.simulation_capabilities import CAPABILITIES, operational_competency, requires_runtime, supports_static_file
 from app.services.technical_domain_catalog import list_roles_for_domain
@@ -53,8 +55,10 @@ async def structured_review(schema, instructions: str, data: dict):
         except TimeoutError as exc:
             raise ReviewUnavailable("PROVIDER_TIMEOUT") from exc
         except Exception as exc:
-            # The provider logs diagnostics. The API only exposes stable failure codes.
-            raise ReviewUnavailable("PROVIDER_UNAVAILABLE") from exc
+            category = generation_provider_failure(exc)
+            if category == "invalid_provider_response":
+                category = "INVALID_AI_RESPONSE"
+            raise ReviewUnavailable(category.upper()) from exc
     raise ReviewUnavailable("INVALID_AI_RESPONSE")
 
 
@@ -227,7 +231,7 @@ def _one_edit(left: str, right: str) -> bool:
 def _selected_names(description):
     """Resolve whole list entries without autocorrecting words inside prose."""
     requested, corrections, unresolved = {}, {}, {}
-    for part in re.split(r"[,;|\n]+|\s+[+/&]\s+", description):
+    for part in re.split(r"[,;|\r\n\t\uFF0C\uFF1B\u2022]+|\s+[+/&]\s+|\.\s+", description):
         label = part.strip(" \t\r.()[]:\"'")
         if not label or _words(label).endswith(" stack"):
             continue
@@ -236,6 +240,14 @@ def _selected_names(description):
             raise StackIssue(f"Choose one technology from “{label}”, or list both explicitly if you intend to use both.")
         key = _name_key(label)
         ids = _CATALOGUE_NAMES.get(key, set())
+        if not ids and re.fullmatch(
+            r"(?:no|without) (?:a |an )?(?:separate |external |dedicated )?(?:back[ -]?end|front[ -]?end|server|database)",
+            label, flags=re.IGNORECASE,
+        ):
+            # A negative architecture constraint is context, not a technology.
+            continue
+        if not ids and (purpose_label := re.fullmatch(r"(.+)\s+(?:UI|API)", label, flags=re.IGNORECASE)):
+            ids = _CATALOGUE_NAMES.get(_name_key(purpose_label[1]), set())
         if not ids and len(key) >= 5 and not re.search(r"[+#]", label):
             ids = {technology_id for name, candidates in _CATALOGUE_NAMES.items()
                    if len(name) >= 5 and _one_edit(key, name) for technology_id in candidates}

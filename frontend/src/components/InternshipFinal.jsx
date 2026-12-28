@@ -1,3 +1,5 @@
+import { displayStudentTitle } from "../lib/demoPresentation";
+import { presentBehaviouralNarrative } from "../lib/behaviouralEvidencePresentation";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { apiClient } from "../api/client";
@@ -6,6 +8,17 @@ import { Link } from "react-router-dom";
 import { workspaceUrl } from "../lib/internshipWorkspaceRoutes";
 
 const label = value => String(value ?? "Unavailable").replaceAll("_", " ");
+
+function evidenceLabel(ref, data) {
+  const task = data.tasks.find(item => item.ref === ref);
+  if (task) return task.title;
+  const [scope, sprint, item] = ref.split(":");
+  const title = {
+    defence: "Defence question", workplace: "Workplace observation",
+    satisfaction: "Manager Satisfaction", learning: "Learning observation",
+  }[scope];
+  return title && sprint ? `Sprint ${sprint} · ${title}${item ? ` ${item}` : ""}` : "Supporting evidence";
+}
 
 function Scores({ title, data, fields }) {
   return <section className="space-y-2">
@@ -37,8 +50,8 @@ function Report({ result }) {
     ["Workplace competencies", item => data.workplace_dimensions.includes(item.id)],
   ];
   return <>
-    {data.student && <p>Student · {data.student.name || data.student.id}</p>}
-    <p className="text-sm">{data.title} · {label(data.role)} · {label(data.domain)}</p>
+    {data.student && <p>Student · {displayStudentTitle(data.student.name) || data.student.id}</p>}
+    <p className="text-sm">{displayStudentTitle(data.title)} · {label(data.role)} · {label(data.domain)}</p>
     <p>{data.stack.map(item => label(item.technology_id)).join(", ")}</p>
     <p>{data.tasks.length} approved tasks · {data.reviews.length} canonical reviews · {data.reviews.reduce(
       (count, row) => count + row.defence.length, 0)} defence questions</p>
@@ -50,7 +63,7 @@ function Report({ result }) {
     <p>Theoretical baseline {label(data.baseline.weighted_percentage)} · Initial practical difficulty {label(data.initial_difficulty)}</p>
     {data.milestones?.length > 0 && <section><h3 className="text-lg font-semibold">Project portfolio</h3>
       <ul>{data.milestones.map(item => <li key={item.sprint_number}>Sprint {item.sprint_number} · {item.description}</li>)}</ul></section>}
-    <Scores title="Task correctness" data={series}
+    <div className="iw-report-charts"><Scores title="Task correctness" data={series}
       fields={[["initial", "Initial evaluated", "#16847d"], ["final", "Final accepted", "#5274c1"]]} />
     <section>
       <h3 className="text-lg font-semibold">Practical difficulty trajectory</h3>
@@ -62,7 +75,7 @@ function Report({ result }) {
     </section>
     <Scores title="Sprint Review Performance" data={data.reviews.map(row => ({
       label: `Sprint ${row.sprint}`, score: row.review_performance,
-    }))} fields={score} />
+    }))} fields={score} /></div>
     {profiles.map(([title, filter]) => <div key={title}>
       <Scores title={title} data={data.final_competencies.filter(filter).map(row => ({
         label: data.competency_labels?.[row.id] ?? label(row.id), score: row.score,
@@ -93,7 +106,7 @@ function Report({ result }) {
       <h3 className="text-lg font-semibold">Workplace events, satisfaction and learning</h3>
       <ol className="space-y-3">{data.reviews.map(row => <li key={row.sprint} className="rounded border border-current/20 p-3">
         <strong>Sprint {row.sprint} · {row.satisfaction.category}</strong>
-        <p>{row.satisfaction_default ? "Default Neutral. No eligible workplace evidence." : row.satisfaction.reasons.join(" ")}</p>
+        <p>{row.satisfaction_default ? "Default Neutral. No eligible workplace evidence." : row.satisfaction.reasons.map(presentBehaviouralNarrative).join(" ")}</p>
         <p>{row.events.filter(event => event.status === "resolved").length} of {row.events.length} valid delivered events resolved.
           {row.satisfaction.timing_available ? " Some event timing was available." : " Event timing unavailable."}</p>
         {row.system_unavailable_events?.length > 0 && <p>{row.system_unavailable_events.length} system-unavailable opportunities. No student failure recorded.</p>}
@@ -107,10 +120,10 @@ function Report({ result }) {
         <h4 className="font-semibold capitalize">{label(key)}</h4>
         {value === null && <p>Unavailable</p>}
         {(Array.isArray(value) ? value : value ? [value] : []).map((item, index) => <p key={index}>
-          {item.state ?? item.priority ? `${item.state ?? item.priority} · ` : ""}{item.text}{" "}
+          {item.state ?? item.priority ? `${item.state ?? item.priority} · ` : ""}{presentBehaviouralNarrative(item.text)}{" "}
           {item.success_check && <span className="block text-sm">Success check · {item.success_check}</span>}
           <span className="text-sm">({item.evidence_refs.map(ref => <a key={ref} className="mr-2 underline"
-            href={`#evidence-${ref}`}>{ref}</a>)})</span>
+            href={`#evidence-${ref}`}>{evidenceLabel(ref, data)}</a>)})</span>
         </p>)}
       </div>)}
     </section>
@@ -122,21 +135,21 @@ function Report({ result }) {
     </section>
     <h3 className="text-lg font-semibold">Evidence appendix</h3>
     {data.tasks.map(task => <details key={task.ref} id={`evidence-${task.ref}`}>
-      <summary>{task.ref} · {task.title}</summary>
+      <summary>{task.title}</summary>
       <p>Initial {label(task.initial_correctness)} · First accepted {label(task.first_accepted)} ·
         Final accepted {label(task.accepted_correctness)} · {task.submission_attempts} evaluated submissions ·
         {task.attempts} scored attempts · {task.revisions} meaningful revisions</p>
       {task.finding.feedback?.map((item, index) => <p key={index}>{item}</p>)}
-      {task.finding.findings?.map(item => <p key={item.criterion_id}>{item.criterion_id} · {item.status} · {item.explanation}</p>)}
+      {task.finding.findings?.map(item => <p key={item.criterion_id}>{item.status} · {item.explanation}</p>)}
     </details>)}
     {data.reviews.flatMap(row => row.defence).map(item => <details key={item.ref} id={`evidence-${item.ref}`}>
-      <summary>{item.ref} · {item.question}</summary>
+      <summary>{evidenceLabel(item.ref, data)} · {item.question}</summary>
       <p className="whitespace-pre-wrap break-words">{item.answer || "Unanswered"}</p>
       <p>{item.evaluation.status} · {item.evaluation.feedback}</p>
     </details>)}
     {Object.entries(data.reference_index).filter(([, item]) => item.scope !== "technical").map(([ref, item]) =>
-      <div key={ref} id={`evidence-${ref}`}><p>{ref} · {Array.isArray(item.summary) ? item.summary.join(" ") : item.summary}</p>
-        {item.behaviour && <p className="text-sm break-words">{label(item.behaviour.basis)} · {label(item.behaviour.polarity)}{item.canonical_review_ref && ` · Cumulative review citation: ${item.canonical_review_ref}`}{item.behaviour.excerpt && ` · Student evidence: ${item.behaviour.excerpt}`}</p>}
+      <div key={ref} id={`evidence-${ref}`}><p><strong>{evidenceLabel(ref, data)}</strong> · {Array.isArray(item.summary) ? item.summary.map(presentBehaviouralNarrative).join(" ") : presentBehaviouralNarrative(item.summary)}</p>
+        {item.behaviour && <p className="text-sm break-words">{label(item.behaviour.basis)} · {label(item.behaviour.polarity)}{item.canonical_review_ref && ` · Linked to the canonical sprint review`}{item.behaviour.excerpt && ` · Student evidence: ${item.behaviour.excerpt}`}</p>}
       </div>)}
   </>;
 }

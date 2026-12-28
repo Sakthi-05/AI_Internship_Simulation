@@ -2,6 +2,7 @@
 
 from datetime import timezone
 from io import BytesIO
+import re
 from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Circle, Drawing, Line, Rect, String
@@ -18,6 +19,26 @@ INK = colors.HexColor("#16253A")
 ACCENT = colors.HexColor("#116C69")
 BLUE = colors.HexColor("#476AAB")
 
+def workplace_evidence_caption(ref):
+    match = re.fullmatch(r"(?:s(\d+):)?workplace:(?:(\d+):)?(\d+)", ref)
+    if not match:
+        return "Recorded workplace evidence"
+    review_sprint, source_sprint, index = match.groups()
+    sprint = review_sprint or source_sprint
+    return (f"Sprint {sprint} · " if sprint else "") + f"Workplace observation {index}"
+
+
+def present_behavioural_narrative(text):
+    match = re.match(r"bf:[a-f0-9]{24} \(([^)]+)\) — ", text)
+    if match:
+        return re.sub(r" Test execution and actual security incident status are unverified\.$",
+                      " Test execution is unverified.",
+                      workplace_evidence_caption(match[1]) + " · " + text[match.end():])
+    if text.startswith("Recorded workplace facts: "):
+        text = re.sub(r"(?:s\d+:)?workplace:\d+(?::\d+)?(?= \()",
+                      lambda match: workplace_evidence_caption(match[0]), text)
+        return re.sub(r" Test execution and actual incidents are unverified\.$", " Test execution is unverified.", text)
+    return text
 
 def render_pdf(report_id, version, generated_at, data, synthesis):
     buffer = BytesIO()
@@ -40,6 +61,19 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
 
     def score(value):
         return "Unavailable" if value is None else f"{value:g}"
+
+    task_labels = {task["ref"]: task["title"] for task in data["tasks"]}
+
+    def evidence_label(ref):
+        if ref in task_labels:
+            return task_labels[ref]
+        scope, _, suffix = ref.partition(":")
+        sprint, _, number = suffix.partition(":")
+        caption = {"defence": "Defence question", "workplace": "Workplace observation",
+                   "satisfaction": "Manager Satisfaction", "learning": "Learning observation"}.get(scope)
+        if not caption or not sprint:
+            return "Supporting evidence"
+        return f"Sprint {sprint} · {caption}" + (f" {number}" if number else "")
 
     def chart(rows, width=492):
         for start in range(0, len(rows), 5):
@@ -128,7 +162,7 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
                 if row.get("behavioural_judgment"):
                     from app.services.internship_behavioural_facts import render_fact
                     for fact in row["behavioural_judgment"]["facts"]:
-                        paragraph(render_fact(fact))
+                        paragraph(present_behavioural_narrative(render_fact(fact)))
                     for recommendation in row["recommendations"]:
                         paragraph("Recommendation · " + recommendation)
     section("Competency progression")
@@ -159,7 +193,7 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
                     f"{len(review['events'])} valid delivered events resolved")
         paragraph("Workplace timing " + ("available for some events" if satisfaction["timing_available"] else "unavailable"))
         for reason in satisfaction["reasons"]:
-            paragraph(reason)
+            paragraph(present_behavioural_narrative(reason))
         if review["adaptation"]:
             paragraph(review["adaptation"]["rationale"])
         for item in review["learning"]:
@@ -180,10 +214,10 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
             paragraph("No grounded concern was recorded in the synthesis.")
         for item in value if isinstance(value, list) else [value] if value else []:
             prefix = item.get("state") or item.get("priority")
-            paragraph((prefix.title() + " · " if prefix else "") + item["text"])
+            paragraph((prefix.title() + " · " if prefix else "") + present_behavioural_narrative(item["text"]))
             if item.get("success_check"):
                 paragraph("Success check · " + item["success_check"])
-            paragraph("Evidence · " + ", ".join(item["evidence_refs"]))
+            paragraph("Evidence · " + ", ".join(evidence_label(ref) for ref in item["evidence_refs"]))
     section("Methodology and limitations")
     paragraph("Sprint 4 cumulative assessments supply final scores. The separate theoretical baseline, defence, "
               "workplace and practical measures have no combined score. Static inspection does not establish "
@@ -193,11 +227,11 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
                   "canonical workplace assessments and does not infer human teamwork or executed technical tests.")
     section("Appendix · Accepted tasks and written defence")
     for task in data["tasks"]:
-        section(f"{task['ref']} · {task['title']}")
+        section(task["title"])
         if task.get("objective"):
             paragraph(task["objective"])
         for artifact in task.get("artifacts", []):
-            paragraph(f"Accepted deliverable · {artifact['path']} · version ID {artifact['version_id']}")
+            paragraph(f"Accepted deliverable · {artifact['path']}")
         paragraph(f"Initial {score(task['initial_correctness'])} · First accepted {score(task['first_accepted'])} · "
                   f"Final accepted {score(task['accepted_correctness'])} · {task['submission_attempts']} evaluated submissions · "
                   f"{task['attempts']} scored attempts · {task['revisions']} meaningful revisions")
@@ -208,11 +242,11 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
         for item in task["finding"].get("feedback", []):
             paragraph(item)
         for item in task["finding"].get("findings", []):
-            paragraph(f"{item.get('criterion_id', '')} · {item.get('status', '')} · {item.get('explanation', '')}")
+            paragraph(f"{item.get('status', '')} · {item.get('explanation', '')}")
     for review in data["reviews"]:
         section(f"Sprint {review['sprint']} defence")
-        for item in review["defence"]:
-            paragraph(f"{item['ref']} · {item['question']}", detail_heading)
+        for index, item in enumerate(review["defence"], 1):
+            paragraph(f"Question {index} · {item['question']}", detail_heading)
             paragraph(item["answer"] or "Unanswered")
             paragraph(f"{item['evaluation']['status']} · {item['evaluation']['feedback']}")
     appendix = []
@@ -220,14 +254,14 @@ def render_pdf(report_id, version, generated_at, data, synthesis):
         entry = data["reference_index"][ref]
         if entry.get("canonical_fact"):
             from app.services.internship_behavioural_facts import render_fact
-            appendix.append(Paragraph(escape(render_fact(entry["canonical_fact"], limit=1000)), body))
+            appendix.append(Paragraph(escape(present_behavioural_narrative(render_fact(entry["canonical_fact"], limit=1000))), body))
             continue
         summary = entry["summary"]
-        text = f"{ref} · " + (" ".join(summary) if isinstance(summary, list) else summary)
+        text = f"{evidence_label(ref)} · " + (" ".join(summary) if isinstance(summary, list) else summary)
         if entry.get("behaviour"):
             behaviour = entry["behaviour"]
             if entry.get("canonical_review_ref"):
-                text += " · Cumulative review citation: " + entry["canonical_review_ref"]
+                text += " · Linked to the canonical sprint review"
             text += f" · {behaviour.get('basis', '')} · {behaviour.get('polarity', '')}"
             if behaviour.get("excerpt"):
                 text += " · Student evidence: " + behaviour["excerpt"]

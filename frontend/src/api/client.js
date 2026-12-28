@@ -37,9 +37,16 @@ apiClient.interceptors.response.use(
       error?.response?.data?.detail ||
       error?.message ||
       "Unexpected error talking to the simulation engine.";
-    const message = !error?.response && error?.code !== "ERR_CANCELED"
-      ? "The API did not respond. Check that the backend is running and retry."
-      : typeof detail === "string" ? detail : detail?.message || detail?.code || JSON.stringify(detail);
+    const method = error?.config?.method;
+    const timedOut = ["ECONNABORTED", "ETIMEDOUT"].includes(error?.code);
+    const write = ["post", "put", "patch", "delete"].includes(method);
+    const lostWriteResponse = write && !error?.response && error?.code !== "ERR_CANCELED";
+    const message = lostWriteResponse
+      ? "The application did not receive a response. The request may still be processing. Check saved status before retrying."
+      : timedOut ? "The status request timed out. Try loading it again."
+        : !error?.response && error?.code !== "ERR_CANCELED"
+          ? "The backend could not be reached. Reconnect and try loading the page again."
+          : typeof detail === "string" ? detail : detail?.message || detail?.code || JSON.stringify(detail);
     const failure = new Error(message);
     failure.code = detail?.code;
     failure.status = error?.response?.status;

@@ -34,8 +34,6 @@ from app.core.config import settings
 
 _MOCK_AI_SERVICE: Optional["MockAIService"] = None
 _GEMINI_AI_SERVICE: Optional["GeminiAIService"] = None
-_JSON_CACHE: Dict[str, Dict[str, Any]] = {}
-_JSON_CACHE_LIMIT = 64
 logger = logging.getLogger(__name__)
 
 
@@ -58,14 +56,31 @@ def generation_provider_failure(error: Exception) -> str:
         return "provider_timeout"
     if isinstance(error, httpx.HTTPStatusError):
         status = error.response.status_code
+        try:
+            provider_error = error.response.json()["error"]
+            details = provider_error.get("details", [])
+        except (ValueError, KeyError, AttributeError, TypeError):
+            details = []
+        if not isinstance(details, list):
+            details = []
+        reasons = {entry.get("reason") for entry in details
+                   if isinstance(entry, dict) and isinstance(entry.get("reason"), str)}
+        if reasons & {"API_KEY_INVALID", "API_KEY_SERVICE_BLOCKED", "API_KEY_HTTP_REFERRER_BLOCKED",
+                      "API_KEY_IP_ADDRESS_BLOCKED", "API_KEY_EXPIRED"}:
+            return "provider_authentication_failed"
+        if status == 404:
+            return "provider_model_unavailable"
+        if status == 408:
+            return "provider_timeout"
         if status == 429:
-            try:
-                details = error.response.json()["error"].get("details", [])
-            except (ValueError, KeyError, AttributeError, TypeError):
-                details = []
-            if isinstance(details, list) and any(
-                isinstance(item, dict) and item.get("reason") in {"QUOTA_EXCEEDED", "QUOTA_LIMIT_EXCEEDED"}
-                for item in details
+            if reasons & {"QUOTA_EXCEEDED", "QUOTA_LIMIT_EXCEEDED", "BILLING_DISABLED"} or any(
+                isinstance(entry, dict) and any(
+                    isinstance(violation, dict) and (
+                        "perday" in str(violation.get("quotaId", "")).casefold()
+                        or str(violation.get("quotaValue", "")) == "0"
+                    )
+                    for violation in (entry.get("violations") if isinstance(entry.get("violations"), list) else [])
+                ) for entry in details
             ):
                 return "provider_quota_exhausted"
             return "provider_rate_limited"
@@ -75,7 +90,7 @@ def generation_provider_failure(error: Exception) -> str:
             return "provider_configuration_error"
     if isinstance(error, httpx.RequestError):
         return "provider_network_error"
-    if isinstance(error, AIProviderResponseError):
+    if isinstance(error, (AIProviderResponseError, MalformedAIJSONError)):
         return "invalid_provider_response"
     return "provider_unavailable"
 
@@ -132,14 +147,6 @@ def parse_json_response(raw: str) -> Any:
 def _uses_native_instructions(system_prompt: Optional[str]) -> bool:
     prompt = (system_prompt or "").lower()
     return "baseline assessment v2" in prompt or prompt.startswith("internship workflow v2.")
-
-
-def is_json_response_cacheable(system_prompt: Optional[str]) -> bool:
-    prompt = (system_prompt or "").lower()
-    return (
-        not _uses_native_instructions(system_prompt)
-        and "baseline assessment" not in prompt and "senior engineering reviewer" not in prompt
-    )
 
 
 def _redacted_response_debug(value: Any) -> Any:
@@ -603,12 +610,8 @@ class MockAIService(AIService):
         return "technology"
 
 
-def is_transient_ai_overload(exc: BaseException) -> bool:
-    """True when an exception is a transient Gemini overload (HTTP 503).
-
-    Used to decide between a quick retry / friendly error and letting any
-    other failure propagate exactly as before.
-    """
+def is_transient_ai_overload(exc: BaseException | None) -> bool:
+    """Identify Gemini's HTTP 503 overload response."""
     response = getattr(exc, "response", None)
     return getattr(response, "status_code", None) == 503
 
@@ -618,11 +621,10 @@ class GeminiAIService(AIService):
 
     provider_name = "gemini"
 
-    # Three total requests means at most two retries. This matches the review
-    # endpoint's total timeout (3 * 20s plus 1s + 2s backoff, with headroom).
+    # Legacy reviews allow up to three requests within their 68-second deadline.
     OVERLOAD_MAX_ATTEMPTS = 3
-    REQUEST_TIMEOUT_SECONDS = 20.0
     OVERLOAD_RETRY_DELAYS_SECONDS = (1.0, 2.0)
+    RETRY_JITTER_FRACTION = 0.25
 
     def __init__(self, api_key: str, model: str):
         self.api_key = api_key
@@ -644,8 +646,13 @@ class GeminiAIService(AIService):
         is_evaluation = "answer evaluator" in (system_prompt or "").lower()
         generation: Dict[str, Any] = {
             # Review JSON contains a full rubric plus criterion-by-criterion
-            # evidence; 512 tokens can truncate valid reviews before parsing.
-            "maxOutputTokens": 8192 if uses_native_instructions else (4096 if is_baseline else (2048 if json_mode else 256)),
+            # evidence; baseline JSON contains 24 complete MCQs. Both need a
+            # generous output budget to avoid truncation before parsing.
+            "maxOutputTokens": (
+                (settings.GEMINI_BASELINE_MAX_OUTPUT_TOKENS if is_baseline else 8192)
+                if uses_native_instructions
+                else (4096 if is_baseline else (2048 if json_mode else 256))
+            ),
         }
         # Gemini 3.5+ deprecates sampling controls; omit temperature for those
         # models to avoid forward-incompatible request errors.
@@ -663,7 +670,9 @@ class GeminiAIService(AIService):
             request_body["systemInstruction"] = {"parts": [{"text": system_prompt}]}
         is_review_request = "senior engineering reviewer" in (system_prompt or "").lower()
         max_attempts = self.OVERLOAD_MAX_ATTEMPTS if is_review_request else 2
-        async with httpx.AsyncClient(timeout=45.0 if uses_native_instructions else self.REQUEST_TIMEOUT_SECONDS) as client:
+        request_timeout = (settings.GEMINI_STRUCTURED_TIMEOUT_SECONDS if uses_native_instructions
+                           else settings.GEMINI_REQUEST_TIMEOUT_SECONDS)
+        async with httpx.AsyncClient(timeout=request_timeout) as client:
             last_error: Optional[Exception] = None
             for attempt in range(max_attempts):
                 from app.services.internship_telemetry import transport_result
@@ -672,15 +681,21 @@ class GeminiAIService(AIService):
                 response, data = None, None
                 request_started = time.perf_counter()
                 try:
-                    response = await client.post(
-                        self.base_url,
-                        headers={"x-goog-api-key": self.api_key},
-                        json=request_body,
-                    )
+                    # HTTPX timeouts apply to I/O phases. Also cap wall-clock time
+                    # so a response streaming partial data cannot hold the attempt open.
+                    async with asyncio.timeout(request_timeout):
+                        response = await client.post(
+                            self.base_url,
+                            headers={"x-goog-api-key": self.api_key},
+                            json=request_body,
+                        )
                     response.raise_for_status()
-                    data = response.json()
+                    try:
+                        data = response.json()
+                    except ValueError:
+                        raise MalformedAIJSONError("Provider response body is not valid JSON") from None
                     candidates = data.get("candidates") if isinstance(data, dict) else None
-                    if not candidates:
+                    if not isinstance(candidates, list) or not candidates:
                         feedback = data.get("promptFeedback") if isinstance(data, dict) else None
                         block_reason = feedback.get("blockReason") if isinstance(feedback, dict) else None
                         raise AIProviderResponseError(
@@ -688,10 +703,14 @@ class GeminiAIService(AIService):
                         )
                     candidate = candidates[0]
                     if json_mode and isinstance(candidate, dict) and candidate.get("finishReason") == "MAX_TOKENS":
+                        logger.warning(
+                            "Gemini structured response reached maxOutputTokens model=%s limit=%s",
+                            self.model, generation["maxOutputTokens"],
+                        )
                         raise MalformedAIJSONError("Structured response reached its output limit")
                     content = candidate.get("content") if isinstance(candidate, dict) else None
                     parts = content.get("parts") if isinstance(content, dict) else None
-                    text = parts[0].get("text") if parts and isinstance(parts[0], dict) else None
+                    text = parts[0].get("text") if isinstance(parts, list) and parts and isinstance(parts[0], dict) else None
                     if not isinstance(text, str) or not text.strip():
                         raise AIProviderResponseError("provider candidate did not contain text")
                     logger.info(
@@ -709,12 +728,11 @@ class GeminiAIService(AIService):
                     category = generation_provider_failure(exc)
                     transient = (
                         is_transient_ai_overload(exc)
-                        or status_code == 429
-                        or (status_code is not None and status_code >= 500)
-                        or isinstance(exc, httpx.RequestError)
+                        or status_code in (408, 429, 500, 502, 504)
+                        or isinstance(exc, (TimeoutError, httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError))
                     )
                     guidance = _retry_after(response)
-                    if not transient or category == "provider_quota_exhausted":
+                    if not transient or category in ("provider_quota_exhausted", "provider_authentication_failed"):
                         decision = "stop_non_transient"
                     elif attempt + 1 >= max_attempts:
                         decision = "stop_attempt_budget"
@@ -730,7 +748,7 @@ class GeminiAIService(AIService):
                     if decision != "retry_transport":
                         raise
                     delay = self.OVERLOAD_RETRY_DELAYS_SECONDS[min(attempt, len(self.OVERLOAD_RETRY_DELAYS_SECONDS) - 1)]
-                    delay = max(delay, guidance)
+                    delay = max(delay + random.uniform(0, delay * self.RETRY_JITTER_FRACTION), guidance)
                     logger.warning(
                         "Gemini transient request failure model=%s status_code=%s attempt=%d/%d duration_ms=%d; retrying after %.1fs",
                         self.model,
@@ -758,15 +776,8 @@ class GeminiAIService(AIService):
             "Respond ONLY with valid JSON. No markdown fences, no preamble, no commentary, no reasoning."
         )
         full_system = f"{system_prompt}\n{json_instruction}" if system_prompt else json_instruction
-        cache_key = hashlib.sha256(
-            f"{self.model}|json|{full_system}|{prompt}".encode("utf-8")
-        ).hexdigest()
-        # A malformed review must not be replayed from this response cache on
-        # a retry. Each attempt should get a fresh provider evaluation.
-        cacheable = response_schema is None and is_json_response_cacheable(system_prompt)
-        cached = _JSON_CACHE.get(cache_key) if cacheable else None
-        if cached is not None:
-            return dict(cached)
+        # Persisted workflows own idempotency. A shared provider cache cannot
+        # tell whose assessment data a prompt contains or whether it is a repair.
         if response_schema is None:
             raw = await self._call(prompt, full_system, json_mode=True)
         else:
@@ -788,11 +799,7 @@ class GeminiAIService(AIService):
             # Keep the interface contract explicit; arrays/scalars are not an
             # evaluation object and must never reach score persistence.
             raise MalformedAIJSONError("provider JSON root must be an object")
-        if cacheable:
-            if len(_JSON_CACHE) >= _JSON_CACHE_LIMIT:
-                _JSON_CACHE.pop(next(iter(_JSON_CACHE)))
-            _JSON_CACHE[cache_key] = parsed
-        return dict(parsed)
+        return parsed
 
 
 async def generate_structured_json(provider: AIService, payload: dict, instructions: str) -> dict:

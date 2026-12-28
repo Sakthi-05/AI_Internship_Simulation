@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { apiClient } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useSimulation } from "../context/SimulationContext";
 import { pickResumableSimulation, toSimulationContext } from "../hooks/useSimulationApi";
-import AmbientBackground from "../components/AmbientBackground";
 import Authentication from "../components/Authentication";
 import { BaselineAssessment } from "../components/BaselineAssessment";
 import SavedBaselineResults from "../components/BaselineResults";
@@ -188,18 +187,11 @@ function StudentOnboarding({ auth }) {
 }
 
 export default function Onboarding() {
-  const { auth, logout } = useAuth();
+  const { auth } = useAuth();
   const { pathname } = useLocation();
 
   if (!auth) return <Authentication />;
+  if (["admin", "administrator"].includes(auth.role)) return <Navigate to="/admin" replace />;
   if (pathname !== "/") return <Navigate to="/" replace />;
-  if (!["admin", "administrator"].includes(auth.role)) return <StudentOnboarding key={auth.studentId} auth={auth} />;
-
-  return <main className="relative min-h-screen p-4 text-text sm:p-8">
-    <AmbientBackground />
-    <section className="card mx-auto max-w-lg space-y-3 p-5">
-      <Link className="btn-primary" to="/admin">Open administration</Link>
-      <button className="btn-secondary" onClick={logout}>Sign out</button>
-    </section>
-  </main>;
+  return <StudentOnboarding key={auth.studentId} auth={auth} />;
 }

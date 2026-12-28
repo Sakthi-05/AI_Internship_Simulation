@@ -1,7 +1,9 @@
+import useWorkplaceNotifications from "../hooks/useWorkplaceNotifications";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/client";
 import InternshipSubmission from "../components/InternshipSubmission";
+import SavedBaselineResults from "../components/BaselineResults";
 import InternshipWorkplace, { TaskChangeDetails } from "../components/InternshipWorkplace";
 import InternshipDefence from "../components/InternshipDefence";
 import InternshipFinal from "../components/InternshipFinal";
@@ -10,10 +12,12 @@ import ProjectBriefing, { BriefingContent } from "../components/ProjectBriefing"
 import InternshipWorkspaceShell from "../components/InternshipWorkspaceShell";
 import InternshipWorkspacePerformance from "../components/InternshipWorkspacePerformance";
 import { workspaceSection, workspaceUrl } from "../lib/internshipWorkspaceRoutes";
-import { profilePath, studentPath } from "../lib/phaseOne";
+import { baselinePath, profilePath, studentPath } from "../lib/phaseOne";
 import InternshipPreparation from "../components/InternshipPreparation";
 import useVersionedWorkspace from "../hooks/useVersionedWorkspace";
 import { useAuth } from "../context/AuthContext";
+import "../components/student-experience.css";
+import { displayStudentTitle } from "../lib/demoPresentation";
 
 const base = "/api/internships-v2";
 const operationTimeout = { timeout: 215_000 };
@@ -131,11 +135,11 @@ function SprintCompletion({ workspace, sprint, timing, section, refresh, mutable
         {item.description && <p>{item.description}</p>}
         {item.action && <p>{item.action}</p>}
       </li>)}</ul>
-      <Link className="btn-primary inline-block" to={link("workplace")}>Open workplace inbox</Link>
+      <Link className="btn-primary inline-block" to={workspaceUrl(workspace.id, "workplace", "inbox")}>Open workplace inbox</Link>
       {workspace.status === "paused" && <p>Resume the internship from Overview to resolve the outstanding action.</p>}
     </> : sprint.workplace_recovery_required ? <>
       <p role="status">Workplace assessment opportunities must be completed before final Sprint Defence.</p>
-      <Link className="btn-primary inline-block" to={link("workplace")}>Open workplace inbox</Link>
+      <Link className="btn-primary inline-block" to={workspaceUrl(workspace.id, "workplace", "inbox")}>Open workplace inbox</Link>
     </> : ready ? <>
       <p role="status">Technical Defence is ready. Complete the review to unlock {sprint.number === workspace.sprints.length ? "the final internship report" : "Sprint " + (sprint.number + 1)}.</p>
       {section !== "reviews" && <Link className="btn-primary inline-block" to={link("reviews")}>Open sprint review</Link>}
@@ -154,12 +158,38 @@ function SprintCompletion({ workspace, sprint, timing, section, refresh, mutable
 }
 
 function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, statusCheck, lifecycleRevision,
-  run, refresh, transition, section, history, profile }) {
+  run, refresh, transition, section, history, profile, workplaceView, workplaceEvent, notificationCount }) {
   const [selectedTask, setSelectedTask] = useState(null);
   const [reviews, setReviews] = useState({});
   const saveAssessment = useCallback((number, assessment, labels) => {
     setReviews(current => ({ ...current, [number]: { assessment, labels } }));
   }, []);
+  const [performance, setPerformance] = useState({ scores: [] });
+  const submittedKey = JSON.stringify(submittedTasks.map(({ task_id, sequence }) => [task_id, sequence]));
+  const isTerminalReview = workspace.sprints.every(sprint => sprint.status === "completed");
+  useEffect(() => {
+    if (section !== "performance") return undefined;
+    const controller = new AbortController();
+    const root = base + "/workspaces/" + workspace.id;
+    const read = async path => (await apiClient.get(path, { signal: controller.signal })).data;
+    const optional = promise => promise.catch(() => null);
+    async function load() {
+      const [baseline, final, inbox] = await Promise.all([
+        workspace.baseline_attempt_id ? optional(read(`${baselinePath}/${workspace.baseline_attempt_id}/result`)) : null,
+        isTerminalReview ? optional(read(root + "/final")) : null,
+        optional(read(root + "/workplace/events")),
+      ]);
+      const latest = new Map();
+      for (const [id, sequence] of JSON.parse(submittedKey)) if (!latest.has(sequence)) latest.set(sequence, id);
+      const scores = final?.data ? [] : await Promise.all([...latest].map(async ([sequence, id]) => {
+        const history = await optional(read(root + "/task/" + id + "/submissions"));
+        return { name: "Task " + sequence, initial: history?.scores?.initial, accepted: history?.scores?.final_accepted };
+      }));
+      if (!controller.signal.aborted) setPerformance({ baseline, report: final?.data, events: inbox?.events, scores });
+    }
+    load();
+    return () => controller.abort();
+  }, [section, workspace.id, workspace.baseline_attempt_id, isTerminalReview, submittedKey, lifecycleRevision]);
   const workingTask = ["started", "awaiting_evaluation", "revision_required"].includes(task?.status) ? task.task_id : null;
   const evidenceTask = selectedTask ?? workingTask;
   const [defenceRunning, setDefenceRunning] = useState(false);
@@ -182,9 +212,9 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
     && workspace.sprints.length > 0 && workspace.sprints.every(sprint => sprint.status === "completed");
   const technologies = workspace.locked_stack.map(item => item.technology_label ?? humanize(item.technology_id));
   return <>
-    <div className="iw-panel" hidden={section !== "overview"}>
+    <div className="iw-panel" hidden={section !== "overview"} data-layout="overview">
       <section className="card space-y-3 p-5">
-        <h2 className="text-2xl font-bold">{workspace.title}</h2>
+        <h2 className="text-2xl font-bold">{displayStudentTitle(workspace.title)}</h2>
         <p>{humanize(workspace.status)} · {workspace.sprints.reduce((sum, sprint) => sum + sprint.planned_days, 0)} planned days</p>
         {workspace.initial_difficulty && <p>Initial baseline difficulty · {humanize(workspace.initial_difficulty)}</p>}
         <p>{slots.filter(slot => slot.status === "accepted").length} of {slots.length} core tasks fully approved
@@ -253,7 +283,7 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
     </div>
     <div className="iw-panel" hidden={section !== "workplace"}>
       <InternshipWorkplace workspace={workspace} task={task} refresh={refresh} mutable={mutable}
-        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} defenceRunning={defenceRunning} reviews={reviews} />
+        lifecycleRevision={lifecycleRevision} currentSprint={currentSprint?.number} defenceRunning={defenceRunning} reviews={reviews} view={workplaceView} eventId={workplaceEvent} notificationCount={notificationCount} visible={section === "workplace"} />
     </div>
     <div className="iw-panel" hidden={section !== "reviews"}>
       <section className="card space-y-2 p-5">
@@ -269,10 +299,11 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
       {finalAvailable && <InternshipFinal workspace={workspace} refresh={refresh} canGenerate={mutable && workspace.status === "sprint_review"} />}
     </div>
     {section === "performance" && <div className="iw-panel">
-      <InternshipWorkspacePerformance reviews={reviews} waiting={workspace.sprints.some(sprint => sprint.status === "completed")} />
+      <InternshipWorkspacePerformance workspace={workspace} task={task} reviews={reviews} {...performance}
+        baseline={performance.baseline ? { ...performance.baseline, labels: Object.fromEntries((profile?.skills ?? []).map(item => [item.id, item.name])) } : null} waiting={workspace.sprints.some(sprint => sprint.status === "completed")} />
     </div>}
     {section === "brief" && <article className="project-briefing">
-      <header className="onboarding-intro"><h2>{workspace.title}</h2><p>Accepted project · {profile?.revision.role_label}</p></header>
+      <header className="onboarding-intro"><h2>{displayStudentTitle(workspace.title)}</h2><p>Accepted project · {profile?.revision.role_label}</p></header>
       {workspace.blueprint
         ? <BriefingContent blueprint={workspace.blueprint} technologies={technologies} sprints={workspace.sprints.map(sprint => ({
           ...sprint, slots: sprint.slots.map(slot => ({
@@ -281,6 +312,12 @@ function Workspace({ workspace, task, artifacts, submittedTasks, timing, busy, s
         }))} />
         : <p>The accepted project brief is unavailable.</p>}
     </article>}
+    {section === "baseline" && <section className="card space-y-3 p-5">
+      {workspace.baseline_attempt_id ? <SavedBaselineResults key={workspace.baseline_attempt_id}
+        id={workspace.baseline_attempt_id} readOnly finalized={{ revision: { id: workspace.profile_revision_id },
+          skills: profile?.revision.id === workspace.profile_revision_id ? profile.skills : [] }} />
+        : <p>There is no saved baseline result linked to this internship.</p>}
+    </section>}
     {section === "history" && <InternshipHistory history={history} workspaceId={workspace.id} />}
     {section === "profile" && <WorkspaceProfile technicalProfile={profile} terminal={terminal} />}
   </>;
@@ -297,8 +334,8 @@ function WorkspaceProfile({ technicalProfile, terminal }) {
     }).catch(() => { if (!controller.signal.aborted) setUnavailable(true); });
     return () => controller.abort();
   }, []);
-  return <section className="card space-y-3 p-5">
-    <h2 className="text-lg font-semibold">{personal?.full_name || auth.fullName || "Student profile"}</h2>
+  return <section className="card iw-profile space-y-3 p-5">
+    <h2 className="text-lg font-semibold">{displayStudentTitle(personal?.full_name || auth.fullName) || "Student profile"}</h2>
     {auth.email && <p>{auth.email}</p>}
     {!personal && !unavailable && <p role="status">Loading saved profile…</p>}
     {unavailable && <p role="alert">Your saved profile is currently unavailable.</p>}
@@ -328,7 +365,7 @@ function InternshipHistory({ history, workspaceId }) {
     <h2 className="text-xl font-bold">Internship history</h2>
     <ul className="space-y-2">{history.map(item => <li key={item.id}>
       <Link className="underline" aria-current={workspaceId === item.id ? "page" : undefined}
-        to={workspaceUrl(item.id, "overview")}>{item.title}</Link> · {humanize(item.status)}
+        to={workspaceUrl(item.id, "overview")}>{displayStudentTitle(item.title)}</Link> · {humanize(item.status)}
     </li>)}</ul>
   </section>;
 }
@@ -347,6 +384,12 @@ function OpenedWorkspace({ workspaceId }) {
     }).catch(() => {});
     return () => controller.abort();
   }, []);
+  const notifications = useWorkplaceNotifications(data?.workspace.id, data?.workspace.status, data?.task?.status, lifecycleRevision);
+  const refreshNotifications = notifications.refresh;
+  const refreshWorkspace = useCallback(async (...args) => {
+    try { return await refresh(...args); }
+    finally { refreshNotifications(); }
+  }, [refresh, refreshNotifications]);
   const revisionId = data?.workspace.profile_revision_id;
   useEffect(() => {
     if (!revisionId) return undefined;
@@ -366,12 +409,12 @@ function OpenedWorkspace({ workspaceId }) {
     }
   }, [rawSection, section, setParams]);
   const records = data ? history.map(item => item.id === workspaceId ? { ...item, status: data.workspace.status } : item) : history;
-  if (!data) return <main className="mx-auto max-w-5xl space-y-5 p-4">
+  if (!data) return <main className="min-w-0 space-y-5 p-6 lg:p-8">
     <h1 className="text-3xl font-bold">Internship workspace</h1>
     {error ? <><p role="alert">{error}</p><button className="btn-secondary" onClick={() => refresh().catch(() => {})}>Reload internship</button>
       <Link className="underline" to="/internships">My Internships</Link></> : <p role="status">Loading internships…</p>}
   </main>;
-  return <InternshipWorkspaceShell workspace={data.workspace} role={profile?.revision.role_label} section={section}>
+  return <InternshipWorkspaceShell workspace={data.workspace} role={profile?.revision.role_label} section={section} notifications={notifications}>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {pollError && !statusCheck && <div role="status" className="iw-state">
@@ -383,7 +426,8 @@ function OpenedWorkspace({ workspaceId }) {
     </div>}
     {section !== "overview" && statusCheck === "checking" && <p role="status">Checking saved internship status…</p>}
     <Workspace {...data} busy={busy} statusCheck={statusCheck} lifecycleRevision={lifecycleRevision}
-      run={runTask} refresh={refresh} transition={transition} section={section} history={records} profile={profile} />
+      run={runTask} refresh={refreshWorkspace} transition={transition} section={section} history={records} profile={profile} workplaceView={params.get("view")}
+      workplaceEvent={params.get("event")} notificationCount={notifications.items.length} />
   </InternshipWorkspaceShell>;
 }
 

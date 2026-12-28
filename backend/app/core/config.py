@@ -30,7 +30,12 @@ class Settings(BaseSettings):
 
     # AI provider
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_REQUEST_TIMEOUT_SECONDS: float = Field(default=20, gt=0, le=20)
+    GEMINI_STRUCTURED_TIMEOUT_SECONDS: float = Field(default=45, gt=0, le=45)
+    # Baseline generation emits 24 full MCQs in one structured response. The
+    # original 8192-token cap left little headroom on larger custom stacks.
+    GEMINI_BASELINE_MAX_OUTPUT_TOKENS: int = Field(default=16384, ge=8192, le=32768)
 
     # App
     ENVIRONMENT: str = "development"

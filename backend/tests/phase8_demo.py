@@ -239,15 +239,16 @@ class ProjectWorkplace(WorkplaceProvider):
         return result
 
 
-def submit_artifact(client, headers, task_path, task, text):
+def submit_artifact(client, headers, task_path, task, text, fixture=None):
     request_id = str(uuid4())
     if task["task"]["submission_format"] == "zip":
         package = io.BytesIO()
         with ZipFile(package, "w") as archive:
             archive.writestr("README.md", text)
-            archive.writestr("fixtures/reservations.json", json.dumps(
-                {"project": "Library reservations", "slot": task["sequence"],
-                 "example": [{"room": "A", "available": True}, {"room": "B", "available": False}]}))
+            if fixture is None:
+                fixture = {"project": "Library reservations", "slot": task["sequence"],
+                           "example": [{"room": "A", "available": True}, {"room": "B", "available": False}]}
+            archive.writestr("fixtures/reservations.json", json.dumps(fixture))
         return checked(client.post(task_path + "/submissions/zip", headers=headers | {"Content-Type": "application/zip"},
                                    params={"request_id": request_id}, content=package.getvalue()))
     history = checked(client.get(task_path + "/submissions", headers=headers))

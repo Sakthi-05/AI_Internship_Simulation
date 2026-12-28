@@ -1,5 +1,23 @@
 import { expect, test } from "@playwright/test";
 
+test("registration associates backend validation feedback with its field", async ({ page }) => {
+  await page.goto("/register");
+  const name = page.getByLabel("Full name");
+  const email = page.getByLabel("Email address");
+  await name.fill("   ");
+  await email.fill("synthetic-registration@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
+  const submit = page.getByRole("button", { name: "Create account" });
+  await submit.click();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toHaveAccessibleDescription("Enter a full name of 1 to 200 characters.");
+  await name.fill("Synthetic Learner");
+  await email.fill("synthetic-registration@invalid");
+  await submit.click();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
+});
+
 test("authentication layouts fit the requested screen sizes", async ({ page }, testInfo) => {
   for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [390, 844]]) {
     await page.setViewportSize({ width, height });
@@ -104,7 +122,12 @@ test("navigation, form controls and real account requests integrate with onboard
   await page.goto("/register");
   await expect(onboarding).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
+  const otherTab = await page.context().newPage();
+  await otherTab.goto("/");
+  await expect(otherTab.getByRole("heading", { name: "Student profile", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(otherTab.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  await otherTab.close();
   await page.goto("/dashboard");
   await expect(signIn).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
@@ -121,4 +144,12 @@ test("navigation, form controls and real account requests integrate with onboard
   await expect(page).toHaveURL(/\/$/);
   await page.reload();
   await expect(onboarding).toBeVisible();
+  const reopened = await page.context().browser().newContext({ storageState: await page.context().storageState() });
+  try {
+    const freshPage = await reopened.newPage();
+    await freshPage.goto(page.url());
+    await expect(freshPage.getByRole("heading", { name: "Student profile", exact: true })).toBeVisible();
+  } finally {
+    await reopened.close();
+  }
 });

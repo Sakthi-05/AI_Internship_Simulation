@@ -46,7 +46,7 @@
 .onboarding-step-number svg { width: 16px; height: 16px; }
 .onboarding-progress-count { display: grid; gap: 8px; color: #52637b; font-size: 13px; }
 .onboarding-progress-count progress { width: 100%; height: 6px; accent-color: var(--royal-primary); }
-.onboarding-main { width: 100%; max-width: 824px; margin-inline: auto; padding: 36px 32px 40px; min-width: 0; }
+.onboarding-main { width: 100%; padding: 28px 32px 40px; min-width: 0; container-type: inline-size; }
 .onboarding-intro > p:last-child, .onboarding-placeholder > p:last-of-type { margin-top: 8px; color: var(--royal-text-secondary); font-size: 15px; }
 .onboarding-step-label { margin-bottom: 4px; color: var(--royal-primary); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 650; }
 .onboarding-intro h1, .onboarding-placeholder h1 { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
@@ -148,7 +148,7 @@
 .onboarding[data-examination] .onboarding-header,
 .onboarding[data-examination] .onboarding-progress { display: none; }
 .onboarding[data-examination] .onboarding-body { display: block; }
-.onboarding[data-examination] .onboarding-main { max-width: none; padding: 0; }
+.onboarding[data-examination] .onboarding-main { padding: 0; container-type: normal; }
 .exam-header {
   position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
   gap: 12px; padding: 12px max(16px, calc((100vw - 1120px) / 2));

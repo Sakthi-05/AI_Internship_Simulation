@@ -20,6 +20,10 @@ _BCRYPT_PREFIXES = ("$2a$", "$2b$", "$2x$", "$2y$")
 _LEGACY_ITERATIONS = 120_000
 
 
+def fits_bcrypt(password: str) -> bool:
+    return len(password.encode("utf-8")) <= _BCRYPT_MAX_BYTES
+
+
 def _prepare_password_bytes(password: str) -> bytes:
     """Encode password to UTF-8 and truncate to 72 bytes to respect bcrypt limits."""
     if not isinstance(password, str):

@@ -20,6 +20,7 @@ from app.services import internship_defence, internship_final, internship_submis
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_tasks import TaskCorrectionAuthorization, generate_current
 from app.services.onboarding_access import lock_student
+from app.services.admin_service import versioned_summary
 
 router = APIRouter(prefix="/api/admin/internships-v2", tags=["Internship administration"])
 Admin = Depends(require_role("admin", "administrator"))
@@ -42,10 +43,13 @@ def audit(db, actor, workspace, action, reason, outcome):
 @router.get("")
 def listing(
     q: str = Query("", max_length=100), status: str | None = Query(None, max_length=20),
+    student_id: str | None = Query(None, max_length=100),
     offset: int = Query(0, ge=0), limit: int = Query(25, ge=1, le=100),
     db: Session = Depends(get_db), actor: CurrentUser = Admin,
 ):
     query = select(InternshipWorkspace, User.full_name).join(User, User.student_id == InternshipWorkspace.student_id)
+    if student_id is not None:
+        query = query.where(InternshipWorkspace.student_id == student_id)
     if q:
         query = query.where(or_(User.full_name.icontains(q, autoescape=True),
                                 User.student_id == q, User.email.icontains(q, autoescape=True)))
@@ -79,11 +83,11 @@ def listing(
         suspension = db.get(StudentSuspension, workspace.student_id)
         items.append({"id": workspace.id, "student": name, "student_id": workspace.student_id, "status": workspace.status,
                       "suspended": bool(suspension and suspension.restored_at is None), "sprints": sprints,
-                      "task_counts": tasks, "overdue": overdue, "role": profile.role_label, "domain": profile.domain_label,
+                      "task_counts": tasks, "overdue": overdue, "title": blueprint.content["title"], "started_at": workspace.started_at, "role": profile.role_label, "domain": profile.domain_label,
                       "baseline": baseline.weighted_percentage,
                       "final_status": final.status if final else None, "coverage_blockers": final.blockers if final else [],
                       "final_failure": final.failure_code if final else None,
-                      "report_available": bool(final and final.status == "completed"),
+                      "report_available": bool(final and final.status == "completed" and final.pdf),
                       "recoverable": recoverable(db, workspace.id)})
         if len(items) == limit:
             break
@@ -96,10 +100,57 @@ def listing(
                                  .filter(InternshipAIRequest.published_at.is_not(None)).label("published_operations"),
                                  func.count().filter(InternshipAIRequest.outcome != "validated").label("unvalidated"))
                           .group_by(InternshipAIRequest.operation)).mappings().all()
+    outcomes = db.execute(select(
+        InternshipAIRequest.operation, InternshipAIRequest.outcome, func.count().label("count"),
+    ).group_by(InternshipAIRequest.operation, InternshipAIRequest.outcome)
+      .order_by(InternshipAIRequest.operation, InternshipAIRequest.outcome)).mappings().all()
     history = list(db.scalars(select(InternshipAdminAction).order_by(InternshipAdminAction.occurred_at.desc()).limit(25)))
-    return {"items": items, "counts": counts, "operations": requests, "audit": [
+    return {"items": items, "counts": counts, "operations": requests, "outcomes": list(map(dict, outcomes)), "audit": [
         {key: getattr(row, key) for key in ("id", "actor", "target", "action", "reason", "occurred_at", "outcome")}
         for row in history]}
+
+
+
+@router.get("/{workspace_id}/records")
+def records(workspace_id: UUID, db: Session = Depends(get_db), actor: CurrentUser = Admin):
+    """Return saved assessment summaries for one workspace without student workflow reconciliation."""
+    workspace = db.get(InternshipWorkspace, workspace_id)
+    if workspace is None:
+        fail(404, "WORKSPACE_NOT_FOUND")
+    submissions = db.execute(select(
+        InternshipSubmission.id, InternshipSubmission.version, InternshipSubmission.format,
+        InternshipSubmission.created_at, InternshipTaskSpec.content["title"].astext.label("task"),
+        InternshipEvaluation.status, InternshipEvaluation.outcome,
+        InternshipEvaluation.result["score"].label("score"),
+    ).join(InternshipTaskSpec, InternshipSubmission.task_id == InternshipTaskSpec.id)
+      .join(InternshipSlot, InternshipTaskSpec.slot_id == InternshipSlot.id)
+      .outerjoin(InternshipEvaluation, InternshipEvaluation.submission_id == InternshipSubmission.id)
+      .where(InternshipSlot.workspace_id == workspace_id)
+      .order_by(InternshipSubmission.created_at.desc(), InternshipSubmission.id)).mappings().all()
+    workplace = db.execute(select(
+        WorkplaceEvent.id, WorkplaceEvent.sprint_number, WorkplaceEvent.status, WorkplaceEvent.failure_code,
+        WorkplaceEvent.mode, WorkplaceEvent.delivered_at, WorkplaceEvent.acknowledged_at, WorkplaceEvent.resolved_at,
+        WorkplaceEvent.specification["description"].astext.label("description"),
+    ).where(WorkplaceEvent.workspace_id == workspace_id)
+      .order_by(WorkplaceEvent.sprint_number, WorkplaceEvent.created_at, WorkplaceEvent.id)).mappings().all()
+    reviews = db.execute(select(
+        InternshipDefence.id, InternshipDefence.sprint_number, InternshipDefence.status,
+        InternshipDefence.assessment["review_performance"].label("score"),
+        InternshipDefence.assessment["defence_scoring"].label("defence_scoring"),
+        InternshipDefence.assessment["sprint_competencies"].label("competencies"),
+        InternshipDefence.assessment["satisfaction"]["category"].astext.label("satisfaction"),
+    ).where(InternshipDefence.workspace_id == workspace_id)
+      .order_by(InternshipDefence.sprint_number)).mappings().all()
+    reports = db.execute(select(
+        InternshipFinal.id, InternshipFinal.version, InternshipFinal.status, InternshipFinal.generated_at,
+        InternshipFinal.completed_at, InternshipFinal.failure_code,
+        InternshipFinal.pdf.is_not(None).label("report_available"),
+    ).where(InternshipFinal.workspace_id == workspace_id)).mappings().all()
+    summary = versioned_summary(db, workspace)
+    return {"submissions": list(map(dict, submissions)), "workplace": list(map(dict, workplace)),
+            "reviews": list(map(dict, reviews)), "reports": list(map(dict, reports)),
+            "competency_labels": summary["competency_labels"], "competencies": summary["competencies"],
+            "satisfaction": summary["satisfaction"]}
 
 
 def recoverable(db, workspace_id):
@@ -139,10 +190,16 @@ async def intervene(workspace_id: UUID, payload: Intervention, db: Session = Dep
     student = workspace.student_id
     lock_student(db, student, require_active_student=True, allow_suspended=True)
     if payload.action == "reconcile_timing":
+        events = db.scalars(select(WorkplaceEvent).where(
+            WorkplaceEvent.workspace_id == workspace.id, WorkplaceEvent.status == "delivered",
+        )).all()
+        before = {event.id: event.active_seconds for event in events}
         internship_timing.reconcile_workplace(db, workspace)
+        changes = [{"event_id": event.id, "before": before[event.id], "after": event.active_seconds}
+                   for event in events if before[event.id] != event.active_seconds]
         audit(db, actor, workspace, payload.action, reason, "recomputed")
         db.commit()
-        return {"outcome": "recomputed"}
+        return {"outcome": "recomputed", "timing_changes": changes}
     if payload.action in {"escalate_issue", "correct_task"}:
         target = payload.target_id
         task = db.scalar(select(InternshipTaskSpec.id).join(InternshipSlot).where(

@@ -1,0 +1,104 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "stage": "baseline",
+  "stop_reason": "Baseline preparation ended as generation_failed (provider_unavailable)",
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    }
+  ],
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 503,
+      "provider_status": "UNAVAILABLE",
+      "tokens": {},
+      "finish_reason": null,
+      "seconds": 2.938
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "backend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "fastapi",
+        "postgresql"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "kind": "generation",
+      "http_status": 503,
+      "provider_status": "UNAVAILABLE",
+      "tokens": {},
+      "finish_reason": null,
+      "seconds": 2.046
+    },
+    {
+      "stage": "baseline",
+      "stop": "Baseline preparation ended as generation_failed (provider_unavailable)"
+    },
+    {
+      "stage": "baseline",
+      "failed": "Baseline preparation ended as generation_failed (provider_unavailable)",
+      "requests": 2
+    }
+  ]
+}

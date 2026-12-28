@@ -414,6 +414,9 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
         assert chat["unavailable_reason"] == "technical_defence"
         assert chat["remaining"] is None and not chat["can_send"]
         assert len(started["questions"]) == 5
+        assert {question["task_ref"] for question in started["questions"]} == {
+            item["ref"] for item in started["accepted_work"]
+        }
         assert "private expected element" not in json.dumps(started)
         assert checked(client.post(base + "/start", headers=headers))["deadline_at"] == started["deadline_at"]
         question = started["questions"][0]["id"]
@@ -435,6 +438,17 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
                 record.started_at = now() - timedelta(minutes=31)
                 record.deadline_at = record.started_at + timedelta(minutes=30)
             assert checked(client.get(base, headers=headers))["status"] == "submitted"
+        if blocking_event:
+            checked(client.post(base + "/submit", headers=headers, json={"revision": 0}), 409)
+            reopened = TestClient(app)
+            try:
+                restored = checked(reopened.get(base, headers=headers))
+                assert restored["status"] == "started"
+                assert restored["answers"] == response["answers"]
+                assert restored["answer_revision"] == response["answer_revision"]
+                assert restored["deadline_at"] == started["deadline_at"]
+            finally:
+                reopened.close()
         submitted = checked(client.post(base + "/submit", headers=headers, json={"revision": response["answer_revision"]}))
         assert submitted["status"] == "submitted"
         checked(client.put(base + "/answers/" + question, headers=headers, json={"revision": 1, "answer": "after submission"}), 409)
@@ -509,7 +523,9 @@ def defence_journey(api, postgres, monkeypatch, role, final=False, answer_for=No
         assert reviewed["assessment"]["defence_scoring"]["answered"] == sum(bool(value.strip()) for value in submitted["answers"].values())
         if not final:
             assert all(item["score"] is None for item in reviewed["assessment"]["sprint_competencies"])
-        assert checked(client.post(base + "/evaluate", headers=headers))["assessment"] == reviewed["assessment"]
+        with monkeypatch.context() as isolated:
+            isolated.setattr(internship_workplace_ai, "get_ai_service", lambda: pytest.fail("Unexpected duplicate review"))
+            assert checked(client.post(base + "/evaluate", headers=headers))["assessment"] == reviewed["assessment"]
         current = checked(client.get(path, headers=headers))
         assert current["sprints"][sprint - 1]["status"] == "completed"
         if sprint < 4:
@@ -533,6 +549,11 @@ def test_prospective_workplace_review_and_final_coverage(api, postgres, monkeypa
         assert assessment["coverage"][key]["independent_observations"] == 4
     assert assessment["coverage"]["professional_judgment"]["proficiency_score"] == 35
     client, _ = api
+    persisted = checked(client.get(path + "/sprints/4/defence", headers=headers))["assessment"]
+    assert persisted == assessment
+    assert len({item["id"] for item in persisted["cumulative_competencies"]}) == len(
+        persisted["cumulative_competencies"]
+    )
     assert checked(client.get(path + "/final", headers=headers))["status"] == "ready"
     same_evidence = internship_final._same_evidence
     def check_frozen_snapshot(before, after):

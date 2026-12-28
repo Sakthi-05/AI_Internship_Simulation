@@ -1,0 +1,2546 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "role_id": "frontend_developer",
+  "domain_id": "web_development",
+  "assessment_version": "baseline-v2.3",
+  "student_email": "phase16-1b29a0463fea474ead5c24d193e4a330@example.invalid",
+  "student_id": "87ba5dd3-687b-47d7-9ead-f111b5722d69",
+  "profile_revision_id": "b9e227cd-fa96-4aef-b93d-aa28f05a77a5",
+  "confirmed_technologies": [
+    {
+      "technology_id": "html",
+      "technology_label": "HTML"
+    },
+    {
+      "technology_id": "css",
+      "technology_label": "CSS"
+    },
+    {
+      "technology_id": "javascript",
+      "technology_label": "JavaScript"
+    },
+    {
+      "technology_id": "react",
+      "technology_label": "React"
+    }
+  ],
+  "skills": [
+    {
+      "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "name": "HTML proficiency"
+    },
+    {
+      "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "name": "CSS proficiency"
+    },
+    {
+      "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "name": "JavaScript proficiency"
+    },
+    {
+      "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "name": "React proficiency"
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": 24
+    }
+  ],
+  "resumed_existing_attempt": false,
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5512,
+        "candidatesTokenCount": 6084,
+        "totalTokenCount": 11596
+      },
+      "finish_reason": "STOP",
+      "seconds": 13.891
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "frontend_developer",
+      "domain_id": "web_development",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ],
+      "question_count": 24
+    },
+    {
+      "request": 2,
+      "kind": "verification",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 11895,
+        "candidatesTokenCount": 2172,
+        "totalTokenCount": 14067
+      },
+      "finish_reason": "STOP",
+      "seconds": 5.234
+    }
+  ],
+  "allocation": {
+    "slots": [
+      {
+        "order": 1,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "0d918264-5f49-55bb-b1c0-020eb51ada41",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 2,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "5be1923d-59ff-5bf5-8889-0bb369b13d2e",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 3,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "314af809-e690-509e-9cfe-89f3d266037c",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 4,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "d7514e46-7ca9-5e08-99b3-1db8fdcdaf80",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 5,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "1601012b-aba2-52de-98d1-af640c160b0f",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 6,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "455d0b9d-399b-50d0-8e6f-77d5930cd6d1",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 7,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "9c395d33-536f-53a1-ae88-bbc52448908e",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 8,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "76ab65ba-c05f-5326-9230-c27acf0233da",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 9,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "ef0e61b4-6600-5520-a835-233c5b7116da",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 10,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "12249548-0b3b-5095-80e1-aab7584c855a",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 11,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "ffe3ab5e-9376-5459-bd4a-dec58252a208",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 12,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "d9b04d5e-d6c0-55cf-9c92-ad580a4b09b0",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 13,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "7682e5ae-6af0-54ef-a15a-e453d800f1c9",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 14,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "9bdf2b76-82b8-59de-b4c6-ad60807448a3",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 15,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "a324fe05-104b-5e3e-bdc8-3475dc01eb63",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 16,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "e1949d06-eaa6-589e-b3da-f20fc7505e49",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 17,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "db26eb13-7b0c-5af2-a7c0-a7966b4da440",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 18,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "44a61c34-44d9-5f53-82c2-9046555348de",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 19,
+        "skill": {
+          "name": "CSS proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using CSS.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "css",
+          "technology_label": "CSS",
+          "assessment_weight": 2
+        },
+        "slot_id": "70cc2d3b-a5a4-5447-8eec-b36cdfdbc4f9",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 20,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "5a128fd2-21b7-50be-bf35-18ddd65834b0",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 21,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "8c3ad06b-a0d6-503c-ac18-15ff65786b53",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 22,
+        "skill": {
+          "name": "HTML proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using HTML.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "html",
+          "technology_label": "HTML",
+          "assessment_weight": 2
+        },
+        "slot_id": "73cf850b-4129-5324-a48d-587ede0c5d64",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 23,
+        "skill": {
+          "name": "JavaScript proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "importance": "CRITICAL",
+          "description": "Use JavaScript syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "javascript",
+          "technology_label": "JavaScript",
+          "assessment_weight": 3
+        },
+        "slot_id": "eb408e0f-56b8-59bc-90d0-3181b8cab538",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 24,
+        "skill": {
+          "name": "React proficiency",
+          "role_id": "frontend_developer",
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "importance": "CRITICAL",
+          "description": "Build React component composition, state and interface behavior.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "react",
+          "technology_label": "React",
+          "assessment_weight": 3
+        },
+        "slot_id": "9d0676ed-1b66-5683-922d-f8e8fc7ba2c5",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      }
+    ],
+    "role_id": "frontend_developer",
+    "coverage": {
+      "frontend_developer_custom_275976081ce1abf67779eb3c": 7,
+      "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7": 5,
+      "frontend_developer_custom_e5e239560bc125a20ff2ac1f": 5,
+      "frontend_developer_custom_eda71746c01c3f465ffd02b6": 7
+    },
+    "fingerprint": "846d45e9e38cf865250b927e77a567fc6c0f989197d7ca40b0a4ad6f3b41446f",
+    "snapshot_id": "f2b3afb8-cfd6-4607-b5b9-87d46e171890",
+    "total_questions": 24,
+    "weighted_maximum": 34,
+    "allocation_version": "3.0.0",
+    "assessment_version": "baseline-v2.3",
+    "catalogue_versions": {
+      "catalogue_version": "1.0.0",
+      "skill_catalogue_version": "1.0.0",
+      "technology_catalogue_version": "1.1.0"
+    },
+    "complexity_distribution": {
+      "ANALYTICAL": 3,
+      "APPLICATION": 4,
+      "FOUNDATIONAL": 17
+    },
+    "importance_distribution": {
+      "CRITICAL": 14,
+      "INTERMEDIATE": 10
+    }
+  },
+  "snapshot_questions": [
+    {
+      "question_id": "0d918264-5f49-55bb-b1c0-020eb51ada41",
+      "allocation_slot_id": "0d918264-5f49-55bb-b1c0-020eb51ada41",
+      "display_order": 1,
+      "prompt": "Which HTML tag is used to define the main content area of a document?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<body>"
+        },
+        {
+          "id": "B",
+          "text": "<main>"
+        },
+        {
+          "id": "C",
+          "text": "<section>"
+        },
+        {
+          "id": "D",
+          "text": "<article>"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The <main> element represents the dominant content of the <body> of a document.",
+      "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5be1923d-59ff-5bf5-8889-0bb369b13d2e",
+      "allocation_slot_id": "5be1923d-59ff-5bf5-8889-0bb369b13d2e",
+      "display_order": 2,
+      "prompt": "Which attribute is used to provide an alternative text for an image in HTML?",
+      "options": [
+        {
+          "id": "A",
+          "text": "title"
+        },
+        {
+          "id": "B",
+          "text": "longdesc"
+        },
+        {
+          "id": "C",
+          "text": "alt"
+        },
+        {
+          "id": "D",
+          "text": "description"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The alt attribute specifies an alternate text for an image, if the image cannot be displayed.",
+      "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "314af809-e690-509e-9cfe-89f3d266037c",
+      "allocation_slot_id": "314af809-e690-509e-9cfe-89f3d266037c",
+      "display_order": 3,
+      "prompt": "What is the correct HTML element for inserting a line break?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<br>"
+        },
+        {
+          "id": "B",
+          "text": "<lb>"
+        },
+        {
+          "id": "C",
+          "text": "<break>"
+        },
+        {
+          "id": "D",
+          "text": "<hr>"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The <br> tag inserts a single line break.",
+      "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "d7514e46-7ca9-5e08-99b3-1db8fdcdaf80",
+      "allocation_slot_id": "d7514e46-7ca9-5e08-99b3-1db8fdcdaf80",
+      "display_order": 4,
+      "prompt": "Which CSS property is used to change the text color of an element?",
+      "options": [
+        {
+          "id": "A",
+          "text": "font-color"
+        },
+        {
+          "id": "B",
+          "text": "text-style"
+        },
+        {
+          "id": "C",
+          "text": "color"
+        },
+        {
+          "id": "D",
+          "text": "text-color"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The color property sets the foreground color of an element's text content.",
+      "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "1601012b-aba2-52de-98d1-af640c160b0f",
+      "allocation_slot_id": "1601012b-aba2-52de-98d1-af640c160b0f",
+      "display_order": 5,
+      "prompt": "How do you select an element with the id 'header' in CSS?",
+      "options": [
+        {
+          "id": "A",
+          "text": ".header"
+        },
+        {
+          "id": "B",
+          "text": "#header"
+        },
+        {
+          "id": "C",
+          "text": "*header"
+        },
+        {
+          "id": "D",
+          "text": "header"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The hash symbol (#) is used to select an element by its id attribute in CSS.",
+      "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "455d0b9d-399b-50d0-8e6f-77d5930cd6d1",
+      "allocation_slot_id": "455d0b9d-399b-50d0-8e6f-77d5930cd6d1",
+      "display_order": 6,
+      "prompt": "Which CSS property controls the spacing inside an element, between its content and its border?",
+      "options": [
+        {
+          "id": "A",
+          "text": "margin"
+        },
+        {
+          "id": "B",
+          "text": "spacing"
+        },
+        {
+          "id": "C",
+          "text": "padding"
+        },
+        {
+          "id": "D",
+          "text": "border-spacing"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Padding is used to create space around an element's content, inside of any defined borders.",
+      "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "9c395d33-536f-53a1-ae88-bbc52448908e",
+      "allocation_slot_id": "9c395d33-536f-53a1-ae88-bbc52448908e",
+      "display_order": 7,
+      "prompt": "Which property is used in CSS to make text bold?",
+      "options": [
+        {
+          "id": "A",
+          "text": "font-weight"
+        },
+        {
+          "id": "B",
+          "text": "font-style"
+        },
+        {
+          "id": "C",
+          "text": "text-weight"
+        },
+        {
+          "id": "D",
+          "text": "bold"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The font-weight property specifies the weight or boldness of the font.",
+      "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "76ab65ba-c05f-5326-9230-c27acf0233da",
+      "allocation_slot_id": "76ab65ba-c05f-5326-9230-c27acf0233da",
+      "display_order": 8,
+      "prompt": "Which keyword is used to declare a block-scoped variable that can be reassigned in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "var"
+        },
+        {
+          "id": "B",
+          "text": "let"
+        },
+        {
+          "id": "C",
+          "text": "const"
+        },
+        {
+          "id": "D",
+          "text": "static"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The let keyword declares a block-scoped local variable, optionally initializing it to a value.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ef0e61b4-6600-5520-a835-233c5b7116da",
+      "allocation_slot_id": "ef0e61b4-6600-5520-a835-233c5b7116da",
+      "display_order": 9,
+      "prompt": "What data type is returned by the expression typeof null in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "null"
+        },
+        {
+          "id": "B",
+          "text": "undefined"
+        },
+        {
+          "id": "C",
+          "text": "object"
+        },
+        {
+          "id": "D",
+          "text": "number"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Due to a historical bug in the first implementation of JavaScript, typeof null returns 'object'.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "12249548-0b3b-5095-80e1-aab7584c855a",
+      "allocation_slot_id": "12249548-0b3b-5095-80e1-aab7584c855a",
+      "display_order": 10,
+      "prompt": "Which array method adds one or more elements to the end of an array and returns the new length?",
+      "options": [
+        {
+          "id": "A",
+          "text": "push()"
+        },
+        {
+          "id": "B",
+          "text": "pop()"
+        },
+        {
+          "id": "C",
+          "text": "shift()"
+        },
+        {
+          "id": "D",
+          "text": "unshift()"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The push() method adds elements to the end of an array and returns the new array length.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "ffe3ab5e-9376-5459-bd4a-dec58252a208",
+      "allocation_slot_id": "ffe3ab5e-9376-5459-bd4a-dec58252a208",
+      "display_order": 11,
+      "prompt": "How do you write a single-line comment in JavaScript?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<!-- This is a comment -->"
+        },
+        {
+          "id": "B",
+          "text": "/* This is a comment */"
+        },
+        {
+          "id": "C",
+          "text": "# This is a comment"
+        },
+        {
+          "id": "D",
+          "text": "// This is a comment"
+        }
+      ],
+      "correct_option_id": "D",
+      "explanation": "Single-line comments in JavaScript start with two forward slashes (//).",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "d9b04d5e-d6c0-55cf-9c92-ad580a4b09b0",
+      "allocation_slot_id": "d9b04d5e-d6c0-55cf-9c92-ad580a4b09b0",
+      "display_order": 12,
+      "prompt": "Which built-in JavaScript method converts a JSON string into a JavaScript object?",
+      "options": [
+        {
+          "id": "A",
+          "text": "JSON.stringify()"
+        },
+        {
+          "id": "B",
+          "text": "JSON.parse()"
+        },
+        {
+          "id": "C",
+          "text": "JSON.object()"
+        },
+        {
+          "id": "D",
+          "text": "JSON.convert()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "JSON.parse() parses a JSON string, constructing the JavaScript value or object described by the string.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "7682e5ae-6af0-54ef-a15a-e453d800f1c9",
+      "allocation_slot_id": "7682e5ae-6af0-54ef-a15a-e453d800f1c9",
+      "display_order": 13,
+      "prompt": "What is the primary mechanism used to pass data from a parent component to a child component in React?",
+      "options": [
+        {
+          "id": "A",
+          "text": "State"
+        },
+        {
+          "id": "B",
+          "text": "Props"
+        },
+        {
+          "id": "C",
+          "text": "Redux"
+        },
+        {
+          "id": "D",
+          "text": "Context"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Props (short for properties) are read-only components that must be kept pure with respect to the props immutable data coming from parents.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "9bdf2b76-82b8-59de-b4c6-ad60807448a3",
+      "allocation_slot_id": "9bdf2b76-82b8-59de-b4c6-ad60807448a3",
+      "display_order": 14,
+      "prompt": "Which React hook is used to manage component state in functional components?",
+      "options": [
+        {
+          "id": "A",
+          "text": "useEffect"
+        },
+        {
+          "id": "B",
+          "text": "useMemo"
+        },
+        {
+          "id": "C",
+          "text": "useState"
+        },
+        {
+          "id": "D",
+          "text": "useRef"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "useState is a React Hook that lets you add a state variable to your component.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "a324fe05-104b-5e3e-bdc8-3475dc01eb63",
+      "allocation_slot_id": "a324fe05-104b-5e3e-bdc8-3475dc01eb63",
+      "display_order": 15,
+      "prompt": "What syntax extension is commonly used in React to describe what the UI should look like using XML-like markup?",
+      "options": [
+        {
+          "id": "A",
+          "text": "JSX"
+        },
+        {
+          "id": "B",
+          "text": "HTMLX"
+        },
+        {
+          "id": "C",
+          "text": "VXML"
+        },
+        {
+          "id": "D",
+          "text": "ReactDOM"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "JSX is a syntax extension to JavaScript that allows writing HTML-like code alongside JavaScript logic.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "e1949d06-eaa6-589e-b3da-f20fc7505e49",
+      "allocation_slot_id": "e1949d06-eaa6-589e-b3da-f20fc7505e49",
+      "display_order": 16,
+      "prompt": "Which hook is used to perform side effects in functional React components?",
+      "options": [
+        {
+          "id": "A",
+          "text": "useState"
+        },
+        {
+          "id": "B",
+          "text": "useEffect"
+        },
+        {
+          "id": "C",
+          "text": "useContext"
+        },
+        {
+          "id": "D",
+          "text": "useReducer"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The useEffect hook lets you synchronize a component with an external system or perform side effects.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "db26eb13-7b0c-5af2-a7c0-a7966b4da440",
+      "allocation_slot_id": "db26eb13-7b0c-5af2-a7c0-a7966b4da440",
+      "display_order": 17,
+      "prompt": "When rendering a list of items in React, what special attribute should be supplied to each list item element?",
+      "options": [
+        {
+          "id": "A",
+          "text": "index"
+        },
+        {
+          "id": "B",
+          "text": "key"
+        },
+        {
+          "id": "C",
+          "text": "id"
+        },
+        {
+          "id": "D",
+          "text": "reference"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Keys help React identify which items have changed, are added, or are removed, improving rendering performance.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "44a61c34-44d9-5f53-82c2-9046555348de",
+      "allocation_slot_id": "44a61c34-44d9-5f53-82c2-9046555348de",
+      "display_order": 18,
+      "prompt": "How should you structure a data table in HTML to ensure maximum accessibility for screen readers?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Use standard <div> elements with CSS grid and flexbox for layout."
+        },
+        {
+          "id": "B",
+          "text": "Use <table>, <thead>, <tbody>, <tr>, and <th> with proper scope attributes."
+        },
+        {
+          "id": "C",
+          "text": "Use <ul> and <li> elements styled as a table with CSS."
+        },
+        {
+          "id": "D",
+          "text": "Use nested <section> tags with aria-table roles on every row."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Semantic table markup with proper header grouping (<thead>) and scope attributes on <th> elements is essential for screen reader navigation.",
+      "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "70cc2d3b-a5a4-5447-8eec-b36cdfdbc4f9",
+      "allocation_slot_id": "70cc2d3b-a5a4-5447-8eec-b36cdfdbc4f9",
+      "display_order": 19,
+      "prompt": "You need to create a responsive grid layout where columns automatically wrap and adjust their width based on available container space without media queries. Which CSS approach is best?",
+      "options": [
+        {
+          "id": "A",
+          "text": "display: flex; flex-direction: column;"
+        },
+        {
+          "id": "B",
+          "text": "display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"
+        },
+        {
+          "id": "C",
+          "text": "float: left; width: 25%;"
+        },
+        {
+          "id": "D",
+          "text": "position: absolute; width: 100%;"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Using CSS Grid with auto-fit and minmax() creates a responsive layout that automatically adjusts columns based on available space.",
+      "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5a128fd2-21b7-50be-bf35-18ddd65834b0",
+      "allocation_slot_id": "5a128fd2-21b7-50be-bf35-18ddd65834b0",
+      "display_order": 20,
+      "prompt": "You have an array of user objects and need to extract an array of their email addresses. Which array method combination is most idiomatic?",
+      "options": [
+        {
+          "id": "A",
+          "text": "users.forEach(u => u.email)"
+        },
+        {
+          "id": "B",
+          "text": "users.filter(u => u.email).reduce((acc, u) => acc.push(u.email), [])"
+        },
+        {
+          "id": "C",
+          "text": "users.map(u => u.email)"
+        },
+        {
+          "id": "D",
+          "text": "users.find(u => u.email)"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The map() method creates a new array populated with the results of calling a provided function on every element in the calling array.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "8c3ad06b-a0d6-503c-ac18-15ff65786b53",
+      "allocation_slot_id": "8c3ad06b-a0d6-503c-ac18-15ff65786b53",
+      "display_order": 21,
+      "prompt": "A React functional component needs to trigger a network request immediately when it mounts, but only once. How should this be implemented?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Call the fetch function directly inside the component body without hooks."
+        },
+        {
+          "id": "B",
+          "text": "Use useEffect with an empty dependency array []."
+        },
+        {
+          "id": "C",
+          "text": "Use useEffect with no dependency array."
+        },
+        {
+          "id": "D",
+          "text": "Use useState to automatically trigger the fetch on every render."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "An empty dependency array [] tells useEffect to run its effect callback only once when the component mounts.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "73cf850b-4129-5324-a48d-587ede0c5d64",
+      "allocation_slot_id": "73cf850b-4129-5324-a48d-587ede0c5d64",
+      "display_order": 22,
+      "prompt": "When auditing a complex web page for semantic HTML and accessibility, you find that custom interactive widgets are built entirely using <div> and <span> elements with click handlers. What is the primary architectural drawback and remediation strategy?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Performance overhead from CSS rendering; switch to canvas-based rendering."
+        },
+        {
+          "id": "B",
+          "text": "Lack of native keyboard navigation, focus management, and screen reader semantics; remediate by adding proper WAI-ARIA roles, attributes, and keyboard event listeners, or preferably use native interactive elements."
+        },
+        {
+          "id": "C",
+          "text": "Incompatible with server-side rendering; use client-side hydration exclusively."
+        },
+        {
+          "id": "D",
+          "text": "Inability to apply CSS flexbox; switch to float layouts."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Non-semantic elements lack built-in accessibility semantics and keyboard behavior, requiring extensive ARIA implementation which is error-prone compared to native elements.",
+      "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "eb408e0f-56b8-59bc-90d0-3181b8cab538",
+      "allocation_slot_id": "eb408e0f-56b8-59bc-90d0-3181b8cab538",
+      "display_order": 23,
+      "prompt": "Analyze a scenario where a high-frequency scroll event listener causes severe UI jank and performance degradation. What is the most robust optimization strategy?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Remove the event listener entirely and poll scroll position using setInterval."
+        },
+        {
+          "id": "B",
+          "text": "Wrap the event handler in a throttle or debounce utility function to limit the execution rate of the callback."
+        },
+        {
+          "id": "C",
+          "text": "Increase the priority of the event listener using synchronous execution flags."
+        },
+        {
+          "id": "D",
+          "text": "Move the scroll handler inside a Web Worker to process DOM mutations off-thread."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Throttling or debouncing high-frequency events like scroll or resize ensures that expensive handler logic runs at a controlled, performant rate.",
+      "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "9d0676ed-1b66-5683-922d-f8e8fc7ba2c5",
+      "allocation_slot_id": "9d0676ed-1b66-5683-922d-f8e8fc7ba2c5",
+      "display_order": 24,
+      "prompt": "An enterprise React application suffers from noticeable re-rendering bottlenecks in a deeply nested component tree receiving frequent global state updates. How should you systematically diagnose and architect a solution?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Use React Profiler to identify wasted renders, lift state appropriately, memoize expensive computations with useMemo, and wrap pure components in React.memo."
+        },
+        {
+          "id": "B",
+          "text": "Convert all functional components back to class components and use shouldComponentUpdate exclusively."
+        },
+        {
+          "id": "C",
+          "text": "Disable React's reconciliation algorithm by setting strict mode to false."
+        },
+        {
+          "id": "D",
+          "text": "Replace all React state management with inline global window variables to bypass component re-render triggers."
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Profiling with React DevTools combined with React.memo, useMemo, and proper state colocation/lifting resolves unnecessary re-renders in deep trees.",
+      "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 1,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    }
+  ],
+  "attempt_id": "94f295e2-4d0a-4b57-b2a4-780dfd16aea9",
+  "started_at": "2026-12-27T12:06:01.118854Z",
+  "deadline_at": "2026-12-27T12:36:01.118854Z",
+  "saved_selection_count": 18,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 34,
+    "weighted_percentage": "32.3529",
+    "initial_difficulty": "BEGINNER"
+  },
+  "result": {
+    "attempt_id": "94f295e2-4d0a-4b57-b2a4-780dfd16aea9",
+    "profile_revision_id": "b9e227cd-fa96-4aef-b93d-aa28f05a77a5",
+    "skill_snapshot_id": "f2b3afb8-cfd6-4607-b5b9-87d46e171890",
+    "confirmed_stack_id": "efdf69ba-49c1-4788-baed-f87bc5a71967",
+    "assessment_version": "baseline-v2.3",
+    "scoring_version": "3.0.0",
+    "submission_reason": "early",
+    "started_at": "2026-12-27T17:36:01.118854+05:30",
+    "finalized_at": "2026-12-27T17:36:02.601552+05:30",
+    "score": {
+      "raw": {
+        "total": 24,
+        "correct": 11,
+        "incorrect": 7,
+        "unanswered": 6,
+        "accuracy_percentage": null
+      },
+      "raw_percentage": "45.8333",
+      "weighted_earned": 11,
+      "weighted_maximum": 34,
+      "weighted_percentage": "32.3529",
+      "complexity": {
+        "ANALYTICAL": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "APPLICATION": {
+          "total": 4,
+          "correct": 0,
+          "incorrect": 1,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "FOUNDATIONAL": {
+          "total": 17,
+          "correct": 11,
+          "incorrect": 6,
+          "unanswered": 0,
+          "accuracy_percentage": "64.7059"
+        }
+      },
+      "importance": {
+        "CRITICAL": {
+          "total": 14,
+          "correct": 4,
+          "incorrect": 6,
+          "unanswered": 4,
+          "accuracy_percentage": null
+        },
+        "OPTIONAL": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        },
+        "INTERMEDIATE": {
+          "total": 10,
+          "correct": 7,
+          "incorrect": 1,
+          "unanswered": 2,
+          "accuracy_percentage": null
+        }
+      },
+      "initial_difficulty": "BEGINNER",
+      "classification_explanation": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet. This is theoretical evidence for initial task difficulty.",
+      "skill_observations": [
+        {
+          "skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "assigned": 5,
+          "correct": 3,
+          "observation": "3 of 5 primary theoretical questions correct.",
+          "explanations": [
+            "Semantic table markup with proper header grouping (<thead>) and scope attributes on <th> elements is essential for screen reader navigation."
+          ],
+          "weighted_earned": 3,
+          "weighted_maximum": 8,
+          "weighted_percentage": "37.5000"
+        },
+        {
+          "skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "assigned": 5,
+          "correct": 4,
+          "observation": "4 of 5 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 4,
+          "weighted_maximum": 6,
+          "weighted_percentage": "66.6667"
+        },
+        {
+          "skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "assigned": 7,
+          "correct": 4,
+          "observation": "4 of 7 primary theoretical questions correct.",
+          "explanations": [
+            "JSON.parse() parses a JSON string, constructing the JavaScript value or object described by the string."
+          ],
+          "weighted_earned": 4,
+          "weighted_maximum": 10,
+          "weighted_percentage": "40.0000"
+        },
+        {
+          "skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "assigned": 7,
+          "correct": 0,
+          "observation": "0 of 7 primary theoretical questions correct.",
+          "explanations": [
+            "Props (short for properties) are read-only components that must be kept pure with respect to the props immutable data coming from parents.",
+            "useState is a React Hook that lets you add a state variable to your component.",
+            "JSX is a syntax extension to JavaScript that allows writing HTML-like code alongside JavaScript logic.",
+            "The useEffect hook lets you synchronize a component with an external system or perform side effects.",
+            "Keys help React identify which items have changed, are added, or are removed, improving rendering performance."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 10,
+          "weighted_percentage": "0.0000"
+        }
+      ],
+      "review": [
+        {
+          "question_id": "0d918264-5f49-55bb-b1c0-020eb51ada41",
+          "prompt": "Which HTML tag is used to define the main content area of a document?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<body>"
+            },
+            {
+              "id": "B",
+              "text": "<main>"
+            },
+            {
+              "id": "C",
+              "text": "<section>"
+            },
+            {
+              "id": "D",
+              "text": "<article>"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The <main> element represents the dominant content of the <body> of a document.",
+          "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "5be1923d-59ff-5bf5-8889-0bb369b13d2e",
+          "prompt": "Which attribute is used to provide an alternative text for an image in HTML?",
+          "options": [
+            {
+              "id": "A",
+              "text": "title"
+            },
+            {
+              "id": "B",
+              "text": "longdesc"
+            },
+            {
+              "id": "C",
+              "text": "alt"
+            },
+            {
+              "id": "D",
+              "text": "description"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The alt attribute specifies an alternate text for an image, if the image cannot be displayed.",
+          "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "314af809-e690-509e-9cfe-89f3d266037c",
+          "prompt": "What is the correct HTML element for inserting a line break?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<br>"
+            },
+            {
+              "id": "B",
+              "text": "<lb>"
+            },
+            {
+              "id": "C",
+              "text": "<break>"
+            },
+            {
+              "id": "D",
+              "text": "<hr>"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "The <br> tag inserts a single line break.",
+          "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "d7514e46-7ca9-5e08-99b3-1db8fdcdaf80",
+          "prompt": "Which CSS property is used to change the text color of an element?",
+          "options": [
+            {
+              "id": "A",
+              "text": "font-color"
+            },
+            {
+              "id": "B",
+              "text": "text-style"
+            },
+            {
+              "id": "C",
+              "text": "color"
+            },
+            {
+              "id": "D",
+              "text": "text-color"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The color property sets the foreground color of an element's text content.",
+          "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "1601012b-aba2-52de-98d1-af640c160b0f",
+          "prompt": "How do you select an element with the id 'header' in CSS?",
+          "options": [
+            {
+              "id": "A",
+              "text": ".header"
+            },
+            {
+              "id": "B",
+              "text": "#header"
+            },
+            {
+              "id": "C",
+              "text": "*header"
+            },
+            {
+              "id": "D",
+              "text": "header"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The hash symbol (#) is used to select an element by its id attribute in CSS.",
+          "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "455d0b9d-399b-50d0-8e6f-77d5930cd6d1",
+          "prompt": "Which CSS property controls the spacing inside an element, between its content and its border?",
+          "options": [
+            {
+              "id": "A",
+              "text": "margin"
+            },
+            {
+              "id": "B",
+              "text": "spacing"
+            },
+            {
+              "id": "C",
+              "text": "padding"
+            },
+            {
+              "id": "D",
+              "text": "border-spacing"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Padding is used to create space around an element's content, inside of any defined borders.",
+          "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "9c395d33-536f-53a1-ae88-bbc52448908e",
+          "prompt": "Which property is used in CSS to make text bold?",
+          "options": [
+            {
+              "id": "A",
+              "text": "font-weight"
+            },
+            {
+              "id": "B",
+              "text": "font-style"
+            },
+            {
+              "id": "C",
+              "text": "text-weight"
+            },
+            {
+              "id": "D",
+              "text": "bold"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "The font-weight property specifies the weight or boldness of the font.",
+          "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "76ab65ba-c05f-5326-9230-c27acf0233da",
+          "prompt": "Which keyword is used to declare a block-scoped variable that can be reassigned in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "var"
+            },
+            {
+              "id": "B",
+              "text": "let"
+            },
+            {
+              "id": "C",
+              "text": "const"
+            },
+            {
+              "id": "D",
+              "text": "static"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The let keyword declares a block-scoped local variable, optionally initializing it to a value.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "ef0e61b4-6600-5520-a835-233c5b7116da",
+          "prompt": "What data type is returned by the expression typeof null in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "null"
+            },
+            {
+              "id": "B",
+              "text": "undefined"
+            },
+            {
+              "id": "C",
+              "text": "object"
+            },
+            {
+              "id": "D",
+              "text": "number"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Due to a historical bug in the first implementation of JavaScript, typeof null returns 'object'.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "12249548-0b3b-5095-80e1-aab7584c855a",
+          "prompt": "Which array method adds one or more elements to the end of an array and returns the new length?",
+          "options": [
+            {
+              "id": "A",
+              "text": "push()"
+            },
+            {
+              "id": "B",
+              "text": "pop()"
+            },
+            {
+              "id": "C",
+              "text": "shift()"
+            },
+            {
+              "id": "D",
+              "text": "unshift()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "The push() method adds elements to the end of an array and returns the new array length.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "ffe3ab5e-9376-5459-bd4a-dec58252a208",
+          "prompt": "How do you write a single-line comment in JavaScript?",
+          "options": [
+            {
+              "id": "A",
+              "text": "<!-- This is a comment -->"
+            },
+            {
+              "id": "B",
+              "text": "/* This is a comment */"
+            },
+            {
+              "id": "C",
+              "text": "# This is a comment"
+            },
+            {
+              "id": "D",
+              "text": "// This is a comment"
+            }
+          ],
+          "selected_option_id": "D",
+          "correct_option_id": "D",
+          "correct": true,
+          "explanation": "Single-line comments in JavaScript start with two forward slashes (//).",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "d9b04d5e-d6c0-55cf-9c92-ad580a4b09b0",
+          "prompt": "Which built-in JavaScript method converts a JSON string into a JavaScript object?",
+          "options": [
+            {
+              "id": "A",
+              "text": "JSON.stringify()"
+            },
+            {
+              "id": "B",
+              "text": "JSON.parse()"
+            },
+            {
+              "id": "C",
+              "text": "JSON.object()"
+            },
+            {
+              "id": "D",
+              "text": "JSON.convert()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "JSON.parse() parses a JSON string, constructing the JavaScript value or object described by the string.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "7682e5ae-6af0-54ef-a15a-e453d800f1c9",
+          "prompt": "What is the primary mechanism used to pass data from a parent component to a child component in React?",
+          "options": [
+            {
+              "id": "A",
+              "text": "State"
+            },
+            {
+              "id": "B",
+              "text": "Props"
+            },
+            {
+              "id": "C",
+              "text": "Redux"
+            },
+            {
+              "id": "D",
+              "text": "Context"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Props (short for properties) are read-only components that must be kept pure with respect to the props immutable data coming from parents.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "9bdf2b76-82b8-59de-b4c6-ad60807448a3",
+          "prompt": "Which React hook is used to manage component state in functional components?",
+          "options": [
+            {
+              "id": "A",
+              "text": "useEffect"
+            },
+            {
+              "id": "B",
+              "text": "useMemo"
+            },
+            {
+              "id": "C",
+              "text": "useState"
+            },
+            {
+              "id": "D",
+              "text": "useRef"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "useState is a React Hook that lets you add a state variable to your component.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "a324fe05-104b-5e3e-bdc8-3475dc01eb63",
+          "prompt": "What syntax extension is commonly used in React to describe what the UI should look like using XML-like markup?",
+          "options": [
+            {
+              "id": "A",
+              "text": "JSX"
+            },
+            {
+              "id": "B",
+              "text": "HTMLX"
+            },
+            {
+              "id": "C",
+              "text": "VXML"
+            },
+            {
+              "id": "D",
+              "text": "ReactDOM"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "JSX is a syntax extension to JavaScript that allows writing HTML-like code alongside JavaScript logic.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "e1949d06-eaa6-589e-b3da-f20fc7505e49",
+          "prompt": "Which hook is used to perform side effects in functional React components?",
+          "options": [
+            {
+              "id": "A",
+              "text": "useState"
+            },
+            {
+              "id": "B",
+              "text": "useEffect"
+            },
+            {
+              "id": "C",
+              "text": "useContext"
+            },
+            {
+              "id": "D",
+              "text": "useReducer"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "The useEffect hook lets you synchronize a component with an external system or perform side effects.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "db26eb13-7b0c-5af2-a7c0-a7966b4da440",
+          "prompt": "When rendering a list of items in React, what special attribute should be supplied to each list item element?",
+          "options": [
+            {
+              "id": "A",
+              "text": "index"
+            },
+            {
+              "id": "B",
+              "text": "key"
+            },
+            {
+              "id": "C",
+              "text": "id"
+            },
+            {
+              "id": "D",
+              "text": "reference"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Keys help React identify which items have changed, are added, or are removed, improving rendering performance.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "44a61c34-44d9-5f53-82c2-9046555348de",
+          "prompt": "How should you structure a data table in HTML to ensure maximum accessibility for screen readers?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Use standard <div> elements with CSS grid and flexbox for layout."
+            },
+            {
+              "id": "B",
+              "text": "Use <table>, <thead>, <tbody>, <tr>, and <th> with proper scope attributes."
+            },
+            {
+              "id": "C",
+              "text": "Use <ul> and <li> elements styled as a table with CSS."
+            },
+            {
+              "id": "D",
+              "text": "Use nested <section> tags with aria-table roles on every row."
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Semantic table markup with proper header grouping (<thead>) and scope attributes on <th> elements is essential for screen reader navigation.",
+          "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "APPLICATION",
+          "importance": "INTERMEDIATE",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "70cc2d3b-a5a4-5447-8eec-b36cdfdbc4f9",
+          "prompt": "You need to create a responsive grid layout where columns automatically wrap and adjust their width based on available container space without media queries. Which CSS approach is best?",
+          "options": [
+            {
+              "id": "A",
+              "text": "display: flex; flex-direction: column;"
+            },
+            {
+              "id": "B",
+              "text": "display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"
+            },
+            {
+              "id": "C",
+              "text": "float: left; width: 25%;"
+            },
+            {
+              "id": "D",
+              "text": "position: absolute; width: 100%;"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Using CSS Grid with auto-fit and minmax() creates a responsive layout that automatically adjusts columns based on available space.",
+          "primary_skill_id": "frontend_developer_custom_36e64f19f57a05c8cd5b6bf7",
+          "complexity": "APPLICATION",
+          "importance": "INTERMEDIATE",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "5a128fd2-21b7-50be-bf35-18ddd65834b0",
+          "prompt": "You have an array of user objects and need to extract an array of their email addresses. Which array method combination is most idiomatic?",
+          "options": [
+            {
+              "id": "A",
+              "text": "users.forEach(u => u.email)"
+            },
+            {
+              "id": "B",
+              "text": "users.filter(u => u.email).reduce((acc, u) => acc.push(u.email), [])"
+            },
+            {
+              "id": "C",
+              "text": "users.map(u => u.email)"
+            },
+            {
+              "id": "D",
+              "text": "users.find(u => u.email)"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "The map() method creates a new array populated with the results of calling a provided function on every element in the calling array.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "8c3ad06b-a0d6-503c-ac18-15ff65786b53",
+          "prompt": "A React functional component needs to trigger a network request immediately when it mounts, but only once. How should this be implemented?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Call the fetch function directly inside the component body without hooks."
+            },
+            {
+              "id": "B",
+              "text": "Use useEffect with an empty dependency array []."
+            },
+            {
+              "id": "C",
+              "text": "Use useEffect with no dependency array."
+            },
+            {
+              "id": "D",
+              "text": "Use useState to automatically trigger the fetch on every render."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "An empty dependency array [] tells useEffect to run its effect callback only once when the component mounts.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "73cf850b-4129-5324-a48d-587ede0c5d64",
+          "prompt": "When auditing a complex web page for semantic HTML and accessibility, you find that custom interactive widgets are built entirely using <div> and <span> elements with click handlers. What is the primary architectural drawback and remediation strategy?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Performance overhead from CSS rendering; switch to canvas-based rendering."
+            },
+            {
+              "id": "B",
+              "text": "Lack of native keyboard navigation, focus management, and screen reader semantics; remediate by adding proper WAI-ARIA roles, attributes, and keyboard event listeners, or preferably use native interactive elements."
+            },
+            {
+              "id": "C",
+              "text": "Incompatible with server-side rendering; use client-side hydration exclusively."
+            },
+            {
+              "id": "D",
+              "text": "Inability to apply CSS flexbox; switch to float layouts."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Non-semantic elements lack built-in accessibility semantics and keyboard behavior, requiring extensive ARIA implementation which is error-prone compared to native elements.",
+          "primary_skill_id": "frontend_developer_custom_e5e239560bc125a20ff2ac1f",
+          "complexity": "ANALYTICAL",
+          "importance": "INTERMEDIATE",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "eb408e0f-56b8-59bc-90d0-3181b8cab538",
+          "prompt": "Analyze a scenario where a high-frequency scroll event listener causes severe UI jank and performance degradation. What is the most robust optimization strategy?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Remove the event listener entirely and poll scroll position using setInterval."
+            },
+            {
+              "id": "B",
+              "text": "Wrap the event handler in a throttle or debounce utility function to limit the execution rate of the callback."
+            },
+            {
+              "id": "C",
+              "text": "Increase the priority of the event listener using synchronous execution flags."
+            },
+            {
+              "id": "D",
+              "text": "Move the scroll handler inside a Web Worker to process DOM mutations off-thread."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "Throttling or debouncing high-frequency events like scroll or resize ensures that expensive handler logic runs at a controlled, performant rate.",
+          "primary_skill_id": "frontend_developer_custom_eda71746c01c3f465ffd02b6",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "9d0676ed-1b66-5683-922d-f8e8fc7ba2c5",
+          "prompt": "An enterprise React application suffers from noticeable re-rendering bottlenecks in a deeply nested component tree receiving frequent global state updates. How should you systematically diagnose and architect a solution?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Use React Profiler to identify wasted renders, lift state appropriately, memoize expensive computations with useMemo, and wrap pure components in React.memo."
+            },
+            {
+              "id": "B",
+              "text": "Convert all functional components back to class components and use shouldComponentUpdate exclusively."
+            },
+            {
+              "id": "C",
+              "text": "Disable React's reconciliation algorithm by setting strict mode to false."
+            },
+            {
+              "id": "D",
+              "text": "Replace all React state management with inline global window variables to bypass component re-render triggers."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Profiling with React DevTools combined with React.memo, useMemo, and proper state colocation/lifting resolves unnecessary re-renders in deep trees.",
+          "primary_skill_id": "frontend_developer_custom_275976081ce1abf67779eb3c",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "profile_revision_id": "b9e227cd-fa96-4aef-b93d-aa28f05a77a5",
+    "confirmed_stack_id": "efdf69ba-49c1-4788-baed-f87bc5a71967",
+    "skill_snapshot_id": "f2b3afb8-cfd6-4607-b5b9-87d46e171890",
+    "baseline_attempt_id": "94f295e2-4d0a-4b57-b2a4-780dfd16aea9",
+    "domain_id": "web_development",
+    "role_id": "frontend_developer",
+    "initial_difficulty": "BEGINNER"
+  },
+  "handoff_authorized": false,
+  "confidentiality": {
+    "answer_keys_in_active_attempt": false,
+    "answer_keys_in_start_response": false,
+    "result_refused_before_submission": true,
+    "cross_student_attempt_status": 404
+  }
+}

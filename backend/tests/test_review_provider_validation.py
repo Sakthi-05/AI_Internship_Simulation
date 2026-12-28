@@ -1,12 +1,14 @@
 """Database-independent regression tests for genuine task review output."""
+import asyncio
+
 import pytest
+from app.core.config import settings
 import httpx
 
 from app.services.ai.ai_service import (
     GeminiAIService,
     MalformedAIJSONError,
     AI_REVIEW_RESPONSE_SCHEMA,
-    is_json_response_cacheable,
     parse_json_response,
 )
 from app.services.ai.prompt_builder import build_review_prompt
@@ -116,10 +118,17 @@ def test_malformed_json_is_explicitly_rejected():
         parse_json_response('{"score": 88')
 
 
-def test_review_provider_output_is_never_cached_for_retry():
-    assert is_json_response_cacheable("ordinary JSON prompt")
-    assert not is_json_response_cacheable("You are a senior engineering reviewer")
-    assert not is_json_response_cacheable("baseline assessment generation")
+@pytest.mark.asyncio
+async def test_provider_output_is_never_cached_across_operations(monkeypatch):
+    provider = GeminiAIService("synthetic-key", "synthetic-model")
+    responses = iter(('{"score": 60}', '{"score": 75}'))
+
+    async def call(*args, **kwargs):
+        return next(responses)
+
+    monkeypatch.setattr(provider, "_call", call)
+    assert await provider.generate_json("Identical input across two operations") == {"score": 60}
+    assert await provider.generate_json("Identical input across two operations") == {"score": 75}
 
 
 def test_gemini_review_schema_requires_evaluation_fields_and_score_range():
@@ -131,15 +140,16 @@ def test_gemini_review_schema_requires_evaluation_fields_and_score_range():
 
 
 class _FakeGeminiResponse:
-    def __init__(self, text=None, status_code=200):
+    def __init__(self, text=None, status_code=200, headers=None):
         self.status_code = status_code
+        self.headers = httpx.Headers(headers)
         self.text = text
         self.request = httpx.Request("POST", "https://provider.test/generate")
 
     def raise_for_status(self):
         if self.status_code >= 400:
             raise httpx.HTTPStatusError("provider error", request=self.request, response=httpx.Response(
-                self.status_code, request=self.request
+                self.status_code, request=self.request, headers=self.headers
             ))
 
     def json(self):
@@ -179,20 +189,11 @@ def _fake_provider(monkeypatch, outcomes):
     return requests
 
 
-def _run_immediate(coro):
-    """Drive async provider tests whose mocked await points never suspend."""
-    try:
-        coro.send(None)
-    except StopIteration as complete:
-        return complete.value
-    raise AssertionError("provider test unexpectedly suspended on external I/O")
-
-
 def test_gemini_review_uses_structured_schema_and_returns_real_provider_evaluation(monkeypatch):
     payload = _valid_payload(["The architecture defines retry behavior."])
     requests = _fake_provider(monkeypatch, [_FakeGeminiResponse(f'```json\n{_valid_provider_review_text()}\n```')])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
-    result = _run_immediate(provider.generate_json("task-specific review prompt", "You are a senior engineering reviewer"))
+    result = asyncio.run(provider.generate_json("task-specific review prompt", "You are a senior engineering reviewer"))
     validated = validate_provider_review(result, {"acceptance_criteria": ["The architecture defines retry behavior."]})
     assert validated["score"] == payload["score"]
     assert validated["summary"] == payload["summary"]
@@ -207,7 +208,7 @@ def test_timeout_retries_once_then_accepts_success(monkeypatch):
         _FakeGeminiResponse(_valid_provider_review_text()),
     ])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
-    response = _run_immediate(provider.generate_json("prompt", "You are a senior engineering reviewer"))
+    response = asyncio.run(provider.generate_json("prompt", "You are a senior engineering reviewer"))
     assert validate_provider_review(response, {"acceptance_criteria": ["The architecture defines retry behavior."]})["score"] == 68
     assert len(requests) == 2
 
@@ -219,7 +220,7 @@ def test_rate_limit_retries_at_most_twice_then_succeeds(monkeypatch):
         _FakeGeminiResponse(_valid_provider_review_text()),
     ])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
-    response = _run_immediate(provider.generate_json("prompt", "You are a senior engineering reviewer"))
+    response = asyncio.run(provider.generate_json("prompt", "You are a senior engineering reviewer"))
     assert validate_provider_review(response, {"acceptance_criteria": ["The architecture defines retry behavior."]})["score"] == 68
     assert len(requests) == 3
 
@@ -228,7 +229,7 @@ def test_malformed_json_is_not_repaired_or_retried(monkeypatch):
     requests = _fake_provider(monkeypatch, [_FakeGeminiResponse('{"score": 88')])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
     with pytest.raises(MalformedAIJSONError):
-        _run_immediate(provider.generate_json("prompt", "You are a senior engineering reviewer"))
+        asyncio.run(provider.generate_json("prompt", "You are a senior engineering reviewer"))
     assert len(requests) == 1
 
 
@@ -240,7 +241,7 @@ def test_rate_limit_retry_exhaustion_is_bounded_to_three_requests(monkeypatch):
     ])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
     with pytest.raises(httpx.HTTPStatusError):
-        _run_immediate(provider.generate_json("prompt", "You are a senior engineering reviewer"))
+        asyncio.run(provider.generate_json("prompt", "You are a senior engineering reviewer"))
     assert len(requests) == 3
 
 
@@ -251,7 +252,7 @@ def test_other_gemini_features_keep_their_existing_two_request_limit(monkeypatch
     ])
     provider = GeminiAIService("test-key", "gemini-3.5-flash-lite")
     with pytest.raises(httpx.HTTPStatusError):
-        _run_immediate(provider.generate_json("prompt", "generic JSON generator"))
+        asyncio.run(provider.generate_json("prompt", "generic JSON generator"))
     assert len(requests) == 2
 
 
@@ -266,7 +267,7 @@ def test_provider_failures_are_classified_without_fabricating_results(error, cat
 
 
 def test_review_timeout_allows_three_bounded_provider_requests_and_backoff():
-    provider_budget = 3 * GeminiAIService.REQUEST_TIMEOUT_SECONDS + sum(
+    provider_budget = 3 * settings.GEMINI_REQUEST_TIMEOUT_SECONDS + sum(
         GeminiAIService.OVERLOAD_RETRY_DELAYS_SECONDS
     )
     assert REVIEW_PROVIDER_TIMEOUT_SECONDS >= provider_budget

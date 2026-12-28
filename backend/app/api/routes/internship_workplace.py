@@ -37,6 +37,11 @@ def event_inbox(workspace_id: UUID, db: Session = Depends(get_db), student: str 
     return events.list_events(db, student, workspace_id)
 
 
+@router.get("/notifications")
+def workplace_notifications(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
+    return events.pending_notifications(db, student, workspace_id)
+
+
 @router.post("/events/prepare")
 async def prepare_event(workspace_id: UUID, db: Session = Depends(get_db), student: str = Depends(require_student)):
     return await events.prepare_event(db, student, workspace_id)

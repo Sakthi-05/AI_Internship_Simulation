@@ -1,3 +1,4 @@
+import { presentBehaviouralNarrative } from "../lib/behaviouralEvidencePresentation";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../api/client";
@@ -12,6 +13,7 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
   const [offset, setOffset] = useState(0);
   const [clock, setClock] = useState(Date.now());
   const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const [error, setError] = useState("");
   const [loadedScope, setLoadedScope] = useState(null);
   const question = state?.questions[index];
@@ -94,6 +96,7 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
 
   async function action(name, body = {}) {
     setBusy(true);
+    setPendingAction(name);
     setError("");
     try {
       const { data } = await apiClient.post(path + "/" + name, body, { timeout: name === "evaluate" ? 245000 : 125000 });
@@ -101,19 +104,20 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
       if (data.status === "reviewed") await refresh();
     } catch (failure) {
       setError(failure.message);
-      if (name === "evaluate" && !failure.status) {
+      if (["prepare", "evaluate"].includes(name) && !failure.status) {
         // An interrupted POST may have reached the API. Check the saved operation
         // before offering another submission; never replay the write automatically.
         try {
           const { data } = await apiClient.get(path);
           update(data, true);
-          if (["evaluating", "reviewed"].includes(data?.status)) setError("");
+          if (["generating", "ready", "evaluating", "reviewed"].includes(data?.status)) setError("");
         } catch {
           // Keep the transport error and saved answers visible while disconnected.
         }
       }
       await refresh().catch(() => {});
     } finally {
+      setPendingAction(null);
       setBusy(false);
     }
   }
@@ -136,7 +140,12 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
       <button className="btn-primary" disabled={busy} onClick={() => action("prepare")}>
         {state ? "Retry question preparation" : "Prepare defence"}
       </button>}
-    {["generating", "evaluating"].includes(state?.status) && <p role="status">Processing defence…</p>}
+    {(pendingAction === "prepare" || state?.status === "generating") && <p role="status">
+      Preparing and verifying the Defence questions…
+    </p>}
+    {(pendingAction === "evaluate" || state?.status === "evaluating") && <p role="status">
+      Evaluating your saved answers and evidence. This may take a few minutes.
+    </p>}
     {state?.status === "evaluation_failed" && <div role="alert" className="space-y-2">
       <p>{state.failure_code === "answer_integrity_unverified" ? "The saved answer record could not be verified. Contact support before retrying; no score has been assigned." : state.failure_code?.startsWith("provider_") ? "The AI service is unavailable. Your submitted answers are saved. You can retry evaluation when ready." : "We could not complete the Technical Defence evaluation. Your submitted answers are saved. You can retry evaluation when ready."}</p>
     </div>}
@@ -176,8 +185,23 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
     {result && <div className="space-y-3">
       <h3 className="text-lg font-bold">Sprint Review Performance · {result.review_performance}/100</h3>
       {result.defence_scoring && <p>{result.defence_scoring.answered} of {result.defence_scoring.question_count} answers submitted · evidence-based score ceiling {result.defence_scoring.ceiling}/100.</p>}
-      <ul>{result.findings.map(item => <li key={item.question_id}>{item.question_id} · {item.feedback}</li>)}</ul>
-      {["sprint", "cumulative"].map(scope => <details key={scope}><summary>{scope} competency assessment</summary>
+      <ol className="space-y-3">{result.findings.map((item, index) => {
+        const questionIndex = state.questions?.findIndex(question => question.id === item.question_id) ?? -1;
+        const question = state.questions?.[questionIndex];
+        return <li key={item.question_id} className="rounded-xl border border-current/15 p-3">
+          <h4 className="font-semibold">Question {1 + (questionIndex < 0 ? index : questionIndex)}</h4>
+          {question && <p>{question.text}</p>}
+          <p className="mt-1 capitalize"><strong>{item.status}</strong></p>
+          <p>{item.feedback}</p>
+          {item.missing_concepts?.length > 0 && <p className="mt-1">Concepts to revisit · {item.missing_concepts.join(", ")}</p>}
+          {item.answer_excerpts?.length > 0 && <details className="mt-2 text-sm">
+            <summary className="cursor-pointer">Cited passages from your answer</summary>
+            {item.answer_excerpts.map((excerpt, excerptIndex) =>
+              <blockquote key={excerptIndex} className="my-2 whitespace-pre-wrap break-words border-l border-current/20 pl-3">{excerpt}</blockquote>)}
+          </details>}
+        </li>;
+      })}</ol>
+      {["sprint", "cumulative"].map(scope => <details key={scope}><summary className="cursor-pointer font-semibold capitalize">{scope} competency assessment</summary>
         <ul>{result[scope + "_competencies"].filter(item => !["adaptability", "communication", "collaboration", "professional_judgment", "time_management"].includes(item.id)).map(item => <li key={item.id}>
           {state.competency_labels?.[item.id] ?? item.id} · {item.score == null ? "Insufficient evidence" : item.score + "/100 · " + result.levels[scope][item.id]} · {item.justification}
         </li>)}</ul>
@@ -185,7 +209,7 @@ export default function InternshipDefence({ workspace, sprint, refresh, mutable,
       </details>)}
       <p>Manager satisfaction · {result.satisfaction.category}</p>
       {!result.satisfaction.timing_available && <p>Authoritative timing evidence was unavailable.</p>}
-      <ul>{result.satisfaction.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+      <ul>{result.satisfaction.reasons.map(reason => <li key={reason}>{presentBehaviouralNarrative(reason)}</li>)}</ul>
       {result.adaptation && <p>Next sprint · {result.adaptation.difficulty} · {result.adaptation.rationale}</p>}
       {sprint.status === "completed" && workspace.sprints.find(item => item.number === sprint.number + 1)?.status === "active" &&
         <Link className="btn-primary inline-block" to={workspaceUrl(workspace.id, "tasks")}>Open Sprint {sprint.number + 1} tasks</Link>}

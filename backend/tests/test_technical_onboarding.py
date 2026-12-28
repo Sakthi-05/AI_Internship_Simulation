@@ -82,6 +82,7 @@ def postgres():
                     "phase8_telemetry_001",
                     "stack_first_onboarding_001",
                     "weighted_baseline_001", "baseline_results_progress_001", "workplace_reservations_001", "workplace_behaviour_001",
+                    "communication_context_001", "1475089d8238", "merge_workplace_comms_001",
                 }
         settings.DATABASE_URL = target
         command.upgrade(cfg, "head")

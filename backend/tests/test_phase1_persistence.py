@@ -24,6 +24,8 @@ from app.schemas.baseline_snapshot import BaselineQuestionSnapshot, PrivateBasel
 BACKEND = Path(__file__).resolve().parents[1]
 HEAD = "phase1_persistence_001"
 PREVIOUS = "sprint_blocked_status_001"
+CURRENT = "merge_workplace_comms_001"
+MERGE_PARENTS = ("1475089d8238", "workplace_behaviour_001")
 NEW_TABLES = {
     "technical_profile_revisions", "technical_technology_preferences", "technical_skill_ratings",
     "technology_stack_candidates", "technology_stack_validations", "confirmed_technology_stacks",
@@ -43,7 +45,8 @@ def test_phase1_models_register_with_one_migration_head():
     configure_mappers()
     assert NEW_TABLES <= set(Base.metadata.tables)
     graph = ScriptDirectory.from_config(migration_config())
-    assert graph.get_heads() == ["workplace_behaviour_001"]
+    assert graph.get_heads() == [CURRENT]
+    assert graph.get_revision(CURRENT).down_revision == MERGE_PARENTS
     assert graph.get_revision("weighted_baseline_001").down_revision == "stack_first_onboarding_001"
     assert graph.get_revision("phase2_blueprints_001").down_revision == HEAD
     assert graph.get_revision(HEAD).down_revision == PREVIOUS
@@ -326,10 +329,19 @@ def test_postgresql_seeded_upgrade_guard_downgrade_and_reapply(monkeypatch):
             assert not (NEW_TABLES & set(inspect(connection).get_table_names()))
         command.upgrade(cfg, HEAD)
         with engine.connect() as connection:
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD
+            # Downgrading the workplace lineage leaves the independent
+            # communication branch applied.
+            assert set(connection.execute(text("SELECT version_num FROM alembic_version")).scalars()) == {
+                HEAD, "communication_context_001",
+            }
+            assert_legacy_rows(connection, upgraded=True)
+        command.upgrade(cfg, MERGE_PARENTS[0])
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MERGE_PARENTS[0]
             assert_legacy_rows(connection, upgraded=True)
         command.upgrade(cfg, "head")
         with engine.connect() as connection:
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalars().all() == [CURRENT]
             assert_legacy_rows(connection, upgraded=True)
         command.downgrade(cfg, HEAD)
         with engine.connect() as connection:
@@ -350,10 +362,19 @@ def test_postgresql_clean_migration_matches_registered_schema(monkeypatch):
         with engine.connect() as connection:
             assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "workplace_reservations_001"
             assert any("reserved" in constraint["sqltext"] for constraint in inspect(connection).get_check_constraints("workplace_events"))
+        command.upgrade(cfg, MERGE_PARENTS[1])
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MERGE_PARENTS[1]
         command.upgrade(cfg, "head")
         with engine.connect() as connection:
             schema = inspect(connection)
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "workplace_behaviour_001"
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalars().all() == [CURRENT]
+            assert {"simulation_id", "idempotency_key", "in_reply_to_id"} <= {
+                column["name"] for column in schema.get_columns("messages")
+            }
+            assert "uq_messages_sender_idempotency" in {
+                constraint["name"] for constraint in schema.get_unique_constraints("messages")
+            }
             assert next(c for c in schema.get_columns("workplace_evidence") if c["name"] == "behaviour")["nullable"]
             phase2_tables = {
                 "internship_blueprints", "internship_workspaces", "internship_sprints", "internship_slots",

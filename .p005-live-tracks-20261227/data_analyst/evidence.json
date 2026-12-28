@@ -1,0 +1,2694 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "role_id": "data_analyst",
+  "domain_id": "data_analytics",
+  "assessment_version": "baseline-v2.3",
+  "student_email": "phase16-8b44b14ba8ca4426883109815e7407cb@example.invalid",
+  "student_id": "950c8c4c-f326-41f1-80da-9eaf269b7a5d",
+  "profile_revision_id": "b1d6ea52-620c-4218-9032-5cbb56314f68",
+  "confirmed_technologies": [
+    {
+      "technology_id": "python",
+      "technology_label": "Python"
+    },
+    {
+      "technology_id": "sql",
+      "technology_label": "SQL"
+    },
+    {
+      "technology_id": "pandas",
+      "technology_label": "Pandas"
+    },
+    {
+      "technology_id": "numpy",
+      "technology_label": "NumPy"
+    },
+    {
+      "technology_id": "matplotlib",
+      "technology_label": "Matplotlib"
+    },
+    {
+      "technology_id": "sqlite",
+      "technology_label": "SQLite"
+    }
+  ],
+  "skills": [
+    {
+      "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "name": "Python proficiency"
+    },
+    {
+      "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "name": "SQL proficiency"
+    },
+    {
+      "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+      "name": "Pandas proficiency"
+    },
+    {
+      "skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+      "name": "NumPy proficiency"
+    },
+    {
+      "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+      "name": "Matplotlib proficiency"
+    },
+    {
+      "skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+      "name": "SQLite proficiency"
+    }
+  ],
+  "requests": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 3,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 4,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": 24
+    }
+  ],
+  "resumed_existing_attempt": false,
+  "journal_entries": [
+    {
+      "request": 1,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 1,
+      "kind": "generation",
+      "http_status": 503,
+      "provider_status": "UNAVAILABLE",
+      "tokens": {},
+      "finish_reason": null,
+      "seconds": 1.172
+    },
+    {
+      "request": 2,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 2,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5718,
+        "candidatesTokenCount": 6223,
+        "totalTokenCount": 11941
+      },
+      "finish_reason": "STOP",
+      "seconds": 13.687
+    },
+    {
+      "request": 3,
+      "stage": "baseline",
+      "kind": "generation",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": null
+    },
+    {
+      "request": 3,
+      "kind": "generation",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 5721,
+        "candidatesTokenCount": 5618,
+        "totalTokenCount": 11339
+      },
+      "finish_reason": "STOP",
+      "seconds": 13.953
+    },
+    {
+      "request": 4,
+      "stage": "baseline",
+      "kind": "verification",
+      "model": "gemini-3.5-flash-lite",
+      "dispatch": true,
+      "role_id": "data_analyst",
+      "domain_id": "data_analytics",
+      "assessment_version": "baseline-v2.3",
+      "slot_count": 24,
+      "technology_ids": [
+        "python",
+        "sql",
+        "pandas",
+        "numpy",
+        "matplotlib",
+        "sqlite"
+      ],
+      "question_count": 24
+    },
+    {
+      "request": 4,
+      "kind": "verification",
+      "http_status": 200,
+      "provider_status": null,
+      "tokens": {
+        "promptTokenCount": 12448,
+        "candidatesTokenCount": 2174,
+        "totalTokenCount": 14622
+      },
+      "finish_reason": "STOP",
+      "seconds": 5.781
+    }
+  ],
+  "allocation": {
+    "slots": [
+      {
+        "order": 1,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "04b26d4d-3314-58e4-ad44-2a853ee6d571",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 2,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "cc0d97d4-e843-5b31-96b0-c6f47b847e76",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 3,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "383f45a8-b0ac-5a16-bd43-07f54e5dff3a",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 4,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "59177c17-1dff-5b2e-a53f-238e3d9cbde5",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 5,
+        "skill": {
+          "name": "SQL proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "importance": "CRITICAL",
+          "description": "Query and aggregate data with SQL joins, predicates and grouping.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "sql",
+          "technology_label": "SQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "efe504b8-1c98-52f0-9993-42c829f4ab0d",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 6,
+        "skill": {
+          "name": "SQL proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "importance": "CRITICAL",
+          "description": "Query and aggregate data with SQL joins, predicates and grouping.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "sql",
+          "technology_label": "SQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "835ec7b6-f03a-5bf4-a83b-429ba59c793d",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 7,
+        "skill": {
+          "name": "SQL proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "importance": "CRITICAL",
+          "description": "Query and aggregate data with SQL joins, predicates and grouping.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "sql",
+          "technology_label": "SQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "f7814866-75bc-59d3-9248-4448ee7c82ec",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 8,
+        "skill": {
+          "name": "SQL proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "importance": "CRITICAL",
+          "description": "Query and aggregate data with SQL joins, predicates and grouping.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "sql",
+          "technology_label": "SQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "5247c9c9-982e-5225-93fb-78ec455ae744",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 9,
+        "skill": {
+          "name": "Pandas proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "importance": "CRITICAL",
+          "description": "Use Pandas indexing, joins and transformations to prepare tabular data.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "pandas",
+          "technology_label": "Pandas",
+          "assessment_weight": 3
+        },
+        "slot_id": "6a955a39-b77d-563c-aba0-6dd7f1ce96c7",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 10,
+        "skill": {
+          "name": "Pandas proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "importance": "CRITICAL",
+          "description": "Use Pandas indexing, joins and transformations to prepare tabular data.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "pandas",
+          "technology_label": "Pandas",
+          "assessment_weight": 3
+        },
+        "slot_id": "f0b867fa-1720-5ac0-9fe8-c25002127fa1",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 11,
+        "skill": {
+          "name": "Pandas proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "importance": "CRITICAL",
+          "description": "Use Pandas indexing, joins and transformations to prepare tabular data.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "pandas",
+          "technology_label": "Pandas",
+          "assessment_weight": 3
+        },
+        "slot_id": "65cd5d1e-fd96-5301-92c3-c41cab2a6583",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 12,
+        "skill": {
+          "name": "NumPy proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "importance": "INTERMEDIATE",
+          "description": "Apply NumPy array shapes, vectorization and numerical operations.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "numpy",
+          "technology_label": "NumPy",
+          "assessment_weight": 2
+        },
+        "slot_id": "80650345-3236-5574-81c1-a3ede5094d53",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 13,
+        "skill": {
+          "name": "NumPy proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "importance": "INTERMEDIATE",
+          "description": "Apply NumPy array shapes, vectorization and numerical operations.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "numpy",
+          "technology_label": "NumPy",
+          "assessment_weight": 2
+        },
+        "slot_id": "52cfe12a-a031-56ef-aec9-8acf5d741b19",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 14,
+        "skill": {
+          "name": "Matplotlib proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "importance": "CRITICAL",
+          "description": "Build and interpret Matplotlib figures using axes, labels and plot types.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "matplotlib",
+          "technology_label": "Matplotlib",
+          "assessment_weight": 3
+        },
+        "slot_id": "543e27e3-5025-5af6-8c62-3c0453f4c561",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 15,
+        "skill": {
+          "name": "Matplotlib proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "importance": "CRITICAL",
+          "description": "Build and interpret Matplotlib figures using axes, labels and plot types.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "matplotlib",
+          "technology_label": "Matplotlib",
+          "assessment_weight": 3
+        },
+        "slot_id": "791c1d76-ddf5-5415-aa0e-84d535c71efc",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 16,
+        "skill": {
+          "name": "Matplotlib proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "importance": "CRITICAL",
+          "description": "Build and interpret Matplotlib figures using axes, labels and plot types.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "matplotlib",
+          "technology_label": "Matplotlib",
+          "assessment_weight": 3
+        },
+        "slot_id": "4d6ffc68-7932-5fd0-b731-470428ab5955",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 17,
+        "skill": {
+          "name": "SQLite proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using SQLite.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "sqlite",
+          "technology_label": "SQLite",
+          "assessment_weight": 2
+        },
+        "slot_id": "33a812ab-b17e-572c-8f1d-cd92b52a945a",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 18,
+        "skill": {
+          "name": "SQLite proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using SQLite.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "sqlite",
+          "technology_label": "SQLite",
+          "assessment_weight": 2
+        },
+        "slot_id": "243e1f41-98de-58ca-b388-f230e0c8963b",
+        "complexity": "FOUNDATIONAL",
+        "self_rating": 1,
+        "target_level": 1
+      },
+      {
+        "order": 19,
+        "skill": {
+          "name": "Python proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "importance": "CRITICAL",
+          "description": "Use Python syntax, semantics, data structures and control flow independently of frameworks.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 1,
+          "technology_id": "python",
+          "technology_label": "Python",
+          "assessment_weight": 3
+        },
+        "slot_id": "78409f55-5507-56fc-8ca4-c08163afb4c9",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 20,
+        "skill": {
+          "name": "SQL proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "importance": "CRITICAL",
+          "description": "Query and aggregate data with SQL joins, predicates and grouping.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 2,
+          "technology_id": "sql",
+          "technology_label": "SQL",
+          "assessment_weight": 3
+        },
+        "slot_id": "cd81325f-2d77-54d5-9a31-e28bb3e3c4f8",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 21,
+        "skill": {
+          "name": "Matplotlib proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "importance": "CRITICAL",
+          "description": "Build and interpret Matplotlib figures using axes, labels and plot types.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 5,
+          "technology_id": "matplotlib",
+          "technology_label": "Matplotlib",
+          "assessment_weight": 3
+        },
+        "slot_id": "fe52e80e-71ab-5ccb-ad40-d99b11a3bcf7",
+        "complexity": "APPLICATION",
+        "self_rating": 1,
+        "target_level": 3
+      },
+      {
+        "order": 22,
+        "skill": {
+          "name": "Pandas proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "importance": "CRITICAL",
+          "description": "Use Pandas indexing, joins and transformations to prepare tabular data.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 3,
+          "technology_id": "pandas",
+          "technology_label": "Pandas",
+          "assessment_weight": 3
+        },
+        "slot_id": "78d0b1ca-83a6-53dc-bbf9-4ecfa7f0c4d6",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 23,
+        "skill": {
+          "name": "NumPy proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "importance": "INTERMEDIATE",
+          "description": "Apply NumPy array shapes, vectorization and numerical operations.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 4,
+          "technology_id": "numpy",
+          "technology_label": "NumPy",
+          "assessment_weight": 2
+        },
+        "slot_id": "37852b1c-0bf1-57fa-96be-e15ca57b10b9",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      },
+      {
+        "order": 24,
+        "skill": {
+          "name": "SQLite proficiency",
+          "role_id": "data_analyst",
+          "skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "importance": "INTERMEDIATE",
+          "description": "Create and explain static implementation artifacts using SQLite.",
+          "skill_source": "STACK_SPECIFIC",
+          "display_order": 6,
+          "technology_id": "sqlite",
+          "technology_label": "SQLite",
+          "assessment_weight": 2
+        },
+        "slot_id": "8606141d-2be2-54d1-b033-a24ac2e47939",
+        "complexity": "ANALYTICAL",
+        "self_rating": 1,
+        "target_level": 5
+      }
+    ],
+    "role_id": "data_analyst",
+    "coverage": {
+      "data_analyst_custom_0cd8666848bf286d951c3d23": 3,
+      "data_analyst_custom_11a4a60b518bf24989d48146": 5,
+      "data_analyst_custom_2b15fcd19d49b750303f64b9": 4,
+      "data_analyst_custom_4ec7c53222c8a758c722e211": 5,
+      "data_analyst_custom_73dd0baf8e5438da8816254a": 3,
+      "data_analyst_custom_ae4863bdae026314d5994730": 4
+    },
+    "fingerprint": "a26191e08d5795718ef3ba7c7580920ea7d73760aab662ad8dc21f866963ad40",
+    "snapshot_id": "473b633b-0341-4123-9e29-ecba95cbd564",
+    "total_questions": 24,
+    "weighted_maximum": 33,
+    "allocation_version": "3.0.0",
+    "assessment_version": "baseline-v2.3",
+    "catalogue_versions": {
+      "catalogue_version": "1.0.0",
+      "skill_catalogue_version": "1.0.0",
+      "technology_catalogue_version": "1.1.0"
+    },
+    "complexity_distribution": {
+      "ANALYTICAL": 3,
+      "APPLICATION": 3,
+      "FOUNDATIONAL": 18
+    },
+    "importance_distribution": {
+      "CRITICAL": 18,
+      "INTERMEDIATE": 6
+    }
+  },
+  "snapshot_questions": [
+    {
+      "question_id": "04b26d4d-3314-58e4-ad44-2a853ee6d571",
+      "allocation_slot_id": "04b26d4d-3314-58e4-ad44-2a853ee6d571",
+      "display_order": 1,
+      "prompt": "Which of the following built-in Python data types is mutable and allows duplicate elements?",
+      "options": [
+        {
+          "id": "A",
+          "text": "tuple"
+        },
+        {
+          "id": "B",
+          "text": "list"
+        },
+        {
+          "id": "C",
+          "text": "set"
+        },
+        {
+          "id": "D",
+          "text": "frozenset"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A list is mutable and permits duplicate elements, unlike sets which are unordered and unique, or tuples and frozensets which are immutable.",
+      "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "cc0d97d4-e843-5b31-96b0-c6f47b847e76",
+      "allocation_slot_id": "cc0d97d4-e843-5b31-96b0-c6f47b847e76",
+      "display_order": 2,
+      "prompt": "What is the correct syntax to define a function in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "function my_func():"
+        },
+        {
+          "id": "B",
+          "text": "def my_func():"
+        },
+        {
+          "id": "C",
+          "text": "create my_func():"
+        },
+        {
+          "id": "D",
+          "text": "func my_func():"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "In Python, user-defined functions are created using the 'def' keyword followed by the function name and parentheses.",
+      "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "383f45a8-b0ac-5a16-bd43-07f54e5dff3a",
+      "allocation_slot_id": "383f45a8-b0ac-5a16-bd43-07f54e5dff3a",
+      "display_order": 3,
+      "prompt": "Which keyword is used to handle exceptions or errors in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "try"
+        },
+        {
+          "id": "B",
+          "text": "catch"
+        },
+        {
+          "id": "C",
+          "text": "rescue"
+        },
+        {
+          "id": "D",
+          "text": "error"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Python uses 'try' and 'except' blocks to handle exceptions, unlike languages that use 'catch' or 'rescue'.",
+      "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "59177c17-1dff-5b2e-a53f-238e3d9cbde5",
+      "allocation_slot_id": "59177c17-1dff-5b2e-a53f-238e3d9cbde5",
+      "display_order": 4,
+      "prompt": "How do you insert a single-line comment in Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "// This is a comment"
+        },
+        {
+          "id": "B",
+          "text": "/* This is a comment */"
+        },
+        {
+          "id": "C",
+          "text": "# This is a comment"
+        },
+        {
+          "id": "D",
+          "text": "<!-- This is a comment -->"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Python uses the hash symbol (#) to denote single-line comments.",
+      "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "efe504b8-1c98-52f0-9993-42c829f4ab0d",
+      "allocation_slot_id": "efe504b8-1c98-52f0-9993-42c829f4ab0d",
+      "display_order": 5,
+      "prompt": "Which SQL clause is used to filter rows returned by a query based on a specific condition?",
+      "options": [
+        {
+          "id": "A",
+          "text": "HAVING"
+        },
+        {
+          "id": "B",
+          "text": "WHERE"
+        },
+        {
+          "id": "C",
+          "text": "FILTER"
+        },
+        {
+          "id": "D",
+          "text": "SELECT"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The WHERE clause filters individual rows before any grouping occurs, whereas HAVING filters grouped data.",
+      "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "835ec7b6-f03a-5bf4-a83b-429ba59c793d",
+      "allocation_slot_id": "835ec7b6-f03a-5bf4-a83b-429ba59c793d",
+      "display_order": 6,
+      "prompt": "Which SQL aggregate function is used to calculate the total sum of a numeric column?",
+      "options": [
+        {
+          "id": "A",
+          "text": "TOTAL()"
+        },
+        {
+          "id": "B",
+          "text": "ADD()"
+        },
+        {
+          "id": "C",
+          "text": "SUM()"
+        },
+        {
+          "id": "D",
+          "text": "COUNT()"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The SUM() function adds up all the values in a specified numeric column.",
+      "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f7814866-75bc-59d3-9248-4448ee7c82ec",
+      "allocation_slot_id": "f7814866-75bc-59d3-9248-4448ee7c82ec",
+      "display_order": 7,
+      "prompt": "What does a SQL JOIN operation do by default when no specific join type keyword (like LEFT or OUTER) is provided?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Full Outer Join"
+        },
+        {
+          "id": "B",
+          "text": "Left Join"
+        },
+        {
+          "id": "C",
+          "text": "Cross Join"
+        },
+        {
+          "id": "D",
+          "text": "Inner Join"
+        }
+      ],
+      "correct_option_id": "D",
+      "explanation": "Using just the keyword JOIN defaults to an INNER JOIN, returning only the rows that have matching values in both tables.",
+      "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "5247c9c9-982e-5225-93fb-78ec455ae744",
+      "allocation_slot_id": "5247c9c9-982e-5225-93fb-78ec455ae744",
+      "display_order": 8,
+      "prompt": "Which SQL clause is used to sort the result set in ascending or descending order?",
+      "options": [
+        {
+          "id": "A",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "B",
+          "text": "SORT BY"
+        },
+        {
+          "id": "C",
+          "text": "GROUP BY"
+        },
+        {
+          "id": "D",
+          "text": "ARRANGE BY"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "ORDER BY specifies the column(s) and direction (ASC or DESC) for sorting query results.",
+      "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "6a955a39-b77d-563c-aba0-6dd7f1ce96c7",
+      "allocation_slot_id": "6a955a39-b77d-563c-aba0-6dd7f1ce96c7",
+      "display_order": 9,
+      "prompt": "What is the primary data structure in Pandas used to represent a single column or one-dimensional labeled array?",
+      "options": [
+        {
+          "id": "A",
+          "text": "DataFrame"
+        },
+        {
+          "id": "B",
+          "text": "Series"
+        },
+        {
+          "id": "C",
+          "text": "Panel"
+        },
+        {
+          "id": "D",
+          "text": "Matrix"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A pandas.Series is a one-dimensional labeled array capable of holding any data type.",
+      "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "f0b867fa-1720-5ac0-9fe8-c25002127fa1",
+      "allocation_slot_id": "f0b867fa-1720-5ac0-9fe8-c25002127fa1",
+      "display_order": 10,
+      "prompt": "Which Pandas method is commonly used to inspect the first few rows of a DataFrame?",
+      "options": [
+        {
+          "id": "A",
+          "text": "df.top()"
+        },
+        {
+          "id": "B",
+          "text": "df.head()"
+        },
+        {
+          "id": "C",
+          "text": "df.start()"
+        },
+        {
+          "id": "D",
+          "text": "df.first()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The head() method returns the first n rows (default 5) of a DataFrame.",
+      "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "65cd5d1e-fd96-5301-92c3-c41cab2a6583",
+      "allocation_slot_id": "65cd5d1e-fd96-5301-92c3-c41cab2a6583",
+      "display_order": 11,
+      "prompt": "How do you check the dimensions (number of rows and columns) of a Pandas DataFrame named `df`?",
+      "options": [
+        {
+          "id": "A",
+          "text": "df.size"
+        },
+        {
+          "id": "B",
+          "text": "df.length"
+        },
+        {
+          "id": "C",
+          "text": "df.shape"
+        },
+        {
+          "id": "D",
+          "text": "df.dimensions"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "The shape attribute of a DataFrame returns a tuple representing the dimensionality of the DataFrame (rows, columns).",
+      "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "80650345-3236-5574-81c1-a3ede5094d53",
+      "allocation_slot_id": "80650345-3236-5574-81c1-a3ede5094d53",
+      "display_order": 12,
+      "prompt": "Which function creates a NumPy array filled entirely with zeros of a specified shape?",
+      "options": [
+        {
+          "id": "A",
+          "text": "np.empty()"
+        },
+        {
+          "id": "B",
+          "text": "np.zeros()"
+        },
+        {
+          "id": "C",
+          "text": "np.ones()"
+        },
+        {
+          "id": "D",
+          "text": "np.full()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "np.zeros(shape) returns a new array of given shape and type, filled with zeros.",
+      "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "52cfe12a-a031-56ef-aec9-8acf5d741b19",
+      "allocation_slot_id": "52cfe12a-a031-56ef-aec9-8acf5d741b19",
+      "display_order": 13,
+      "prompt": "What is the standard convention used when importing NumPy into Python?",
+      "options": [
+        {
+          "id": "A",
+          "text": "import numpy as np"
+        },
+        {
+          "id": "B",
+          "text": "import numpy as num"
+        },
+        {
+          "id": "C",
+          "text": "import num as np"
+        },
+        {
+          "id": "D",
+          "text": "import numpy_vector as np"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The universally accepted community convention is to import NumPy as `np`.",
+      "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "543e27e3-5025-5af6-8c62-3c0453f4c561",
+      "allocation_slot_id": "543e27e3-5025-5af6-8c62-3c0453f4c561",
+      "display_order": 14,
+      "prompt": "Which Matplotlib function is used to display or render the created plot figure?",
+      "options": [
+        {
+          "id": "A",
+          "text": "plt.render()"
+        },
+        {
+          "id": "B",
+          "text": "plt.show()"
+        },
+        {
+          "id": "C",
+          "text": "plt.display()"
+        },
+        {
+          "id": "D",
+          "text": "plt.plot()"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "plt.show() opens all GUI windows and displays all figures configured in the script.",
+      "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "791c1d76-ddf5-5415-aa0e-84d535c71efc",
+      "allocation_slot_id": "791c1d76-ddf5-5415-aa0e-84d535c71efc",
+      "display_order": 15,
+      "prompt": "Which Matplotlib function is typically used to create a scatter plot?",
+      "options": [
+        {
+          "id": "A",
+          "text": "plt.line()"
+        },
+        {
+          "id": "B",
+          "text": "plt.bar()"
+        },
+        {
+          "id": "C",
+          "text": "plt.scatter()"
+        },
+        {
+          "id": "D",
+          "text": "plt.hist()"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "plt.scatter() makes a scatter plot of x vs y with optional markers and colors.",
+      "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "4d6ffc68-7932-5fd0-b731-470428ab5955",
+      "allocation_slot_id": "4d6ffc68-7932-5fd0-b731-470428ab5955",
+      "display_order": 16,
+      "prompt": "How do you add a title to the current axes in Matplotlib?",
+      "options": [
+        {
+          "id": "A",
+          "text": "plt.title('My Title')"
+        },
+        {
+          "id": "B",
+          "text": "plt.heading('My Title')"
+        },
+        {
+          "id": "C",
+          "text": "plt.label('My Title')"
+        },
+        {
+          "id": "D",
+          "text": "plt.caption('My Title')"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "plt.title() sets a title for the current axes object.",
+      "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "33a812ab-b17e-572c-8f1d-cd92b52a945a",
+      "allocation_slot_id": "33a812ab-b17e-572c-8f1d-cd92b52a945a",
+      "display_order": 17,
+      "prompt": "In SQLite, what data type is assigned by default to a single integer primary key column if not explicitly declared otherwise?",
+      "options": [
+        {
+          "id": "A",
+          "text": "VARCHAR"
+        },
+        {
+          "id": "B",
+          "text": "INTEGER PRIMARY KEY"
+        },
+        {
+          "id": "C",
+          "text": "FLOAT"
+        },
+        {
+          "id": "D",
+          "text": "BOOLEAN"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "In SQLite, columns declared as INTEGER PRIMARY KEY act as auto-incrementing aliases for the rowid.",
+      "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "243e1f41-98de-58ca-b388-f230e0c8963b",
+      "allocation_slot_id": "243e1f41-98de-58ca-b388-f230e0c8963b",
+      "display_order": 18,
+      "prompt": "Which command is used in the SQLite command-line interface to list all tables in the database?",
+      "options": [
+        {
+          "id": "A",
+          "text": "\\dt"
+        },
+        {
+          "id": "B",
+          "text": "SHOW TABLES;"
+        },
+        {
+          "id": "C",
+          "text": ".tables"
+        },
+        {
+          "id": "D",
+          "text": "LIST TABLES;"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "In the SQLite CLI, dot-commands like `.tables` are used for meta-commands such as listing tables.",
+      "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 1,
+      "complexity": "FOUNDATIONAL",
+      "target_level": 1,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "78409f55-5507-56fc-8ca4-c08163afb4c9",
+      "allocation_slot_id": "78409f55-5507-56fc-8ca4-c08163afb4c9",
+      "display_order": 19,
+      "prompt": "What will be the output of the following Python list comprehension? `[x**2 for x in range(4) if x % 2 == 0]`",
+      "options": [
+        {
+          "id": "A",
+          "text": "[0, 1, 4, 9]"
+        },
+        {
+          "id": "B",
+          "text": "[0, 4]"
+        },
+        {
+          "id": "C",
+          "text": "[1, 9]"
+        },
+        {
+          "id": "D",
+          "text": "[0, 2, 4]"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "range(4) produces 0, 1, 2, 3. The condition `x % 2 == 0` filters for even numbers (0 and 2). Squaring them gives 0**2 = 0 and 2**2 = 4.",
+      "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "cd81325f-2d77-54d5-9a31-e28bb3e3c4f8",
+      "allocation_slot_id": "cd81325f-2d77-54d5-9a31-e28bb3e3c4f8",
+      "display_order": 20,
+      "prompt": "Given a table `sales` with columns `region`, `product`, and `amount`, which SQL query returns the total sales amount per region for regions where total sales exceed 10,000?",
+      "options": [
+        {
+          "id": "A",
+          "text": "SELECT region, SUM(amount) FROM sales WHERE SUM(amount) > 10000 GROUP BY region;"
+        },
+        {
+          "id": "B",
+          "text": "SELECT region, SUM(amount) FROM sales GROUP BY region HAVING SUM(amount) > 10000;"
+        },
+        {
+          "id": "C",
+          "text": "SELECT region, SUM(amount) FROM sales FILTER (SUM(amount) > 10000) GROUP BY region;"
+        },
+        {
+          "id": "D",
+          "text": "SELECT region, SUM(amount) FROM sales GROUP BY region WHERE SUM(amount) > 10000;"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "HAVING is used to filter aggregated results (like SUM(amount)), whereas WHERE cannot be used directly on aggregate functions.",
+      "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "fe52e80e-71ab-5ccb-ad40-d99b11a3bcf7",
+      "allocation_slot_id": "fe52e80e-71ab-5ccb-ad40-d99b11a3bcf7",
+      "display_order": 21,
+      "prompt": "When creating a multi-panel figure in Matplotlib using `fig, axs = plt.subplots(2, 2)`, how do you reference the subplot located in the second row and first column (0-indexed)?",
+      "options": [
+        {
+          "id": "A",
+          "text": "axs[1, 0]"
+        },
+        {
+          "id": "B",
+          "text": "axs[0, 1]"
+        },
+        {
+          "id": "C",
+          "text": "axs[2, 1]"
+        },
+        {
+          "id": "D",
+          "text": "axs[1, 1]"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Python uses 0-based indexing, so the second row is index 1 and the first column is index 0, referenced as `axs[1, 0]`.",
+      "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 2,
+      "complexity": "APPLICATION",
+      "target_level": 3,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "78d0b1ca-83a6-53dc-bbf9-4ecfa7f0c4d6",
+      "allocation_slot_id": "78d0b1ca-83a6-53dc-bbf9-4ecfa7f0c4d6",
+      "display_order": 22,
+      "prompt": "You have two large Pandas DataFrames, `df_left` and `df_right`, with overlapping column names but different sets of keys. You want to perform a join that keeps all rows from both tables, matches records where keys align, and appends suffixes `_l` and `_r` to overlapping column names. Which function call accomplishes this?",
+      "options": [
+        {
+          "id": "A",
+          "text": "pd.merge(df_left, df_right, how='inner', suffixes=('_l', '_r'))"
+        },
+        {
+          "id": "B",
+          "text": "pd.merge(df_left, df_right, how='outer', suffixes=('_l', '_r'))"
+        },
+        {
+          "id": "C",
+          "text": "df_left.join(df_right, how='left', lsuffix='_l', rsuffix='_r')"
+        },
+        {
+          "id": "D",
+          "text": "pd.concat([df_left, df_right], axis=1)"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "An outer join (`how='outer'`) keeps all rows from both DataFrames, and `pd.merge` accepts a `suffixes` tuple to handle overlapping column names.",
+      "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+      "secondary_skill_ids": [],
+      "importance": "CRITICAL",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "37852b1c-0bf1-57fa-96be-e15ca57b10b9",
+      "allocation_slot_id": "37852b1c-0bf1-57fa-96be-e15ca57b10b9",
+      "display_order": 23,
+      "prompt": "Consider a NumPy array `arr` of shape `(100, 50)`. You want to normalize each column by subtracting its mean and dividing by its standard deviation along axis 0. Which operation is most efficient and vectorised correctly?",
+      "options": [
+        {
+          "id": "A",
+          "text": "(arr - arr.mean(axis=1, keepdims=True)) / arr.std(axis=1, keepdims=True)"
+        },
+        {
+          "id": "B",
+          "text": "(arr - arr.mean()) / arr.std()"
+        },
+        {
+          "id": "C",
+          "text": "(arr - arr.mean(axis=0)) / arr.std(axis=0)"
+        },
+        {
+          "id": "D",
+          "text": "for i in range(50): arr[:, i] = (arr[:, i] - arr[:, i].mean()) / arr[:, i].std()"
+        }
+      ],
+      "correct_option_id": "C",
+      "explanation": "Subtracting and dividing by `axis=0` statistics leverages NumPy broadcasting across columns without explicit loops, calculating each column's mean and std independently.",
+      "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    },
+    {
+      "question_id": "8606141d-2be2-54d1-b033-a24ac2e47939",
+      "allocation_slot_id": "8606141d-2be2-54d1-b033-a24ac2e47939",
+      "display_order": 24,
+      "prompt": "When designing a normalized SQLite schema for an analytical reporting database, you notice a many-to-many relationship between `products` and `orders`. What is the standard architectural trade-off and implementation artifact required to resolve this?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Add a JSON column inside the products table containing all order IDs."
+        },
+        {
+          "id": "B",
+          "text": "Create an intermediate junction (association) table containing foreign keys referencing both primary keys of products and orders."
+        },
+        {
+          "id": "C",
+          "text": "Duplicate the products table rows for every order to maintain flat tabular structure."
+        },
+        {
+          "id": "D",
+          "text": "Merge both entities into a single table, accepting data redundancy and update anomalies."
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A many-to-many relationship in relational databases is properly modeled by introducing a junction (association) table holding foreign keys to both parent tables.",
+      "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+      "secondary_skill_ids": [],
+      "importance": "INTERMEDIATE",
+      "weight": 3,
+      "complexity": "ANALYTICAL",
+      "target_level": 5,
+      "generation_metadata": {
+        "cycle": 2,
+        "model": "gemini-3.5-flash-lite",
+        "version": "baseline-mcq-2"
+      },
+      "verification_metadata": {
+        "model": "gemini-3.5-flash-lite",
+        "verdict": "APPROVED",
+        "version": "baseline-independent-1"
+      }
+    }
+  ],
+  "attempt_id": "320afc33-1d0c-46af-b4ef-bea41492c4e1",
+  "started_at": "2026-12-27T12:10:54.682567Z",
+  "deadline_at": "2026-12-27T12:40:54.682567Z",
+  "saved_selection_count": 18,
+  "expected": {
+    "raw": {
+      "correct": 11,
+      "incorrect": 7,
+      "unanswered": 6
+    },
+    "weighted_earned": 11,
+    "weighted_maximum": 33,
+    "weighted_percentage": "33.3333",
+    "initial_difficulty": "BEGINNER"
+  },
+  "result": {
+    "attempt_id": "320afc33-1d0c-46af-b4ef-bea41492c4e1",
+    "profile_revision_id": "b1d6ea52-620c-4218-9032-5cbb56314f68",
+    "skill_snapshot_id": "473b633b-0341-4123-9e29-ecba95cbd564",
+    "confirmed_stack_id": "1f0bc003-a7c7-4a48-ae70-48fae7b4a014",
+    "assessment_version": "baseline-v2.3",
+    "scoring_version": "3.0.0",
+    "submission_reason": "early",
+    "started_at": "2026-12-27T17:40:54.682567+05:30",
+    "finalized_at": "2026-12-27T17:40:56.230693+05:30",
+    "score": {
+      "raw": {
+        "total": 24,
+        "correct": 11,
+        "incorrect": 7,
+        "unanswered": 6,
+        "accuracy_percentage": null
+      },
+      "raw_percentage": "45.8333",
+      "weighted_earned": 11,
+      "weighted_maximum": 33,
+      "weighted_percentage": "33.3333",
+      "complexity": {
+        "ANALYTICAL": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "APPLICATION": {
+          "total": 3,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 3,
+          "accuracy_percentage": "0.0000"
+        },
+        "FOUNDATIONAL": {
+          "total": 18,
+          "correct": 11,
+          "incorrect": 7,
+          "unanswered": 0,
+          "accuracy_percentage": "61.1111"
+        }
+      },
+      "importance": {
+        "CRITICAL": {
+          "total": 18,
+          "correct": 11,
+          "incorrect": 3,
+          "unanswered": 4,
+          "accuracy_percentage": null
+        },
+        "OPTIONAL": {
+          "total": 0,
+          "correct": 0,
+          "incorrect": 0,
+          "unanswered": 0,
+          "accuracy_percentage": null
+        },
+        "INTERMEDIATE": {
+          "total": 6,
+          "correct": 0,
+          "incorrect": 4,
+          "unanswered": 2,
+          "accuracy_percentage": null
+        }
+      },
+      "initial_difficulty": "BEGINNER",
+      "classification_explanation": "The proficiency or difficulty-level accuracy requirements for a higher classification were unmet. This is theoretical evidence for initial task difficulty.",
+      "skill_observations": [
+        {
+          "skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "assigned": 5,
+          "correct": 4,
+          "observation": "4 of 5 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 4,
+          "weighted_maximum": 6,
+          "weighted_percentage": "66.6667"
+        },
+        {
+          "skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "assigned": 5,
+          "correct": 4,
+          "observation": "4 of 5 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 4,
+          "weighted_maximum": 6,
+          "weighted_percentage": "66.6667"
+        },
+        {
+          "skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "assigned": 4,
+          "correct": 3,
+          "observation": "3 of 4 primary theoretical questions correct.",
+          "explanations": [],
+          "weighted_earned": 3,
+          "weighted_maximum": 6,
+          "weighted_percentage": "50.0000"
+        },
+        {
+          "skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "assigned": 3,
+          "correct": 0,
+          "observation": "0 of 3 primary theoretical questions correct.",
+          "explanations": [
+            "np.zeros(shape) returns a new array of given shape and type, filled with zeros.",
+            "The universally accepted community convention is to import NumPy as `np`."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 5,
+          "weighted_percentage": "0.0000"
+        },
+        {
+          "skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "assigned": 4,
+          "correct": 0,
+          "observation": "0 of 4 primary theoretical questions correct.",
+          "explanations": [
+            "plt.show() opens all GUI windows and displays all figures configured in the script.",
+            "plt.scatter() makes a scatter plot of x vs y with optional markers and colors.",
+            "plt.title() sets a title for the current axes object."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 5,
+          "weighted_percentage": "0.0000"
+        },
+        {
+          "skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "assigned": 3,
+          "correct": 0,
+          "observation": "0 of 3 primary theoretical questions correct.",
+          "explanations": [
+            "In SQLite, columns declared as INTEGER PRIMARY KEY act as auto-incrementing aliases for the rowid.",
+            "In the SQLite CLI, dot-commands like `.tables` are used for meta-commands such as listing tables."
+          ],
+          "weighted_earned": 0,
+          "weighted_maximum": 5,
+          "weighted_percentage": "0.0000"
+        }
+      ],
+      "review": [
+        {
+          "question_id": "04b26d4d-3314-58e4-ad44-2a853ee6d571",
+          "prompt": "Which of the following built-in Python data types is mutable and allows duplicate elements?",
+          "options": [
+            {
+              "id": "A",
+              "text": "tuple"
+            },
+            {
+              "id": "B",
+              "text": "list"
+            },
+            {
+              "id": "C",
+              "text": "set"
+            },
+            {
+              "id": "D",
+              "text": "frozenset"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "A list is mutable and permits duplicate elements, unlike sets which are unordered and unique, or tuples and frozensets which are immutable.",
+          "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "cc0d97d4-e843-5b31-96b0-c6f47b847e76",
+          "prompt": "What is the correct syntax to define a function in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "function my_func():"
+            },
+            {
+              "id": "B",
+              "text": "def my_func():"
+            },
+            {
+              "id": "C",
+              "text": "create my_func():"
+            },
+            {
+              "id": "D",
+              "text": "func my_func():"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "In Python, user-defined functions are created using the 'def' keyword followed by the function name and parentheses.",
+          "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "383f45a8-b0ac-5a16-bd43-07f54e5dff3a",
+          "prompt": "Which keyword is used to handle exceptions or errors in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "try"
+            },
+            {
+              "id": "B",
+              "text": "catch"
+            },
+            {
+              "id": "C",
+              "text": "rescue"
+            },
+            {
+              "id": "D",
+              "text": "error"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "Python uses 'try' and 'except' blocks to handle exceptions, unlike languages that use 'catch' or 'rescue'.",
+          "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "59177c17-1dff-5b2e-a53f-238e3d9cbde5",
+          "prompt": "How do you insert a single-line comment in Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "// This is a comment"
+            },
+            {
+              "id": "B",
+              "text": "/* This is a comment */"
+            },
+            {
+              "id": "C",
+              "text": "# This is a comment"
+            },
+            {
+              "id": "D",
+              "text": "<!-- This is a comment -->"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "Python uses the hash symbol (#) to denote single-line comments.",
+          "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "efe504b8-1c98-52f0-9993-42c829f4ab0d",
+          "prompt": "Which SQL clause is used to filter rows returned by a query based on a specific condition?",
+          "options": [
+            {
+              "id": "A",
+              "text": "HAVING"
+            },
+            {
+              "id": "B",
+              "text": "WHERE"
+            },
+            {
+              "id": "C",
+              "text": "FILTER"
+            },
+            {
+              "id": "D",
+              "text": "SELECT"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The WHERE clause filters individual rows before any grouping occurs, whereas HAVING filters grouped data.",
+          "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "835ec7b6-f03a-5bf4-a83b-429ba59c793d",
+          "prompt": "Which SQL aggregate function is used to calculate the total sum of a numeric column?",
+          "options": [
+            {
+              "id": "A",
+              "text": "TOTAL()"
+            },
+            {
+              "id": "B",
+              "text": "ADD()"
+            },
+            {
+              "id": "C",
+              "text": "SUM()"
+            },
+            {
+              "id": "D",
+              "text": "COUNT()"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The SUM() function adds up all the values in a specified numeric column.",
+          "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "f7814866-75bc-59d3-9248-4448ee7c82ec",
+          "prompt": "What does a SQL JOIN operation do by default when no specific join type keyword (like LEFT or OUTER) is provided?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Full Outer Join"
+            },
+            {
+              "id": "B",
+              "text": "Left Join"
+            },
+            {
+              "id": "C",
+              "text": "Cross Join"
+            },
+            {
+              "id": "D",
+              "text": "Inner Join"
+            }
+          ],
+          "selected_option_id": "D",
+          "correct_option_id": "D",
+          "correct": true,
+          "explanation": "Using just the keyword JOIN defaults to an INNER JOIN, returning only the rows that have matching values in both tables.",
+          "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "5247c9c9-982e-5225-93fb-78ec455ae744",
+          "prompt": "Which SQL clause is used to sort the result set in ascending or descending order?",
+          "options": [
+            {
+              "id": "A",
+              "text": "ORDER BY"
+            },
+            {
+              "id": "B",
+              "text": "SORT BY"
+            },
+            {
+              "id": "C",
+              "text": "GROUP BY"
+            },
+            {
+              "id": "D",
+              "text": "ARRANGE BY"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "A",
+          "correct": true,
+          "explanation": "ORDER BY specifies the column(s) and direction (ASC or DESC) for sorting query results.",
+          "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "6a955a39-b77d-563c-aba0-6dd7f1ce96c7",
+          "prompt": "What is the primary data structure in Pandas used to represent a single column or one-dimensional labeled array?",
+          "options": [
+            {
+              "id": "A",
+              "text": "DataFrame"
+            },
+            {
+              "id": "B",
+              "text": "Series"
+            },
+            {
+              "id": "C",
+              "text": "Panel"
+            },
+            {
+              "id": "D",
+              "text": "Matrix"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "A pandas.Series is a one-dimensional labeled array capable of holding any data type.",
+          "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "f0b867fa-1720-5ac0-9fe8-c25002127fa1",
+          "prompt": "Which Pandas method is commonly used to inspect the first few rows of a DataFrame?",
+          "options": [
+            {
+              "id": "A",
+              "text": "df.top()"
+            },
+            {
+              "id": "B",
+              "text": "df.head()"
+            },
+            {
+              "id": "C",
+              "text": "df.start()"
+            },
+            {
+              "id": "D",
+              "text": "df.first()"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "B",
+          "correct": true,
+          "explanation": "The head() method returns the first n rows (default 5) of a DataFrame.",
+          "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "65cd5d1e-fd96-5301-92c3-c41cab2a6583",
+          "prompt": "How do you check the dimensions (number of rows and columns) of a Pandas DataFrame named `df`?",
+          "options": [
+            {
+              "id": "A",
+              "text": "df.size"
+            },
+            {
+              "id": "B",
+              "text": "df.length"
+            },
+            {
+              "id": "C",
+              "text": "df.shape"
+            },
+            {
+              "id": "D",
+              "text": "df.dimensions"
+            }
+          ],
+          "selected_option_id": "C",
+          "correct_option_id": "C",
+          "correct": true,
+          "explanation": "The shape attribute of a DataFrame returns a tuple representing the dimensionality of the DataFrame (rows, columns).",
+          "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 1
+        },
+        {
+          "question_id": "80650345-3236-5574-81c1-a3ede5094d53",
+          "prompt": "Which function creates a NumPy array filled entirely with zeros of a specified shape?",
+          "options": [
+            {
+              "id": "A",
+              "text": "np.empty()"
+            },
+            {
+              "id": "B",
+              "text": "np.zeros()"
+            },
+            {
+              "id": "C",
+              "text": "np.ones()"
+            },
+            {
+              "id": "D",
+              "text": "np.full()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "np.zeros(shape) returns a new array of given shape and type, filled with zeros.",
+          "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "52cfe12a-a031-56ef-aec9-8acf5d741b19",
+          "prompt": "What is the standard convention used when importing NumPy into Python?",
+          "options": [
+            {
+              "id": "A",
+              "text": "import numpy as np"
+            },
+            {
+              "id": "B",
+              "text": "import numpy as num"
+            },
+            {
+              "id": "C",
+              "text": "import num as np"
+            },
+            {
+              "id": "D",
+              "text": "import numpy_vector as np"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "The universally accepted community convention is to import NumPy as `np`.",
+          "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "543e27e3-5025-5af6-8c62-3c0453f4c561",
+          "prompt": "Which Matplotlib function is used to display or render the created plot figure?",
+          "options": [
+            {
+              "id": "A",
+              "text": "plt.render()"
+            },
+            {
+              "id": "B",
+              "text": "plt.show()"
+            },
+            {
+              "id": "C",
+              "text": "plt.display()"
+            },
+            {
+              "id": "D",
+              "text": "plt.plot()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "plt.show() opens all GUI windows and displays all figures configured in the script.",
+          "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "791c1d76-ddf5-5415-aa0e-84d535c71efc",
+          "prompt": "Which Matplotlib function is typically used to create a scatter plot?",
+          "options": [
+            {
+              "id": "A",
+              "text": "plt.line()"
+            },
+            {
+              "id": "B",
+              "text": "plt.bar()"
+            },
+            {
+              "id": "C",
+              "text": "plt.scatter()"
+            },
+            {
+              "id": "D",
+              "text": "plt.hist()"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "plt.scatter() makes a scatter plot of x vs y with optional markers and colors.",
+          "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "4d6ffc68-7932-5fd0-b731-470428ab5955",
+          "prompt": "How do you add a title to the current axes in Matplotlib?",
+          "options": [
+            {
+              "id": "A",
+              "text": "plt.title('My Title')"
+            },
+            {
+              "id": "B",
+              "text": "plt.heading('My Title')"
+            },
+            {
+              "id": "C",
+              "text": "plt.label('My Title')"
+            },
+            {
+              "id": "D",
+              "text": "plt.caption('My Title')"
+            }
+          ],
+          "selected_option_id": "B",
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "plt.title() sets a title for the current axes object.",
+          "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "complexity": "FOUNDATIONAL",
+          "importance": "CRITICAL",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "33a812ab-b17e-572c-8f1d-cd92b52a945a",
+          "prompt": "In SQLite, what data type is assigned by default to a single integer primary key column if not explicitly declared otherwise?",
+          "options": [
+            {
+              "id": "A",
+              "text": "VARCHAR"
+            },
+            {
+              "id": "B",
+              "text": "INTEGER PRIMARY KEY"
+            },
+            {
+              "id": "C",
+              "text": "FLOAT"
+            },
+            {
+              "id": "D",
+              "text": "BOOLEAN"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "In SQLite, columns declared as INTEGER PRIMARY KEY act as auto-incrementing aliases for the rowid.",
+          "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "243e1f41-98de-58ca-b388-f230e0c8963b",
+          "prompt": "Which command is used in the SQLite command-line interface to list all tables in the database?",
+          "options": [
+            {
+              "id": "A",
+              "text": "\\dt"
+            },
+            {
+              "id": "B",
+              "text": "SHOW TABLES;"
+            },
+            {
+              "id": "C",
+              "text": ".tables"
+            },
+            {
+              "id": "D",
+              "text": "LIST TABLES;"
+            }
+          ],
+          "selected_option_id": "A",
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "In the SQLite CLI, dot-commands like `.tables` are used for meta-commands such as listing tables.",
+          "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "complexity": "FOUNDATIONAL",
+          "importance": "INTERMEDIATE",
+          "weight": 1,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "78409f55-5507-56fc-8ca4-c08163afb4c9",
+          "prompt": "What will be the output of the following Python list comprehension? `[x**2 for x in range(4) if x % 2 == 0]`",
+          "options": [
+            {
+              "id": "A",
+              "text": "[0, 1, 4, 9]"
+            },
+            {
+              "id": "B",
+              "text": "[0, 4]"
+            },
+            {
+              "id": "C",
+              "text": "[1, 9]"
+            },
+            {
+              "id": "D",
+              "text": "[0, 2, 4]"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "range(4) produces 0, 1, 2, 3. The condition `x % 2 == 0` filters for even numbers (0 and 2). Squaring them gives 0**2 = 0 and 2**2 = 4.",
+          "primary_skill_id": "data_analyst_custom_11a4a60b518bf24989d48146",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "cd81325f-2d77-54d5-9a31-e28bb3e3c4f8",
+          "prompt": "Given a table `sales` with columns `region`, `product`, and `amount`, which SQL query returns the total sales amount per region for regions where total sales exceed 10,000?",
+          "options": [
+            {
+              "id": "A",
+              "text": "SELECT region, SUM(amount) FROM sales WHERE SUM(amount) > 10000 GROUP BY region;"
+            },
+            {
+              "id": "B",
+              "text": "SELECT region, SUM(amount) FROM sales GROUP BY region HAVING SUM(amount) > 10000;"
+            },
+            {
+              "id": "C",
+              "text": "SELECT region, SUM(amount) FROM sales FILTER (SUM(amount) > 10000) GROUP BY region;"
+            },
+            {
+              "id": "D",
+              "text": "SELECT region, SUM(amount) FROM sales GROUP BY region WHERE SUM(amount) > 10000;"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "HAVING is used to filter aggregated results (like SUM(amount)), whereas WHERE cannot be used directly on aggregate functions.",
+          "primary_skill_id": "data_analyst_custom_4ec7c53222c8a758c722e211",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "fe52e80e-71ab-5ccb-ad40-d99b11a3bcf7",
+          "prompt": "When creating a multi-panel figure in Matplotlib using `fig, axs = plt.subplots(2, 2)`, how do you reference the subplot located in the second row and first column (0-indexed)?",
+          "options": [
+            {
+              "id": "A",
+              "text": "axs[1, 0]"
+            },
+            {
+              "id": "B",
+              "text": "axs[0, 1]"
+            },
+            {
+              "id": "C",
+              "text": "axs[2, 1]"
+            },
+            {
+              "id": "D",
+              "text": "axs[1, 1]"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "A",
+          "correct": false,
+          "explanation": "Python uses 0-based indexing, so the second row is index 1 and the first column is index 0, referenced as `axs[1, 0]`.",
+          "primary_skill_id": "data_analyst_custom_2b15fcd19d49b750303f64b9",
+          "complexity": "APPLICATION",
+          "importance": "CRITICAL",
+          "weight": 2,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "78d0b1ca-83a6-53dc-bbf9-4ecfa7f0c4d6",
+          "prompt": "You have two large Pandas DataFrames, `df_left` and `df_right`, with overlapping column names but different sets of keys. You want to perform a join that keeps all rows from both tables, matches records where keys align, and appends suffixes `_l` and `_r` to overlapping column names. Which function call accomplishes this?",
+          "options": [
+            {
+              "id": "A",
+              "text": "pd.merge(df_left, df_right, how='inner', suffixes=('_l', '_r'))"
+            },
+            {
+              "id": "B",
+              "text": "pd.merge(df_left, df_right, how='outer', suffixes=('_l', '_r'))"
+            },
+            {
+              "id": "C",
+              "text": "df_left.join(df_right, how='left', lsuffix='_l', rsuffix='_r')"
+            },
+            {
+              "id": "D",
+              "text": "pd.concat([df_left, df_right], axis=1)"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "An outer join (`how='outer'`) keeps all rows from both DataFrames, and `pd.merge` accepts a `suffixes` tuple to handle overlapping column names.",
+          "primary_skill_id": "data_analyst_custom_ae4863bdae026314d5994730",
+          "complexity": "ANALYTICAL",
+          "importance": "CRITICAL",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "37852b1c-0bf1-57fa-96be-e15ca57b10b9",
+          "prompt": "Consider a NumPy array `arr` of shape `(100, 50)`. You want to normalize each column by subtracting its mean and dividing by its standard deviation along axis 0. Which operation is most efficient and vectorised correctly?",
+          "options": [
+            {
+              "id": "A",
+              "text": "(arr - arr.mean(axis=1, keepdims=True)) / arr.std(axis=1, keepdims=True)"
+            },
+            {
+              "id": "B",
+              "text": "(arr - arr.mean()) / arr.std()"
+            },
+            {
+              "id": "C",
+              "text": "(arr - arr.mean(axis=0)) / arr.std(axis=0)"
+            },
+            {
+              "id": "D",
+              "text": "for i in range(50): arr[:, i] = (arr[:, i] - arr[:, i].mean()) / arr[:, i].std()"
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "C",
+          "correct": false,
+          "explanation": "Subtracting and dividing by `axis=0` statistics leverages NumPy broadcasting across columns without explicit loops, calculating each column's mean and std independently.",
+          "primary_skill_id": "data_analyst_custom_73dd0baf8e5438da8816254a",
+          "complexity": "ANALYTICAL",
+          "importance": "INTERMEDIATE",
+          "weight": 3,
+          "earned_weight": 0
+        },
+        {
+          "question_id": "8606141d-2be2-54d1-b033-a24ac2e47939",
+          "prompt": "When designing a normalized SQLite schema for an analytical reporting database, you notice a many-to-many relationship between `products` and `orders`. What is the standard architectural trade-off and implementation artifact required to resolve this?",
+          "options": [
+            {
+              "id": "A",
+              "text": "Add a JSON column inside the products table containing all order IDs."
+            },
+            {
+              "id": "B",
+              "text": "Create an intermediate junction (association) table containing foreign keys referencing both primary keys of products and orders."
+            },
+            {
+              "id": "C",
+              "text": "Duplicate the products table rows for every order to maintain flat tabular structure."
+            },
+            {
+              "id": "D",
+              "text": "Merge both entities into a single table, accepting data redundancy and update anomalies."
+            }
+          ],
+          "selected_option_id": null,
+          "correct_option_id": "B",
+          "correct": false,
+          "explanation": "A many-to-many relationship in relational databases is properly modeled by introducing a junction (association) table holding foreign keys to both parent tables.",
+          "primary_skill_id": "data_analyst_custom_0cd8666848bf286d951c3d23",
+          "complexity": "ANALYTICAL",
+          "importance": "INTERMEDIATE",
+          "weight": 3,
+          "earned_weight": 0
+        }
+      ]
+    }
+  },
+  "eligibility": {
+    "profile_revision_id": "b1d6ea52-620c-4218-9032-5cbb56314f68",
+    "confirmed_stack_id": "1f0bc003-a7c7-4a48-ae70-48fae7b4a014",
+    "skill_snapshot_id": "473b633b-0341-4123-9e29-ecba95cbd564",
+    "baseline_attempt_id": "320afc33-1d0c-46af-b4ef-bea41492c4e1",
+    "domain_id": "data_analytics",
+    "role_id": "data_analyst",
+    "initial_difficulty": "BEGINNER"
+  },
+  "handoff_authorized": false,
+  "confidentiality": {
+    "answer_keys_in_active_attempt": false,
+    "answer_keys_in_start_response": false,
+    "result_refused_before_submission": true,
+    "cross_student_attempt_status": 404
+  }
+}

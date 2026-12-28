@@ -1,3 +1,5 @@
+import WorkplaceNotificationBell from "./WorkplaceNotificationBell";
+import { displayStudentTitle, isDemoAccount } from "../lib/demoPresentation";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -12,6 +14,7 @@ const groups = [
     ["reviews", "Sprint reviews", "M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM9 14l2 2 4-4"],
     ["performance", "Performance", "M3 3v18h18M8 16v-3m5 3V8m5 8v-5"],
     ["brief", "Project brief", "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"],
+    ["baseline", "View Baseline Results", "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"],
   ]],
   ["Account", [
     ["history", "My Internships", "M3 7h18v14H3zM8 7V3h8v4M3 13h18"],
@@ -25,7 +28,7 @@ function Icon({ path }) {
     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
 }
 
-export default function InternshipWorkspaceShell({ workspace, role, section, children }) {
+export default function InternshipWorkspaceShell({ workspace, role, section, notifications, children }) {
   const { auth, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,14 +65,15 @@ export default function InternshipWorkspaceShell({ workspace, role, section, chi
   function navigation(mobile = false) {
     return <nav aria-label={mobile ? "Mobile internship navigation" : "Internship navigation"}>
       <div className="iw-summary">
-        <strong title={role}>{role || workspace.title}</strong>
+        <strong title={role}>{role || displayStudentTitle(workspace.title)}</strong>
         <span>{lifecycle}</span>
       </div>
       {groups.map(([group, items]) => <div className="iw-group" key={group}>
         <h2>{group}</h2>
-        {items.map(([id, label, icon]) => <Link key={id} to={workspaceUrl(workspace.id, id)} aria-current={section === id ? "page" : undefined}
+        {items.filter(([id]) => id !== "baseline" || workspace.baseline_attempt_id).map(([id, label, icon]) => <Link key={id} to={workspaceUrl(workspace.id, id)} aria-current={section === id ? "page" : undefined}
           aria-label={label} title={label} onClick={mobile ? () => drawer.current.close() : undefined}>
           <Icon path={icon} /><span>{label}</span>
+          {id === "workplace" && notifications.items.length > 0 && <span className="iw-nav-notification-count" aria-label={`${notifications.items.length} pending workplace actions`}>{notifications.items.length}</span>}
         </Link>)}
         {group === "Account" && <button type="button" onClick={logout} aria-label="Sign out" title="Sign out">
           <Icon path="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /><span>Sign out</span>
@@ -84,8 +88,11 @@ export default function InternshipWorkspaceShell({ workspace, role, section, chi
         aria-controls={mobileLayout ? "iw-mobile-nav" : "iw-desktop-nav"} aria-expanded={mobileLayout ? drawerOpen : !collapsed}
         onClick={toggleNavigation}><Icon path="M4 6h16M4 12h16M4 18h16" /></button>
       <strong>AI Internship Simulation</strong>
+      {isDemoAccount(auth, workspace.title) && <span className="student-demo-badge">Demo Account</span>}
+      <WorkplaceNotificationBell workspaceId={workspace.id} notifications={notifications.items}
+        unavailable={notifications.unavailable} refresh={notifications.refresh} />
       <Link className="iw-account" to={workspaceUrl(workspace.id, "profile")} aria-label="Student account">
-        <Icon path={groups[1][1][1][2]} /><span>{auth.fullName || "Student account"}</span>
+        <Icon path={groups[1][1][1][2]} /><span>{displayStudentTitle(auth.fullName) || "Student account"}</span>
       </Link>
     </header>
     <aside className="iw-sidebar" id="iw-desktop-nav">{navigation()}</aside>

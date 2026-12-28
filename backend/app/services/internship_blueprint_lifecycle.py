@@ -1,5 +1,6 @@
 """Reserve, recover and publish student-owned verified blueprint candidates."""
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID, uuid4
@@ -10,15 +11,18 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import InternshipBlueprint, InternshipWorkspace
-from app.schemas.internship_blueprint import Blueprint
+from app.schemas.internship_blueprint import Blueprint, GeneratedBlueprint
 from app.services.baseline_handoff import Handoff, current_handoff, require_internship_eligibility
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_blueprint import (
-    BLUEPRINT_VERSION, GENERATION_TIMEOUT, BlueprintFailure, build_context, generate_verified,
+    BLUEPRINT_VERSION, GENERATION_TIMEOUT, BlueprintFailure, build_context, generate_verified, generic_project_title,
 )
 from app.services.internship_framework import FRAMEWORK_VERSION
 from app.services.internship_verification import REVIEW_CONTRACT, checkpoint, recover
 from app.services.onboarding_access import lock_student
+
+
+logger = logging.getLogger(__name__)
 
 
 class CandidateView(BaseModel):
@@ -31,14 +35,27 @@ class CandidateView(BaseModel):
     verified_at: datetime | None
     failure_code: str | None
     blueprint: Blueprint | None
+    selectable: bool = True
+    retryable: bool = False
+    failure_kind: Literal["provider", "contract", "semantic", "interrupted"] | None = None
 
 
 def view(row: InternshipBlueprint) -> CandidateView:
+    code = row.failure_code or ""
+    failure_kind = None
+    if row.status == "failed":
+        failure_kind = (
+            "provider" if code.startswith("provider_") else
+            "interrupted" if code == "generation_interrupted" else
+            "semantic" if code.startswith("verification_") or code in {
+                "generic_project_title", "generic_milestone", "duplicate_alternative", "incompatible_persistence",
+            } else "contract"
+        )
     return CandidateView(
         id=row.id, status=row.status, original_id=row.original_id,
         profile_revision_id=row.profile_revision_id, framework_version=row.framework_version,
         blueprint_version=row.blueprint_version, verified_at=row.verified_at.astimezone(timezone.utc) if row.verified_at else None,
-        failure_code=row.failure_code, blueprint=Blueprint.model_validate(row.content) if row.content else None,
+        failure_code=row.failure_code, selectable=not (row.content and generic_project_title(row.content["title"])), retryable=row.status == "failed", failure_kind=failure_kind, blueprint=Blueprint.model_validate(row.content) if row.content else None,
     )
 
 
@@ -182,6 +199,8 @@ async def prepare(
     if row:
         _reconcile(row)
         if row.status != "failed" or retry is None:
+            if retry is not None:
+                logger.info("Blueprint retry reused candidate=%s status=%s", row.id, row.status)
             response = view(row)
             db.commit()
             return response
@@ -199,7 +218,7 @@ async def prepare(
     binding = {
         **bindings(handoff), "student": student, "candidate": candidate_id, "original": original_id,
         "round": round_number, "ordinal": ordinal, "review_contract": REVIEW_CONTRACT,
-        "blueprint_schema": Blueprint.model_json_schema(), "context": context.input,
+        "blueprint_schema": GeneratedBlueprint.model_json_schema(), "context": context.input,
         "original_content": alternative_to.model_dump(mode="json") if alternative_to else None,
     }
     history = list(row.generation_metadata)
@@ -208,6 +227,8 @@ async def prepare(
         restored, recovery = recover(history[-1].get("checkpoint"), binding, history[-1].get("operation"), now())
     db.commit()
 
+    logger.info("Blueprint operation dispatched candidate=%s ordinal=%d retry=%s operation=%s",
+                candidate_id, ordinal, retry is not None, token)
     failure = verified = None
     from app.services.internship_telemetry import mark_published, observe
 
@@ -237,6 +258,8 @@ async def prepare(
         attempts = failure.attempts if failure else verified.generation_metadata["attempts"]
         if attempts:
             attempts[-1]["operation_provider_requests"] = len(telemetry.requests)
+        logger.info("Blueprint operation finished candidate=%s operation=%s result=%s provider_requests=%d",
+                    candidate_id, token, telemetry.outcome, len(telemetry.requests))
     lock_student(db, student, require_active_student=True)
     row = owned_candidate(db, student, candidate_id)
     _reconcile(row)

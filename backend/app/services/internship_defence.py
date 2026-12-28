@@ -12,7 +12,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models import ApplicableSkillSnapshot, InternshipBlueprint, InternshipDefence, InternshipSlot, InternshipSprint, TechnicalProfileRevision
+from app.models import ApplicableSkillSnapshot, InternshipBlueprint, InternshipDefence, InternshipSlot, InternshipSprint, InternshipWorkspace, TechnicalProfileRevision
 from app.services.baseline_lifecycle import fail, now
 from app.services.internship_defence_ai import (
     ASSESSMENT_PROMPT, QUESTION_PROMPT, Adaptation, AssessmentResponse, QuestionSet, Satisfaction, assessment_reference_scope,
@@ -87,11 +87,18 @@ def _require_review(db, workspace, sprint_number):
         fail(409, "SPRINT_DEFENCE_NOT_ELIGIBLE")
 
 
-def _view(row):
+def _view(db, row):
     if row is None:
         return None
     labels = (dict(COMMON_COMPETENCIES) | {item.id: item.name for item in list_active_role_skills()}
               | {key: key.replace("_", " ").title() for key in DIMENSIONS})
+    snapshot = db.scalar(select(ApplicableSkillSnapshot).join(
+        InternshipBlueprint, InternshipBlueprint.skill_snapshot_id == ApplicableSkillSnapshot.id,
+    ).join(InternshipWorkspace, InternshipWorkspace.blueprint_id == InternshipBlueprint.id).where(
+        InternshipWorkspace.id == row.workspace_id,
+    ))
+    if snapshot is not None:
+        labels.update({entry.skill_id: entry.name for entry in snapshot.skills})
     ids = set(COMMON_COMPETENCIES) | set(DIMENSIONS) | set(row.evidence["skills"])
     return {
         "id": row.id, "status": row.status, "sprint": row.sprint_number,
@@ -115,7 +122,7 @@ def _view(row):
 
 
 def _commit(db, row):
-    response = _view(row)
+    response = _view(db, row)
     db.commit()
     return response
 

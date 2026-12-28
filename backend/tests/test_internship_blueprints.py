@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from uuid import UUID, uuid4
 
 import httpx
@@ -44,6 +45,7 @@ class BlueprintProvider:
         self.invalid_skill_placement = None
         self.bad_first_placement = False
         self.assert_no_transactions = True
+        self.generation_gate = None
 
     async def generate_json(self, prompt, system_prompt):
         if self.assert_no_transactions:
@@ -66,6 +68,10 @@ class BlueprintProvider:
                 ],
             }
         context = request["context"]
+        if request.get("alternative_to") and self.generation_gate:
+            entered, release = self.generation_gate
+            entered.set()
+            assert release.wait(10)
         assert not {"student_id", "email", "result"} & context.keys()
         if "slot" in context:
             slot = context["slot"]
@@ -123,7 +129,14 @@ class BlueprintProvider:
             "workplace_context": "Simulated community organization",
             "scenario": ("Coordinate capacity for community events." if not request["alternative_to"]
                          else "Track student registrations and equipment availability for workshop instructors."),
-            "problem_statement": "Staff need a consistent view of availability.",
+            "problem_statement": ("Staff need to reconcile room capacity before confirming a booking."
+                                  if not request["alternative_to"] else "Instructors cannot reconcile waitlists with workshop equipment."),
+            "business_domain": "Community facility scheduling" if not request["alternative_to"] else "Workshop operations",
+            "entities": (["Rooms host bookings", "Bookings associate attendees with a room"]
+                         if not request["alternative_to"] else ["Workshops reserve equipment", "Registrations join attendees to workshops"]),
+            "workflows": (["Staff check room capacity", "Staff confirm a room booking"]
+                          if not request["alternative_to"] else ["Instructors assign equipment", "Instructors promote waitlisted registrations"]),
+            "business_rules": ["Confirm an allocation only if sufficient capacity remains."],
             "stakeholders": ["Community staff"],
             "objectives": ["Track local availability"],
             "functional_requirements": ["Record bookings from synthetic examples"],
@@ -135,7 +148,13 @@ class BlueprintProvider:
             "modules": ["Availability"],
             "technology_ids": [choice["technology_id"] for choice in context["technology_assignments"]],
             "milestones": [
-                {"sprint_number": sprint["number"], "description": sprint["purpose"]} for sprint in role["sprints"]
+                {"sprint_number": sprint["number"], "description": objective, "deliverables": [deliverable]}
+                for sprint, (objective, deliverable) in zip(role["sprints"], (
+                    ("Define room and booking fixtures", "Room capacity fixture"),
+                    ("Reject overlaps and record booking decisions", "Booking rule evidence"),
+                    ("Connect booking confirmations to room availability", "Booking confirmation evidence"),
+                    ("Review staff handoff and capacity boundary cases", "Booking handoff notes"),
+                ), strict=True)
             ],
             "slots": slots,
             "resources": {
@@ -265,12 +284,18 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     monkeypatch.setattr(baseline_generation, "get_ai_service", Provider)
     baseline = checked(client.post(BASE + "/prepare", headers=student))
     active_baseline = checked(client.post(BASE + "/" + baseline["id"] + "/start", headers=student))
-    expected_difficulty = "ADVANCED" if role == "full_stack_developer" else "BEGINNER"
-    if expected_difficulty == "ADVANCED":
+    checked(client.post(scope + "/prepare", headers=student), 409)
+    expected_difficulty = {"full_stack_developer": "ADVANCED", "backend_developer": "INTERMEDIATE"}.get(role, "BEGINNER")
+    if expected_difficulty != "BEGINNER":
+        advanced = [question for question in active_baseline["questions"] if question["complexity"] == "ANALYTICAL"]
+        omit = {question["id"] for question in advanced[(3 * len(advanced) - 1) // 5:]} if expected_difficulty == "INTERMEDIATE" else set()
         for question in active_baseline["questions"]:
+            if question["id"] in omit:
+                continue
             checked(client.put(BASE + "/" + baseline["id"] + "/answers/" + question["id"], headers=student,
                                json={"option_id": "A", "expected_saved_at": None}))
-    checked(client.post(BASE + "/" + baseline["id"] + "/submit", headers=student))
+    result = checked(client.post(BASE + "/" + baseline["id"] + "/submit", headers=student))
+    assert result["score"]["initial_difficulty"] == expected_difficulty
     provider = BlueprintProvider(sessions)
     provider.bad_first_placement = role == "full_stack_developer"
     monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
@@ -305,6 +330,20 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     else:
         candidate = checked(client.post(scope + "/prepare", headers=student))
     assert candidate["status"] == "verified" and len(candidate["blueprint"]["slots"]) == 20
+    assert all(milestone["deliverables"] for milestone in candidate["blueprint"]["milestones"])
+    context = provider.calls[0]["context"]
+    assert context["role"]["role_id"] == role
+    assert [len(sprint["slots"]) for sprint in context["role"]["sprints"]] == [5, 5, 5, 5]
+    assert set(candidate["blueprint"]["technology_ids"]) == {
+        item["technology_id"] for item in context["technology_assignments"]
+    }
+    for spec, slot in zip(candidate["blueprint"]["slots"],
+                          (slot for sprint in context["role"]["sprints"] for slot in sprint["slots"]), strict=True):
+        assert spec["slot_id"] == slot["id"]
+        assert set(spec["competency_ids"]) == set(slot["competencies"])
+        assert set(spec["artifact_categories"]) == set(slot["artifact_categories"])
+        assert set(spec["depends_on_slot_ids"]) == {item["slot_id"] for item in slot["dependencies"]}
+    assert "project_identity" in provider.calls[-1]["criteria"]
     expected_provider_calls = 3 if role == "full_stack_developer" else 2
     assert len(provider.calls) == expected_provider_calls
     assert "blueprint" not in provider.calls[0] and "blueprint" in provider.calls[-1]
@@ -318,11 +357,29 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     assert checked(client.post(scope + "/prepare", headers=student)) == candidate
     assert len(provider.calls) == expected_provider_calls
     if role == "frontend_developer":
-        alternative = checked(client.post(path + "/alternative", headers=student))
+        provider.fail_authentication = True
+        failed_alt = checked(client.post(path + "/alternative", headers=student))
+        assert failed_alt["status"] == "failed" and failed_alt["retryable"] and failed_alt["failure_kind"] == "provider"
+        assert checked(client.get(path, headers=student)) == candidate
+        provider.fail_authentication = False
+        retry_path = scope + "/" + failed_alt["id"] + "/retry"
+        entered, release = Event(), Event()
+        provider.generation_gate = (entered, release)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pending = pool.submit(client.post, retry_path, headers=student)
+            try:
+                assert entered.wait(10)
+                assert checked(client.post(retry_path, headers=student))["status"] == "generating"
+                assert checked(client.get(path, headers=student)) == candidate
+            finally:
+                release.set()
+            alternative = checked(pending.result(timeout=10))
+        provider.generation_gate = None
+        assert alternative["id"] == failed_alt["id"]
         assert alternative["original_id"] == candidate["id"]
         assert alternative["blueprint"]["title"] != candidate["blueprint"]["title"]
         assert checked(client.post(path + "/alternative", headers=student)) == alternative
-        assert len(provider.calls) == 4
+        assert len(provider.calls) == 5
     assert checked(client.get("/api/simulations/mine", headers=student)) == []
     api_base = "/api/internships-v2"
     assert checked(client.get(api_base + "/history", headers=student)) == []
@@ -369,6 +426,32 @@ def test_verified_blueprint_publication(api, postgres, role, monkeypatch):
     assert task["status"] == "available" and task["task"]["difficulty"] == expected_difficulty
     if role == "backend_developer":
         context = task_provider.calls[0]["context"]
+        from app.schemas.internship_task import GeneratedTask
+        proposal = GeneratedTask.model_validate(task["task"] | {"evaluation_guidance": "Inspect the submitted source."})
+        for filename in ("project.db", "runtime.LOG"):
+            invalid = proposal.model_copy(update={"deliverable": f"Include {filename} in the submission."})
+            with pytest.raises(internship_task_generation.TaskConstraintError) as error:
+                internship_task_generation.validate_task(context, invalid)
+            assert error.value.field == "deliverable"
+        alternative = proposal.model_copy(update={"deliverable": "Submit schema.sql and a synthetic fixtures.csv."})
+        internship_task_generation.validate_task(context, alternative)
+        unsupported_provider = BlueprintProvider([])
+        original_response = unsupported_provider.generate_json
+
+        async def repeats_unsupported_deliverable(prompt, system_prompt):
+            generated = await original_response(prompt, system_prompt)
+            generated["deliverable"] = "Submit project.db."
+            return generated
+
+        monkeypatch.setattr(unsupported_provider, "generate_json", repeats_unsupported_deliverable)
+        with monkeypatch.context() as isolated:
+            isolated.setattr(internship_task_generation, "get_ai_service", lambda: unsupported_provider)
+            with pytest.raises(internship_task_generation.TaskGenerationFailure) as error:
+                asyncio.run(internship_task_generation.generate_verified_task(context))
+        assert error.value.code == "invalid_task"
+        assert len(unsupported_provider.calls) == internship_task_generation.MAX_CYCLES == 3
+        assert all(not attempt["verification_attempted"] for attempt in error.value.attempts)
+        assert unsupported_provider.calls[1]["correction"]["field"] == "deliverable"
         replay = BlueprintProvider([])
         respond = replay.generate_json
 
@@ -671,4 +754,49 @@ def test_historical_failed_candidate_can_retry_and_preserve_static_evidence(api,
     with pytest.raises(internship_blueprint.BlueprintFailure, match="unsupported_runtime_requirement"):
         internship_blueprint.validate_blueprint(context, blueprint.model_copy(update={
             "functional_requirements": ["Deploy the application to the cloud."],
+        }))
+
+
+
+@pytest.mark.asyncio
+async def test_generic_and_duplicate_blueprints_are_repaired_before_independent_review(monkeypatch):
+    from dataclasses import asdict
+    from app.services.internship_framework import FRAMEWORKS
+
+    role = FRAMEWORKS["full_stack_developer"]
+    context = internship_blueprint.BlueprintContext(role, ("react", "node_js", "express_js", "mongodb"), {}, {
+        "role": asdict(role), "initial_difficulty": "INTERMEDIATE", "fixed_skill_opportunities": {},
+        "technology_assignments": [{"technology_id": key} for key in ("react", "node_js", "express_js", "mongodb")],
+    })
+
+    class RepeatingProvider(BlueprintProvider):
+        async def generate_json(self, prompt, system_prompt):
+            request = json.loads(prompt)
+            response = await super().generate_json(prompt, system_prompt)
+            if len(self.calls) == 1:
+                response["title"] = "Full Stack Application Blueprint"
+            if len(self.calls) == 2:
+                response["title"] = "LIBRARY—RESERVATIONS!"
+            return response
+
+    provider = RepeatingProvider([])
+    original = internship_blueprint.Blueprint.model_validate(await BlueprintProvider([]).generate_json(json.dumps({
+        "context": context.input, "alternative_to": None,
+    }), ""))
+    monkeypatch.setattr(internship_blueprint, "get_ai_service", lambda: provider)
+    result = await internship_blueprint.generate_verified(context, alternative_to=original)
+    assert result.blueprint.title == "Workshop bookings"
+    assert provider.calls[1]["correction"]["code"] == "generic_project_title"
+    assert provider.calls[2]["correction"]["detail"]["fields"] == ["title"]
+    assert provider.calls[2]["correction"]["rejected_candidate"] is None
+    assert provider.calls[3]["original_blueprint"]["title"] == original.title
+    assert "project_identity" in provider.calls[3]["criteria"]
+    with pytest.raises(internship_blueprint.BlueprintFailure, match="incompatible_persistence"):
+        internship_blueprint.validate_blueprint(context, result.blueprint.model_copy(update={
+            "functional_requirements": ["Enforce foreign keys for equipment reservations."],
+        }))
+    with pytest.raises(internship_blueprint.BlueprintFailure, match="generic_milestone"):
+        internship_blueprint.validate_blueprint(context, result.blueprint.model_copy(update={
+            "milestones": [item.model_copy(update={"description": sprint.purpose})
+                           for item, sprint in zip(result.blueprint.milestones, role.sprints, strict=True)],
         }))

@@ -1,3 +1,5 @@
+import { presentBehaviouralNarrative, workplaceEvidenceLabel } from "../lib/behaviouralEvidencePresentation";
+
 const ids = ["adaptability", "communication", "collaboration", "professional_judgment", "time_management"];
 const bands = [[90, "Exceptional"], [80, "Strong"], [70, "Proficient"], [60, "Developing"], [40, "Limited"], [20, "Weak"], [0, "Minimal"]];
 
@@ -7,10 +9,10 @@ export function WorkplaceCompetencyResult({ item, name, descriptor, coverage }) 
   return <li className="rounded border border-current/15 p-3 space-y-1">
     <div className="flex flex-wrap justify-between gap-2"><strong>{name}</strong>
       <span>{assessed ? `${item.score}/100 · ${level}` : "Unassessed · Insufficient evidence"}</span></div>
-    {item.justification && <p className="text-sm">{item.justification}</p>}
+    {item.justification && <p className="text-sm">{presentBehaviouralNarrative(item.justification)}</p>}
     {item.behavioural_judgment?.facts?.length > 0 && <details className="text-sm"><summary>Recorded behavioural facts</summary>
       <ul className="space-y-2 pt-2">{item.behavioural_judgment.facts.map(fact => <li key={fact.id}>
-        <strong>{fact.kind.replaceAll("_", " ")} · {fact.source_ref}</strong>
+        <strong>{fact.kind.replaceAll("_", " ")} · {workplaceEvidenceLabel(fact.source_ref)}</strong>
         {fact.excerpt && <blockquote className="border-l pl-2 break-words">{fact.excerpt}</blockquote>}
         {item.behavioural_judgment.indicators?.filter(selection => selection.fact_id === fact.id).map(selection =>
           <p key={selection.indicator}>{selection.indicator.replaceAll("_", " ")}</p>)}
@@ -19,7 +21,7 @@ export function WorkplaceCompetencyResult({ item, name, descriptor, coverage }) 
     {item.behavioural_judgment && item.recommendations?.length > 0 && <ul className="text-sm list-disc pl-5">{item.recommendations.map(text => <li key={text}>{text}</li>)}</ul>}
     {coverage && <p className="text-sm">{coverage.independent_observations ?? 0} independent meaningful observations · {coverage.evidence_sufficient ? "Sufficient cumulative evidence" : "Incomplete cumulative coverage"}</p>}
     {coverage?.evidence_sufficient && assessed && item.score < 60 && <p className="text-sm">Low proficiency with sufficient evidence.</p>}
-    {item.evidence_refs?.length > 0 && <details className="text-sm"><summary>Evidence references</summary><p className="break-words">{item.evidence_refs.join(", ")}</p></details>}
+    {item.evidence_refs?.length > 0 && <details className="text-sm"><summary>Evidence references</summary><ul>{item.evidence_refs.map((reference, index) => <li key={reference}>{workplaceEvidenceLabel(reference)}{!reference.includes("workplace:") && ` ${index + 1}`}</li>)}</ul></details>}
   </li>;
 }
 

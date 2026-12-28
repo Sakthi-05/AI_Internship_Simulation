@@ -313,7 +313,7 @@ export default function DomainStack({ configuration, onConfiguration, onBack }) 
               aria-invalid={feedback?.status === "rejected" || undefined}
               aria-describedby={feedback ? "custom-help stack-feedback" : "custom-help"}
               onChange={event => updateDescription(event.target.value)} />
-            <p id="custom-help" className="stack-muted">Enter the technologies you would like to use. Your stack will be reviewed for compatibility with your selected domain and the internship simulation.</p>
+            <p id="custom-help" className="stack-muted">Separate technology names with commas or put one on each line. Keep punctuation inside names such as Node.js and C++. Add a short purpose for any technology whose role needs clarification.</p>
           </div>
           <p className="stack-muted">Your internship will involve practical tasks submitted as ZIP archives or supported single documents.</p>
           <ReviewFeedback result={feedback} onUseSuggestion={value => { updateDescription(value); input.current?.focus(); }} />

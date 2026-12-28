@@ -95,7 +95,7 @@ export function BaselineResult({ value, skills = [], progression = false }) {
   </section>;
 }
 
-export default function SavedBaselineResults({ id, finalized }) {
+export default function SavedBaselineResults({ id, finalized, readOnly = false }) {
   const [request, retry] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -115,7 +115,7 @@ export default function SavedBaselineResults({ id, finalized }) {
       });
     return () => controller.abort();
   }, [id, finalized.revision.id, request]);
-  if (result) return <BaselineResult value={result} skills={finalized.skills} progression />;
+  if (result) return <BaselineResult value={result} skills={finalized.skills} progression={!readOnly} />;
   if (!error) return <p role="status">Loading your assessment results…</p>;
   return <section>
     <h1 className="text-2xl font-bold">Unable to load your assessment results</h1>

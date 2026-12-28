@@ -18,6 +18,7 @@ class StrictModel(BaseModel):
 class Milestone(StrictModel):
     sprint_number: Annotated[int, Field(ge=1, le=4)]
     description: Detail
+    deliverables: list[Detail] = Field(default_factory=list, max_length=12)
 
 
 class SlotPlan(StrictModel):
@@ -52,6 +53,22 @@ class Blueprint(StrictModel):
     slots: Annotated[list[SlotPlan], Field(min_length=20, max_length=20)]
     resources: Resources
     feasibility_notes: Details
+    business_domain: Detail | None = None
+    entities: list[Detail] = Field(default_factory=list, max_length=12)
+    workflows: list[Detail] = Field(default_factory=list, max_length=12)
+    business_rules: list[Detail] = Field(default_factory=list, max_length=12)
+
+
+class GeneratedMilestone(Milestone):
+    deliverables: Details
+
+
+class GeneratedBlueprint(Blueprint):
+    business_domain: Detail
+    entities: Annotated[list[Detail], Field(min_length=2, max_length=12)]
+    workflows: Annotated[list[Detail], Field(min_length=2, max_length=12)]
+    business_rules: Details
+    milestones: Annotated[list[GeneratedMilestone], Field(min_length=4, max_length=4)]
 
 
 class Finding(StrictModel):

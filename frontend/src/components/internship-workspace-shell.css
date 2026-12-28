@@ -79,10 +79,10 @@
 .iw-shell[data-collapsed="true"] .iw-sidebar { padding-inline: 6px; }
 .iw-shell[data-collapsed="true"] .iw-sidebar .iw-group :is(a,button) { justify-content: center; }
 .iw-main { min-width: 0; background: white; }
-.iw-content { max-width: 1120px; margin: 0 auto; padding: 28px 30px; overflow-wrap: anywhere; }
+.iw-content { width: 100%; min-width: 0; padding: 28px 30px 42px; overflow-wrap: anywhere; container-type: inline-size; }
 .iw-content > h1 { font-size: 29px; line-height: 1.2; font-weight: 700; margin-bottom: 16px; }
 .iw-content section[hidden], .iw-panel[hidden] { display: none !important; }
-.iw-panel { display: grid; gap: 16px; }
+.iw-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
 .iw-content .card { border-color: var(--royal-border); border-radius: var(--royal-radius-panel); box-shadow: none; }
 .iw-state { padding: 10px 14px; background: var(--royal-background); border-radius: var(--royal-radius-panel); margin-bottom: 16px; }
 .iw-state a { text-decoration: underline; }

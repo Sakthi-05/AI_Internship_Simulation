@@ -54,6 +54,21 @@ class Provider:
         return self.proposal(data) if callable(self.proposal) else self.proposal
 
 
+@pytest.mark.parametrize(("description", "expected"), [
+    ("Node.js\tExpress.js\n• PostgreSQL，React；TypeScript",
+     {"node_js", "express_js", "postgresql", "react", "typescript"}),
+    ("HTML, CSS, TypeScript, Vue.js. Vue components for a client-side app; no backend.",
+     {"html", "css", "typescript", "vue"}),
+    ("HTML, CSS, React, JavaScript, Node.js, Express.js, PostgreSQL. React UI, Express API and relational storage.",
+     {"html", "css", "react", "javascript", "node_js", "express_js", "postgresql"}),
+])
+def test_technology_inventory_keeps_names_and_ignores_prose_fragments(description, expected):
+    requested, corrections, unresolved = review._selected_names(description)
+    assert set(requested) == expected
+    assert not corrections and not unresolved
+    assert review._selected_names("Koa, MongoDB")[2] == {"koa": "Koa"}
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("domain,description,proposal,expected,language", [
     ("web_development", "Django, PostgreSQL",

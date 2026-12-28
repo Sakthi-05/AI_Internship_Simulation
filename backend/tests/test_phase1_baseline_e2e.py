@@ -18,6 +18,7 @@ from app.schemas.stack_first_onboarding import GoalReview
 from app.services.technical_domain_catalog import get_role
 from app.services.technology_catalogue import templates_for_role
 from test_baseline_generation import Provider
+from test_p004_custom_onboarding import CUSTOM_SCOPES, finalize_custom_profile
 from test_technical_onboarding import PROFILE, account, api, checked, postgres
 
 
@@ -165,13 +166,20 @@ def finalize_profile(client, headers, role, template_id=None):
 @pytest.mark.parametrize("role", [
     "frontend_developer", "backend_developer", "full_stack_developer", "data_analyst", "mobile_app_developer",
 ])
-def test_five_role_baseline_workflows(api, postgres, role, monkeypatch):
+@pytest.mark.parametrize("stack_mode", ["predefined", "custom"])
+def test_five_role_baseline_workflows(api, postgres, role, monkeypatch, stack_mode):
     client, sessions = api
     headers, student = account(client)
     other, _ = account(client)
     failure = checked(client.post(BASE + "/prepare", headers=headers), 409)
     assert "FINALIZED_PROFILE_REQUIRED" in failure["detail"]["blockers"]
-    profile = finalize_profile(client, headers, role)
+    if stack_mode == "custom":
+        _, domain, template = next(case for case in CUSTOM_SCOPES if case[0] == role)
+        profile, labels, ratings = finalize_custom_profile(client, headers, monkeypatch, role, domain, template)
+    else:
+        profile = finalize_profile(client, headers, role)
+        labels = None
+        ratings = {item["id"]: item["self_rating"] for item in profile["skills"]}
     internships = "/api/internships-v2"
     checked(client.get(internships + "/eligibility", headers=headers), 409)
     definition = checked(client.get(internships + "/frameworks/" + role, headers=headers))
@@ -199,6 +207,12 @@ def test_five_role_baseline_workflows(api, postgres, role, monkeypatch):
     ready = checked(client.post(BASE + "/prepare", headers=headers))
     assert ready["status"] == "ready" and ready["questions"] == [] and ready["deadline_at"] is None
     assert len(fixture.calls) == 2
+    context = fixture.calls[0]["context"]
+    assert context["role_id"] == role
+    if labels is not None:
+        assert {item["technology_id"]: item["technology_label"] for item in context["technology_assignments"]} == labels
+    assert {slot["skill"]["skill_id"]: slot["self_rating"] for slot in context["slots"]
+            if slot["self_rating"] is not None} == ratings
     path = BASE + "/" + ready["id"]
     assert checked(client.post(BASE + "/prepare", headers=headers))["id"] == ready["id"]
     checked(client.get(path, headers=other), 404)

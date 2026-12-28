@@ -60,7 +60,7 @@ export default function Authentication() {
       if (registering) await register({ email, password, fullName: data.get("name") });
       else await login(email, password);
     } catch (err) {
-      setError({ key, message: err.message });
+      setError({ key, message: err.message, field: err.detail?.field });
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -70,6 +70,9 @@ export default function Authentication() {
   const preventSwitchWhileBusy = event => {
     if (submitting.current) event.preventDefault();
   };
+  const fieldError = field => error?.key === key && error.field === field
+    ? { "aria-invalid": true, "aria-describedby": "authentication-error" }
+    : {};
 
   return (
     <main className="authentication">
@@ -111,20 +114,20 @@ export default function Authentication() {
               <div className="authentication-field">
                 <label htmlFor="authentication-name">Full name</label>
                 <input id="authentication-name" name="name" placeholder="Enter your full name" autoComplete="name"
-                  maxLength={200} required />
+                  maxLength={200} required {...fieldError("full_name")} />
               </div>
             )}
             <div className="authentication-field">
               <label htmlFor="authentication-email">Email address</label>
               <input id="authentication-email" type="email" name="email" placeholder="Enter your email" autoComplete="email"
-                minLength={5} maxLength={255} required />
+                minLength={5} maxLength={255} required {...fieldError("email")} />
             </div>
             <div className="authentication-field">
               <label htmlFor="authentication-password">Password</label>
               <div className="authentication-password">
                 <input id="authentication-password" type={passwordVisible ? "text" : "password"} name="password"
                   placeholder="Enter your password" autoComplete={registering ? "new-password" : "current-password"}
-                  minLength={registering ? 8 : undefined} maxLength={128} required />
+                  minLength={registering ? 8 : undefined} maxLength={128} required {...fieldError("password")} />
                 <button type="button" className="authentication-visibility"
                   aria-label={passwordVisible ? "Hide password" : "Show password"}
                   aria-controls="authentication-password" onClick={() => setVisiblePasswordKey(passwordVisible ? null : key)}>
@@ -132,7 +135,7 @@ export default function Authentication() {
                 </button>
               </div>
             </div>
-            {error?.key === key && <p className="authentication-error" role="alert">{error.message}</p>}
+            {error?.key === key && <p id="authentication-error" className="authentication-error" role="alert">{error.message}</p>}
             <button type="submit" className="authentication-submit" disabled={busy}>
               {registering ? (busy ? "Creating account…" : "Create account") : (busy ? "Signing in…" : "Sign in")}
             </button>

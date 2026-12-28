@@ -15,6 +15,7 @@ from app.schemas.internship_blueprint import Blueprint
 from app.schemas.technology_stacks import NormalizedTechnology
 from app.services.baseline_handoff import require_internship_eligibility
 from app.services.baseline_lifecycle import fail, now
+from app.services.internship_blueprint import generic_project_title
 from app.services.internship_blueprint_lifecycle import assert_current, owned_candidate, round_consumed
 from app.services.internship_framework import FRAMEWORKS, SPRINT_DAYS, SPRINT_NAMES
 from app.services.onboarding_access import lock_student
@@ -211,6 +212,8 @@ def confirm(db: Session, student: str, candidate_id: UUID) -> WorkspaceView:
     if round_consumed(db, candidate):
         fail(409, "BLUEPRINT_ALREADY_USED")
     blueprint = Blueprint.model_validate(candidate.content)
+    if generic_project_title(blueprint.title):
+        fail(409, "BLUEPRINT_PROJECT_DEFINITION_REQUIRED")
     framework = FRAMEWORKS[handoff.profile.revision.role_id]
     row = InternshipWorkspace(
         student_id=student, blueprint_id=candidate.id, baseline_attempt_id=candidate.baseline_attempt_id,

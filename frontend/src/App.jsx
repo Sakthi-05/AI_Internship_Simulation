@@ -19,7 +19,7 @@ export default function App() {
       <Route path="/login" element={<Onboarding />} />
       <Route path="/register" element={<Onboarding />} />
       <Route path="/internships" element={<Internships />} />
-      <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
+      <Route path="/admin/:section?/:studentId?/:tab?" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route
         element={
           <RequireSimulation>
