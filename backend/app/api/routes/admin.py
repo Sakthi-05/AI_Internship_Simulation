@@ -29,8 +29,9 @@ def dashboard_route(db: Session = Depends(get_db), _admin: CurrentUser = AdminUs
 @router.get("/students")
 def students_route(
     q: Optional[str] = None,
+    versioned_only: bool = False,
     baseline_status: Optional[str] = None,
-    internship_status: Optional[str] = Query(default=None, pattern="^(active|completed|not_started)$"),
+    internship_status: Optional[str] = Query(default=None, pattern="^(active|paused|sprint_review|completed|discontinued|not_started)$"),
     simulation_status: Optional[str] = Query(default=None, pattern="^(not_started|in_progress|completed|abandoned)$"),
     difficulty: Optional[str] = None,
     activity_status: Optional[str] = None,
@@ -44,7 +45,7 @@ def students_route(
     _admin: CurrentUser = AdminUser,
 ):
     return list_students(
-        db, q=q, baseline_status=baseline_status, internship_status=internship_status,
+        db, q=q, versioned_only=versioned_only, baseline_status=baseline_status, internship_status=internship_status,
         simulation_status=simulation_status, difficulty=difficulty,
         activity_status=activity_status, readiness_min=readiness_min,
         readiness_max=readiness_max, sort=sort, order=order, page=page, page_size=page_size,
@@ -57,13 +58,13 @@ def student_detail_route(student_id: str, db: Session = Depends(get_db), _admin:
 
 
 @router.get("/students/{student_id}/activity")
-def student_activity_route(student_id: str, limit: int = Query(default=100, ge=1, le=250), db: Session = Depends(get_db), _admin: CurrentUser = AdminUser):
-    return {"events": student_activity(db, student_id, limit)}
+def student_activity_route(student_id: str, limit: int = Query(default=100, ge=1, le=250), versioned_only: bool = False, db: Session = Depends(get_db), _admin: CurrentUser = AdminUser):
+    return {"events": student_activity(db, student_id, limit, versioned_only=versioned_only)}
 
 
 @router.get("/activity")
-def activity_route(limit: int = Query(default=30, ge=1, le=100), db: Session = Depends(get_db), _admin: CurrentUser = AdminUser):
-    return {"events": recent_activity(db, limit)}
+def activity_route(limit: int = Query(default=30, ge=1, le=100), versioned_only: bool = False, db: Session = Depends(get_db), _admin: CurrentUser = AdminUser):
+    return {"events": recent_activity(db, limit, versioned_only=versioned_only)}
 
 
 @router.get("/analytics")

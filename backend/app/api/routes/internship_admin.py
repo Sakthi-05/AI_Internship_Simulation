@@ -87,6 +87,8 @@ def listing(
                       "baseline": baseline.weighted_percentage,
                       "final_status": final.status if final else None, "coverage_blockers": final.blockers if final else [],
                       "final_failure": final.failure_code if final else None,
+                      "can_recover_final": bool(final and (final.status == "failed" or
+                          (final.status == "pending" and final.lease_until and final.lease_until <= now()))),
                       "report_available": bool(final and final.status == "completed" and final.pdf),
                       "recoverable": recoverable(db, workspace.id)})
         if len(items) == limit:
@@ -94,6 +96,14 @@ def listing(
     counts = dict(db.execute(select(InternshipWorkspace.status, func.count()).group_by(InternshipWorkspace.status)).all())
     requests = db.execute(select(InternshipAIRequest.operation, func.count().label("requests"),
                                  func.avg(InternshipAIRequest.latency_ms).label("average_ms"),
+                                 func.count(InternshipAIRequest.usage["totalTokenCount"].as_integer()).label("token_reported"),
+                                 func.count().filter(
+                                     InternshipAIRequest.http_status.is_(None),
+                                     InternshipAIRequest.usage["diagnostic"]["provider_category"].as_string()
+                                     .in_(("provider_network_error", "provider_timeout")),
+                                 ).label("transport_failures"),
+                                 func.count().filter(InternshipAIRequest.outcome == "provider_failure",
+                                                     InternshipAIRequest.http_status.is_(None)).label("no_http_response"),
                                  func.sum(InternshipAIRequest.usage["totalTokenCount"].as_integer()).label("tokens"),
                                  func.count().filter(InternshipAIRequest.attempt > 1).label("retries"),
                                  func.count(func.distinct(InternshipAIRequest.operation_id))

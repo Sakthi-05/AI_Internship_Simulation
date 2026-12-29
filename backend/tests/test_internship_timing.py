@@ -68,7 +68,13 @@ def test_lifecycle_clock(api, postgres, monkeypatch, role):
     saved = checked(client.get(records, headers=admin))
     assert saved["submissions"] == saved["reviews"] == saved["reports"] == []
     assert [event["sprint_number"] for event in saved["workplace"]] == [1, 2, 2, 3, 3, 4]
-    roster = checked(client.get("/api/admin/students", params={"internship_status": "active"}, headers=admin))
+    overview = checked(client.get("/api/admin/analytics", headers=admin))["versioned_overview"]
+    workspace_total = sum(overview["lifecycle"].values())
+    assert sum(track["count"] for track in overview["tracks"]) == workspace_total
+    assert sum(sprint["count"] for sprint in overview["sprints"]) == 4 * workspace_total
+    roster = checked(client.get("/api/admin/students", params={
+        "internship_status": "active", "versioned_only": True,
+    }, headers=admin))
     assert any(item["student_id"] == student_id and item["baseline_status"] == "completed"
                and item["baseline_score"] is not None for item in roster["students"])
     row = next(item for item in roster["students"] if item["student_id"] == student_id)

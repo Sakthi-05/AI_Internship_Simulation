@@ -84,11 +84,11 @@ export default function InternshipAdmin({ studentId }) {
     {!result && !error && <p role="status">Loading internship records…</p>}
     {!result && error && <button className="btn-secondary" onClick={load}>Retry loading</button>}
     {result && <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      {!studentId && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {Object.entries(result.counts).map(([key, value]) => <div key={key} className="rounded-xl border border-white/10 p-3">
           <p className="text-sm capitalize text-text-muted">{label(key)}</p><p className="font-display text-2xl font-bold">{count(value)}</p>
         </div>)}
-      </div>
+      </div>}
       {!result.items.length && <p role="status" className="py-4 text-text-muted">No internships match these filters.</p>}
       <ul className="space-y-2">{result.items.map(row => <li key={row.id} className="rounded border border-current/20 p-3">
         <details open={Boolean(studentId) || undefined}>
@@ -114,7 +114,7 @@ export default function InternshipAdmin({ studentId }) {
         <button className="btn-secondary mr-2" onClick={() => setChange({ id: row.id, student: row.student, action: row.suspended ? "restore" : "suspend" })}>
           {row.suspended ? "Restore access" : "Suspend access"}
         </button>
-        {["failed", "pending"].includes(row.final_status) && <button className="btn-secondary"
+        {row.can_recover_final && <button className="btn-secondary"
           onClick={() => setChange({ id: row.id, student: row.student, action: "recover_final" })}>Recover final report</button>}
         {row.recoverable.map(item => <button className="btn-secondary mr-2" key={item.id}
           onClick={() => setChange({ id: row.id, student: row.student, action: item.action, targetId: item.id })}>

@@ -83,7 +83,13 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1024, height: 768
 test(`admin internship coverage and operations at ${viewport.width}px`, async ({ page }) => {
   await page.setViewportSize(viewport);
   async function capture(name) {
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const pageWidth = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      elements: [...document.querySelectorAll("main *")].filter(element =>
+        element.getBoundingClientRect().right > innerWidth + 1
+        && !element.closest(".overflow-x-auto")).slice(0, 10).map(element => element.getAttribute("class")),
+    }));
+    expect(pageWidth.overflow, name + " " + pageWidth.elements.join(", ")).toBeLessThanOrEqual(0);
     if (viewport.width === 1366 && process.env.MC_SCREENSHOT_DIR) {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.screenshot({ path: join(process.env.MC_SCREENSHOT_DIR, name + ".png"), fullPage: name.endsWith("monitoring") || name.endsWith("overview") });
@@ -109,7 +115,10 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
         baseline: 93.567, role: "Backend Developer", domain: "Web Development",
         sprints: [1, 2, 3, 4].map(number => ({ number, status: "completed" })), task_counts: { accepted: 20 },
         coverage_blockers: [{ code: "competency_coverage", competency: "backend_developer_custom_3a98",
-          label: "PostgreSQL data modelling" }], recoverable: [], report_available: false }, ...sampleWorkspaces],
+          label: "PostgreSQL data modelling" }], can_recover_final: true,
+        recoverable: [{ id: "failed-task", action: "recover_task_evaluation", failure: "provider_unavailable" }],
+        report_available: false }, { id: "paused-fixture", student: "Suspended learner", role: "Data Analyst",
+        status: "paused", suspended: true, sprints: [], task_counts: {}, coverage_blockers: [], recoverable: [] }, ...sampleWorkspaces],
     } });
     if (path === "/api/admin/dashboard") return route.fulfill({ json: {
       total_students: 44, active_students: 32, baseline_completed: 29, simulations_in_progress: 12,
@@ -118,7 +127,15 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
       students_completed_simulations: 10, assessments_completed: 36, feedback_reports: 24,
     } });
     if (path === "/api/admin/analytics") return route.fulfill({ json: {
-      readiness_distribution: [{ level: "emerging", count: 7 }, { level: "developing", count: 16 }, { level: "ready", count: 9 }],
+      versioned_overview: {
+        lifecycle: { active: 29, completed: 9 }, tracks: [{ name: "Backend Developer", count: 38 }],
+        sprints: [{ number: 1, status: "completed", count: 38 }], blockers: [],
+      },
+      versioned_difficulties: [{ difficulty: "EXPERT", count: 1 }],
+      versioned_baseline_performance: [{ range: "80–100", count: 38 }],
+      versioned_practical_performance: [{ range: "80–100", count: 42 }],
+      versioned_competencies: [{ competency: "Code Quality", score: 89, assessed: 38 }],
+      versioned_competency_distribution: [{ range: "80–100", count: 38 }],
       difficulty_distribution: [{ difficulty: "beginner", count: 12 }, { difficulty: "intermediate", count: 9 }, { difficulty: "advanced", count: 5 }],
       average_competencies: [{ competency: "Code quality", score: 83 }, { competency: "Problem solving", score: 74 }],
       baseline_performance: [{ range: "60–79", count: 14 }, { range: "80–100", count: 10 }],
@@ -127,9 +144,9 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
     if (path === "/api/admin/students") return route.fulfill({ json: {
       students: [
         { student_id: "fixture-student", name: "Jordan Rivera", email: "jordan@example.test", baseline_status: "completed", baseline_score: 82,
-          readiness_score: 76, competency_score: 81, internship_status: "sprint_review", recommended_difficulty: "intermediate", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
+          role: "Backend Developer", versioned: true, approved_tasks: 20, current_difficulty: "INTERMEDIATE", internship_status: "sprint_review", last_activity: "2026-07-15T00:00:00Z", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
         { student_id: "fixture-student-2", name: "Casey Morgan", email: "casey@example.test", baseline_status: "completed", baseline_score: 91,
-          readiness_score: 85, competency_score: 87, internship_status: "active", recommended_difficulty: "advanced", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
+          role: "Full Stack Developer", versioned: true, approved_tasks: 12, current_difficulty: "ADVANCED", internship_status: "active", last_activity: "2026-07-14T00:00:00Z", simulation_status: "not_started", simulation_count: 0, overall_status: "Baseline Completed" },
         { student_id: "fixture-student-3", name: "Taylor Patel", email: "taylor@example.test", baseline_status: "not_started", internship_status: "not_started", overall_status: "Not Started" },
       ], pagination: { total: 3, page: 1, pages: 1 },
     } });
@@ -137,6 +154,8 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
       profile: { name: "Jordan Rivera", email: "jordan@example.test", registered_at: "2026-07-01T10:00:00Z", target_role: "Backend Developer" },
       baseline: { status: "finalized", score: 82, answered_count: 24, question_count: 24, recommended_level: "intermediate",
         completed_at: "2026-07-03T10:00:00Z", strengths: ["Schema design"], weaknesses: ["API design"] },
+      baseline_skill_scores: { schema_design: 84, API_design: 76, testing: 81 },
+      versioned: { project: "Fixture internship", role: "Backend Developer", status: "active", stack: [], approved_tasks: 20, task_total: 20, evaluation_count: 20, adaptations: [], sprints: [] },
       competencies: { baseline: { schema_design: 84, API_design: 76, testing: 81 }, current: { schema_design: 88, API_design: 82, testing: 85 } }, internship: null, simulations: [], simulation_summary: { count: 0, evaluations: [], adaptive_transitions: [], responses: [] },
       feedback: {}, readiness: {},
     } });
@@ -149,23 +168,39 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByText("Open administration")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Internship lifecycle", exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Readiness distribution/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Career tracks/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Latest assigned difficulty/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Internship lifecycle/ })).toBeVisible();
-  await page.getByText("Legacy baseline and practical performance", { exact: true }).click();
+  await expect(page.getByText("Legacy baseline and practical performance", { exact: true })).toHaveCount(0);
   await capture("mission-control-overview");
   await page.getByRole("link", { name: "Students", exact: true }).click();
-  await expect(page.getByText("PostgreSQL data modelling", { exact: true })).toBeVisible();
-  await expect(page.getByText(/custom 3a98/)).toHaveCount(0);
   await expect(page.getByRole("row").filter({ hasText: "Jordan Rivera" })).toBeVisible();
+  await expect(page.getByText("Company Templates", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Assessment Bank", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Internship operations" })).toHaveCount(0);
+  await page.getByText("Advanced filters", { exact: true }).click();
+  for (const [name, value] of [
+    ["Baseline status", "completed"], ["Internship status", "sprint_review"],
+    ["Difficulty", "expert"], ["Recorded activity", "active"],
+    ["Sort students", "last_activity"], ["Sort direction", "asc"],
+  ]) {
+    await page.getByRole("combobox", { name, exact: true }).selectOption(value);
+  }
+  await page.getByText("Advanced filters", { exact: true }).click();
   await capture("mission-control-students");
-  await page.getByText("Synthetic student", { exact: true }).click();
+  await page.getByRole("row").filter({ hasText: "Jordan Rivera" }).getByRole("link", { name: "View profile" }).click();
+  await page.getByRole("link", { name: "Internship", exact: true }).click();
   await expect(page.getByText(/93\.57%/)).toBeVisible();
   await expect(page.getByText(/20 approved core tasks/)).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: "Synthetic student" }).getByRole("button", { name: "Suspend access" }).click();
   await expect(page.getByRole("dialog", { name: "suspend" })).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("row").filter({ hasText: "Jordan Rivera" }).getByRole("link", { name: "View profile" }).click();
+  for (const action of [/Reconcile timing/, /Recover final report/, /recover task evaluation/, /Restore access/]) {
+    await page.getByRole("button", { name: action }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+  }
   await page.getByRole("link", { name: "Baseline Assessment" }).click();
   await expect(page.getByText("82.00%", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: /Recorded skill scores/ })).toBeVisible();
@@ -175,6 +210,10 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
   await page.reload();
   await expect(page).toHaveURL(/\/admin\/students\/fixture-student\/submissions$/);
   await expect(page.getByRole("cell", { name: "Persisted API task", exact: true })).toBeVisible();
+  for (const tab of ["Workplace", "Defence/Reviews", "Reports"]) {
+    await page.getByRole("link", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { name: tab + " · Versioned internships" })).toBeVisible();
+  }
   await page.getByRole("link", { name: "AI Monitoring" }).click();
   await expect(page.getByRole("img", { name: /Request volume by operation/ })).toBeVisible();
   await expect(page.getByRole("img", { name: "Response outcome mix: 136 requests" })).toBeVisible();
@@ -190,6 +229,7 @@ test(`admin internship coverage and operations at ${viewport.width}px`, async ({
   await expect(page.getByText("1.25 s", { exact: true }).first()).toBeVisible();
   await page.getByRole("link", { name: "Activity Logs" }).click();
   await expect(page.getByText("Checked sprint timing")).toBeVisible();
+  await capture("mission-control-activity");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 }

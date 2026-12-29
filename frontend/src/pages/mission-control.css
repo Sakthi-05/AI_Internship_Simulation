@@ -48,7 +48,7 @@
 .mc-control { display:grid; gap:3px; font-size:12px; font-weight:700; }
 .mc-control .input { min-height:34px; padding-block:5px; }
 /* Mission Control is a single document-like canvas with section rules. */
-.mission-control { background:#fff; }
+.mission-control { background:#fff; overflow-x:clip; }
 .mc-content { padding:30px 36px 56px; }
 .mc-page { display:grid; gap:28px; }
 .mc-sidebar { padding-top:26px; }
@@ -93,3 +93,7 @@
 .mc-page { grid-template-columns:minmax(0,1fr); }
 .mc-page > * { min-width:0; }
 .mc-content .overflow-x-auto { max-width:100%; }
+
+/* Keep chart labels and transient chart sizing inside the chart viewport. */
+.mc-chart-fit, .mc-donut { max-width:100%; overflow:hidden; }
+.mc-chart-key li > span:nth-child(2) { overflow-wrap:anywhere; }

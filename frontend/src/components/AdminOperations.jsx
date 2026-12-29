@@ -23,7 +23,8 @@ export default function AdminOperations({ auditOnly = false }) {
   if (error) return <div role="alert">{error} <button className="btn-secondary" onClick={() => { setError(""); retry(attempt + 1); }}>Retry</button></div>;
   if (!data) return <p role="status">Loading {auditOnly ? "administrative history" : "AI telemetry"}…</p>;
   if (auditOnly) return <section className="card space-y-3 p-5">
-    <h2 className="text-lg font-semibold">Administrative action history</h2>
+    <h2 className="text-lg font-semibold">Recent administrative actions</h2>
+    <p>Up to 25 recorded administrative actions.</p>
     {data.audit.length ? <ol className="space-y-2">{data.audit.map(item => <li key={item.id} className="rounded-lg border border-white/10 p-3">
       <div className="flex flex-wrap items-center gap-2"><strong className="capitalize">{label(item.action)}</strong>
         <span className="chip capitalize">{label(item.outcome)}</span>
@@ -43,6 +44,8 @@ export default function AdminOperations({ auditOnly = false }) {
   const withLatency = rows.filter(row => row.average_ms != null && row.requests > 0);
   const latencyRequests = withLatency.reduce((sum, row) => sum + row.requests, 0);
   const requestCount = rows.reduce((sum, row) => sum + row.requests, 0);
+  const tokenReported = rows.reduce((sum, row) => sum + (row.token_reported ?? 0), 0);
+  const hasCoverage = rows.some(row => row.token_reported != null);
   const unit = { requests: "Requests", tokens: "Tokens", average_ms: "Latency (ms)" };
   const series = key => [{ key, name: metrics[key] }];
   return <div className="mc-page">
@@ -52,8 +55,9 @@ export default function AdminOperations({ auditOnly = false }) {
       </select></label>
     </div>
     <MetricGrid items={[
-      ["Recorded requests", number(requestCount)],
+      ["Recorded provider requests", number(requestCount)],
       ["Recorded tokens", withTokens.length ? number(withTokens.reduce((sum, row) => sum + row.tokens, 0)) : "Unavailable", "Provider usage where recorded"],
+      ["Token reporting coverage", hasCoverage ? number(tokenReported) + " / " + number(requestCount) : "Unavailable"],
       ["Average request latency", latencyRequests ? time(withLatency.reduce((sum, row) => sum + row.average_ms * row.requests, 0) / latencyRequests) : "Unavailable", "Weighted by request count"],
     ]} />
     <div className="mc-chart-grid mc-outcomes">
@@ -91,11 +95,13 @@ export default function AdminOperations({ auditOnly = false }) {
     </section>}
     <section className="mc-section space-y-3">
       <h2>Operation totals</h2>
-      <p className="mc-muted">After first includes subsequent requests in the same operation, including review calls. Unvalidated includes intermediate responses, rejected output and provider failures.</p>
+      <p className="mc-muted">Follow-up requests include review and corrective calls. Transport failures count recorded network errors and timeouts without an HTTP response. Other requests without a response can have an unknown cause.</p>
       <div className="overflow-x-auto"><table className="mc-table">
-        <thead><tr>{["Operation", "Requests", "After first", "Unvalidated", "Published operations"].map(title => <th scope="col" key={title}>{title}</th>)}</tr></thead>
-        <tbody>{rows.map(row => <tr key={row.operation}><td className="capitalize">{label(row.operation)}</td><td>{number(row.requests)}</td>
-          <td>{number(row.retries)}</td><td>{number(row.unvalidated)}</td><td>{number(row.published_operations)}</td></tr>)}</tbody>
+        <thead><tr>{["Operation", "Provider requests", "Follow-up requests", "Intermediate successes", "Validation rejections", "Provider failures", "Transport failures", "Without HTTP response", "Published operations"].map(title => <th scope="col" key={title}>{title}</th>)}</tr></thead>
+        <tbody>{rows.map((row, index) => <tr key={row.operation}><td className="capitalize">{label(row.operation)}</td><td>{number(row.requests)}</td>
+          <td>{number(row.retries)}</td><td>{number(breakdown[index].counts.intermediate)}</td>
+          <td>{number(breakdown[index].counts.rejected)}</td><td>{number(breakdown[index].counts.provider)}</td>
+          <td>{number(row.transport_failures)}</td><td>{number(row.no_http_response)}</td><td>{number(row.published_operations)}</td></tr>)}</tbody>
       </table></div>
     </section>
   </div>;
